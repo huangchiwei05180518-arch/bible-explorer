@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - bible-pages-v179.zip
+      - bible-site.zip
+      - bible-site.sha256
       - .github/workflows/publish-pages.yml
 permissions:
   contents: read
@@ -26,8 +28,29 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Verify and unpack the public site
         run: |
-          printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-          unzip -q bible-pages-v179.zip -d _site
+          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
+            test -f bible-site.zip && test -f bible-site.sha256
+            grep -Eq '^[a-f0-9]{64}  bible-site\.zip
+          test -s _site/index.html
+          test -s _site/bible.html
+          test -s _site/study.html
+          test -s _site/song-hymn/index.html
+          for language in bible-chapters bible-chapters-en; do
+            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
+          done
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: publish
+ bible-site.sha256
+            test "$(wc -l <bible-site.sha256)" -eq 1
+            sha256sum --check --strict bible-site.sha256
+            unzip -q bible-site.zip -d _site
+          else
+            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
+            unzip -q bible-pages-v179.zip -d _site
+          fi
           test -s _site/index.html
           test -s _site/bible.html
           test -s _site/study.html
