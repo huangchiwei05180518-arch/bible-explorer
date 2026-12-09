@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="從讀經、人物旅程或經文詩歌，進入聖經探索館。">
+<title>聖經探索館｜公開入口</title>
+<style>
+:root{color-scheme:light;--ink:#233b30;--muted:#4b6156;--pine:#264d3b;--paper:#fcfaf3;--line:#d8e0d0}
+*{box-sizing:border-box}body{margin:0;background:#eef2e8;color:var(--ink);font:400 1rem/1.65 system-ui,"Noto Sans TC",sans-serif}
+main,footer{max-width:65rem;margin:auto;padding:0 clamp(1rem,5vw,3rem)}
+header{padding:clamp(3rem,10vw,6.75rem) 0 2.8rem}
+.eyebrow{color:var(--muted);font-size:.9rem;font-weight:700;letter-spacing:.14em}
+h1{font:700 clamp(2.8rem,8vw,5rem)/1.14 "Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.05em;margin:.65rem 0}
+h2{font-size:1.23rem;margin:.18rem 0 .35rem}.lede{font-size:clamp(1.05rem,2.7vw,1.25rem);color:var(--muted);margin:0 0 1.35rem}
+a{color:var(--pine)}a:focus-visible{outline:3px solid #a45524;outline-offset:4px}
+.primary{display:inline-block;border-radius:2rem;background:var(--pine);color:white;padding:.64rem 1.05rem;font-weight:700;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.card{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:1.15rem 1.25rem;min-height:10rem;color:var(--ink);text-decoration:none;transition:background .13s}
+.card:hover{background:#fff}.card p{margin:0;color:var(--muted)}.card .go{color:var(--pine);font-weight:700;margin-top:auto;padding-top:.6rem}
+footer{color:var(--muted);font-size:.88rem;padding-top:1.8rem;padding-bottom:2rem}
+@media(max-width:44rem){.grid{grid-template-columns:1fr}.card{min-height:0}header{padding-bottom:1.6rem}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">讀經・人物旅程・經文詩歌</div>
+<h1>聖經探索館</h1>
+<p class="lede">讀一章經文、沿地圖走一趟，或從一首詩歌開始。</p>
+<a class="primary" href="https://bible-scene-reader.nchuee.chatgpt.site/">進入正式站</a>
+</header>
+<nav class="grid" aria-label="探索館功能">
+<a class="card" href="https://bible-scene-reader.nchuee.chatgpt.site/bible.html"><h2>讀聖經</h2><p>選書卷、切換章節，沿經文讀下去。</p><span class="go">開始讀經 →</span></a>
+<a class="card" href="https://bible-scene-reader.nchuee.chatgpt.site/study.html#journey.jacob.beersheba-out"><h2>人物旅程</h2><p>從雅各的行程開始，在地圖上讀地點和經文。</p><span class="go">打開地圖 →</span></a>
+<a class="card" href="https://bible-scene-reader.nchuee.chatgpt.site/song-hymn/"><h2>經文詩歌</h2><p>邊聽邊讀，從雅歌認識經文詩歌。</p><span class="go">聽詩歌 →</span></a>
+</nav>
+</main>
+<footer>這是聖經探索館的 GitHub Pages 入口。讀經、地圖與音訊都在正式站使用。</footer>
+</body>
+</html>
