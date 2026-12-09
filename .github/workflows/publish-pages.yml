@@ -1,0 +1,42 @@
+name: Publish Bible Explorer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - bible-pages-v179.zip
+      - .github/workflows/publish-pages.yml
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Verify and unpack the public site
+        run: |
+          printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
+          unzip -q bible-pages-v179.zip -d _site
+          test -s _site/index.html
+          test -s _site/bible.html
+          test -s _site/study.html
+          test -s _site/song-hymn/index.html
+          for language in bible-chapters bible-chapters-en; do
+            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
+          done
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: publish
