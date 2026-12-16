@@ -1,0 +1,32 @@
+from pathlib import Path
+from hashlib import sha256
+from stat import S_ISREG,S_ISDIR
+import os, shutil
+BASE={"index.html":"e22d6c865533abe1f4a792748908221e40b03b2404d04e0264a7074c63e92636","study.js":"d19638debccb2c2f240d63c3164b4d073a030f28fc681fe8f7df660b02343348","song-cross.js":"a948840009cc4d7fb06913853c7e7660025b4c520c30e45924e25c4231010c90","study-word-notes.js":"f4cd6c2e63bd04cc4c7adcb441a5fac690379e2db6825e08e4f88c072e27ebcd","bible-reading.js":"4861d3ca9ca0ec26bef8ea8900d49b7e05b78ff085366bb20f8eedf4f85b5a4e"}
+NEXT={"index.html":"1cf804e66cf9735e5a520c85986f540ecfdb33271d2ad2c8c0d2bd333598ac7e","study.js":"297fd816fdee0760323ea8f2e8e0874d7b91017c4c83d6f6cc9b8ca06a0cfcab","song-cross.js":"610b04b72aa74cd6272465ca849860307d43f03ec2f353b5fdaadda323e24d06","study-word-notes.js":"d8b6964e386aba7eb0c8218ac473d14de3a8142c8ac15272e8e22c1ca0ed39e0","bible-reading.js":"c3d8f8701d8b6f21392c39d175ade23f5263ea8d07c5afee547e2e5ff7547d98"}
+ROOT=Path('_site')
+OVERLAY=Path('pages-overlay')
+def require(ok, why):
+    if not ok: raise SystemExit(why)
+def digest(p): return sha256(p.read_bytes()).hexdigest()
+def snapshot(root):
+    require(root.exists() and S_ISDIR(root.lstat().st_mode), 'Not a regular directory')
+    result={}
+    for folder,dirs,files in os.walk(root):
+        for name in dirs:
+            require(S_ISDIR((Path(folder)/name).lstat().st_mode), 'Unapproved directory entry')
+        for name in files:
+            p=Path(folder)/name
+            require(S_ISREG(p.lstat().st_mode), 'Unapproved file entry')
+            result[p.relative_to(root).as_posix()]=digest(p)
+    return result
+require(digest(Path('bible-site.zip'))=='07638d3ef5a76e592b2460afc1206acf573c0535e8ad9fe31aa382e4fd9697f9','Unexpected ZIP digest')
+before=snapshot(ROOT)
+require(len(before)==3311 and 'scripture-login-test.html' not in before, 'Unexpected base inventory')
+require(snapshot(OVERLAY)==NEXT and {p.name for p in OVERLAY.iterdir()}==NEXT.keys(),'Unexpected overlay path or digest')
+require(all(before.get(k)==v for k,v in BASE.items()),'Base file differs')
+for k in sorted(NEXT): shutil.copyfile(OVERLAY/k,ROOT/k)
+after=snapshot(ROOT)
+require(after.keys()==before.keys() and {k for k in after if after[k]!=before[k]}==NEXT.keys(),'Unexpected changes')
+require(all(after[k]==v for k,v in NEXT.items()),'Candidate file differs')
+print('Pages: exactly five verified files replaced; all other ZIP bytes per path unchanged')

@@ -1,0 +1,1000 @@
+'use strict';
+(()=>{
+const $=x=>document.getElementById(x),view=$('studyView'),data=window.BIBLE_STUDY,T=window.StudyTools,C=window.SONG_SCENES;
+const bnames={Gen:'創世記',Lev:'利未記',Rom:'羅馬書',Phil:'腓立比書',Heb:'希伯來書',Hos:'何西阿書',Exod:'出埃及記','1Sam':'撒母耳記上','2Sam':'撒母耳記下',Matt:'馬太福音',Mark:'馬可福音',Luke:'路加福音',John:'約翰福音',Song:'雅歌'};
+const cardSet=[
+['lattice','窗欞','窗戶上格子狀的構件。雅歌 2:9 同時提到牆後、窗戶和窗欞：良人已經到了屋外，仍從窗的開口向裡看。',2,9,'窗櫺 窗格 窗户 窗戶 怎麼探視'],
+['myrrh','沒藥','帶香氣的樹脂，可用作香料。看看它在不同書卷裡，是香袋與香氣、敬拜的禮物，還是安葬用的香料。',5,5,'沒藥 香料 門閂 没药'],
+['raisin','葡萄餅','用葡萄乾製成的餅。2:5 把吃的葡萄餅與蘋果並列，是佳偶因愛成病時所求的兩樣東西。',2,5,'葡萄乾 葡萄饼 蘋果'],
+['cleft','磐石穴','岩石的裂隙或洞穴。2:14 描寫隱密的所在；良人求得見面貌、得聽聲音，原文在這節沒有寫她已出來。',2,14,'岩洞 磐石洞 隱密'],
+['mandrake','風茄','有氣味的植物。7:13 提到風茄放香，也提到門口存留的佳果；兩樣意象放在不同的句子，不用把果子全當成風茄。',7,13,'風茄 芳香 果子'],
+['altar','築壇','把壇築起來。創世記 12:7 的次序是：神先向亞伯蘭顯現並應許，他就在那裡為耶和華築壇。12:8 再次築壇時，經文另外寫到呼求耶和華的名。','Gen.12.7',null,'示劍 築壇 祭壇 筑坛 為什麼築壇'],
+['covenant','盟約','鄭重立下的約定。撒上 20:14–17 中，約拿單請大衛不要斷絕對他家的恩慈；讀撒下 9:1，就能看懂大衛為甚麼提到約拿單。','1Sam.20.15',null,'立約 慈愛 大衛 約拿單'],
+['veil','幔子','帳幕裡面的分隔簾。在出埃及記 26:33，它隔開聖所和至聖所；不是 26:36 所說帳幕入口的門簾。','Exod.26.33',null,'幔 帳幕 會幕 至聖所 聖所 門簾'],
+['seal','印記與戳記','印記可用來標示身分、歸屬或確認。在雅歌 8:6，經文把印記放在心上、戳記帶在臂上，再轉到愛的堅強。',8,6,'印章 臂上 心上 戳記']
+];
+const motifs=[
+{
+ slug:'mephibosheth',title:'米非波設｜王先施恩，人纔回應',aliases:'大衛 約拿單 掃羅 米非波設 米非波设 王的桌上 恩典 恩待 神的恩慈 悔改',
+ intro:'跟著倪柝聲〈大衛與米非波設〉讀：王先施恩，人不是先證明自己配得。',
+ readings:[
+  {group:'施恩不是因米非波設作了甚麼',refs:['2Sam.4.4'],context:'先認識米非波設：他是約拿單的兒子，幼年逃難時跌傷了雙腿。'},
+  {group:'施恩不是因米非波設作了甚麼',refs:['1Sam.20.14','1Sam.20.15','1Sam.20.16','1Sam.20.17','2Sam.9.1','2Sam.9.2','2Sam.9.3','2Sam.9.4','2Sam.9.5','2Sam.9.6'],context:'約拿單早已和大衛立約。後來是大衛先找米非波設，理由是約拿單，不是米非波設來向王求恩。'},
+  {group:'先聽見王的應許，才有回應',refs:['2Sam.9.7','2Sam.9.8','2Sam.9.9','2Sam.9.10','2Sam.9.11','2Sam.9.12','2Sam.9.13'],context:'大衛先叫他不要怕，又白白歸還田地，讓他常與王同席。倪柝聲特別指出：這裡先有王的應許，才有米非波設受恩後的回應。'},
+  {group:'神的恩慈領人悔改',refs:['Rom.2.4'],context:'倪柝聲用羅馬書說明同一個次序：不是人先改好，神才施恩；是神的恩慈先臨到人，領人悔改。'}
+ ],
+ notes:[{label:'主讀書報',sources:[['倪柝聲〈大衛與米非波設〉，《倪柝聲文集》第一輯第十八冊','https://ministrydigest.twgbr.org/8026-0205/webpg/4-2-1.html']]},{label:'人物關係',picture:'./relation.svg',alt:'掃羅是約拿單的父親；約拿單是米非波設的父親；大衛為約拿單恩待米非波設。'}]
+},
+{
+ slug:'invitation',title:'「起來，與我同去」｜基督呼召佳偶脫離自己',aliases:'雅歌 邀請 春天 春景 起來與我同去 良人 兩次 呼喚 復活 十字架 磐石穴',
+ intro:'跟著《雅歌生命讀經》第三篇，從良人來到、春天的鼓勵，讀到佳偶怎樣回應呼召。',
+ readings:[
+  {group:'良人先越過阻隔而來',refs:['Song.2.8','Song.2.9'],context:'良人躥過山嶺，來到佳偶所在的牆外。《生命讀經》把這幅圖讀作基督在復活中跨越阻隔，主動來找她。'},
+  {group:'春天不是插景，而是給她的鼓勵',refs:['Song.2.10','Song.2.11','Song.2.12','Song.2.13'],context:'兩次邀請中間有個「因為」：冬雨已過，花果已現。按《生命讀經》的讀法，春天指向復活；良人先讓她看見復活的景象，再鼓勵她從自己的光景出來，與祂同去。'},
+  {group:'怎樣與良人同去',refs:['Song.2.14','Song.2.15'],context:'接著是磐石穴與小狐狸。《生命讀經》把磐石穴讀作與基督的十字架聯結，把小狐狸讀作會破壞復活經歷的習慣和一味往自己裡面看的傾向。'}
+ ],
+ notes:[{label:'主讀書報',sources:[['李常受《雅歌生命讀經》第三篇｜蒙呼召藉著與十字架的合一脫離己','https://line.twgbr.org/life-study/22_3.html']]}]
+},
+{
+ slug:'seal',title:'耶和華的烈焰｜佳偶求良人用愛保守',aliases:'印記 戳記 烈焰 眾水 洪水 愛如何 被比作 保守',
+ intro:'跟著《雅歌生命讀經》第九篇，從佳偶靠著良人上來，讀到她求良人用愛保守她。',
+ readings:[
+  {group:'她不是獨自從曠野上來',refs:['Song.8.5'],context:'第五節先讓人看見佳偶靠著良人。《生命讀經》從這個畫面帶進下一節：即使到了這個階段，她仍不靠自己站立。'},
+  {group:'求良人用祂的愛和力量保守',refs:['Song.8.6'],context:'印記在心上、戳記在臂上。《生命讀經》把這個請求讀作求良人用祂的愛和力量保守她；烈焰說明這愛的力量，不是她自己用力維持的。'},
+  {group:'不是試煉能熄滅的，也不是財寶能換的',refs:['Song.8.7'],context:'經文接著寫水不能熄滅這愛，財寶也不能換取。《生命讀經》將水的圖像聯到試煉與逼迫：這些都不能使祂停止愛。'}
+ ],
+ notes:[{label:'主讀書報',sources:[['李常受《雅歌生命讀經》第九篇｜盼望被提','https://line.twgbr.org/life-study/22_9.html']]}]
+},
+{
+ slug:'spiritual-discernment',
+ title:'屬靈的嗅覺｜怎麼分辨更美的事？',
+ aliases:'雅歌 7:4 鼻子 利巴嫩樓 塌鼻子 金鼻環 屬靈辨別 屬靈感覺 辨識 分辨 更美的事',
+ intro:'以《雅歌生命讀經》第八篇為起點，從佳偶同工所需的辨別力，讀到這種感覺怎樣得著、怎樣操練。',
+ readings:[
+  {group:'分擔主的工作，需要敏銳的辨別力',refs:['Song.7.4'],context:'這節描寫佳偶的美麗。《生命讀經》把朝向大馬色的利巴嫩樓讀作屬靈感覺高而敏銳，並把這種辨別力放在分擔主的工作所需的裝備裡。'},
+  {group:'從缺少感覺，到感覺被神得著',refs:['Lev.21.18'],context:'經文本身是在說祭司獻祭的規例。《利未記生命讀經》用塌鼻子的圖像說明事奉中缺少屬靈感覺，並非用人的身體狀況判斷他是否屬靈。'},
+  {group:'從缺少感覺，到感覺被神得著',refs:['Gen.24.22','Gen.24.47'],context:'僕人先拿出金鼻環，後來回述怎樣戴上。《恢復本》24:22 註 1 把金鼻環讀作嗅覺的功用被神聖性情得著。'},
+  {group:'辨別力在愛裡增多，也要反覆操練',refs:['Phil.1.9','Phil.1.10','Heb.5.14'],context:'腓立比書把辨別放在愛的增長裡，為了分辨更美的事；希伯來書再讓人看見，能分辨好壞的感官是反覆使用、操練出來的。'}
+ ],
+ notes:[
+  {label:'雅歌 7:4',sources:[['《雅歌生命讀經》第八篇〈分擔主的工作〉','https://www.lsmchinese.org/lifestudy/ot/song08.html'],['《雅歌中所描繪的生命與建造》第十三章〈得裝備與主同工〉','https://ministrydigest.twgbr.org/14zxmsysri/8026-0104/webpg/3-5-3.html']]},
+  {label:'利未記 21:18',sources:[['《利未記生命讀經》第五十篇：塌鼻子','https://ministrydigest.twgbr.org/8026-0802/webpg/4-1-4.html']]},
+  {label:'創世記 24:22、47',sources:[['《聖經恢復本》創世記 24 章（看 22 節註 1）','https://www.recoveryversion.com.tw/verse/1/24'],['《創世記結晶讀經》綱要：金鼻環','https://churchinplano.org/mp3/PSRP/2013WT/2013-12-WT-Outlines-with-Verses-T.pdf#page=97']]},
+  {label:'腓立比書 1:9–10',sources:[['《腓立比書生命讀經》第二篇〈在腓立比的召會〉','https://line.twgbr.org/life-study/50_2.html']]}
+ ]
+}
+];
+const gospels=[
+{b:'Matt',ch:14,a:13,z:21,key:'matt',detail:'特別記下耶穌動了慈心，並醫治病人；人數另說不計婦女和孩子。'},
+{b:'Mark',ch:6,a:30,z:44,key:'mark',detail:'把眾人比作沒有牧人的羊，且寫到他們分組坐在青草地上，有一百一排、五十一排。'},
+{b:'Luke',ch:9,a:10,z:17,key:'luke',detail:'記下伯賽大，耶穌向眾人講說神的國，並吩咐門徒大約五十人一組。'},
+{b:'John',ch:6,a:1,z:13,key:'john',detail:'指出是孩童帶來五個大麥餅和兩條魚，也記下對腓力的試驗。'}
+];
+const h=(tag,txt,cl)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!==null&&txt!==undefined)e.textContent=txt;return e;};
+const link=(text,href)=>Object.assign(h('a',text),{href});
+const card=()=>h('section',null,'study-card');
+const endtrim=s=>s.trim();
+const hrefRef=k=>{const [b,c,v]=k.split('.');return b==='Song'?'./song.html#c'+c+'v'+v:'./study.html#ref.'+k;};
+const refTitle=k=>{const [b,c,v]=k.split('.');return (bnames[b]||b)+' '+c+':'+v;};
+const txt=k=>{const [b,c,v]=k.split('.');return b==='Song'?C[+c-1]?.[+v-1]?.verse:data.text[k];};
+const hrefCard=slug=>'./study.html#words.'+slug;
+const numKey=(r,v)=>r.book+'.'+r.chapter+'.'+v;
+const actions=(key,title,href)=>{const e=h('div',null,'study-actions');e.append(T.fav({key,title,href}),T.share(href));return e;};
+function verses(keys,{links=true}={}){const e=h('blockquote',null,'verse-block');for(const k of keys){const p=h('p');const ref=h('small');if(links)ref.append(link(k.split('.').at(-2)+':'+k.split('.').at(-1),hrefRef(k)));else ref.textContent=k.split('.').slice(1).join(':');p.append(ref,document.createTextNode(txt(k)||''));e.append(p);}return e;}
+function section(title,lead){const n=h('div',null,'study-head');n.append(h('h1',title));if(lead)n.append(h('p',lead));view.append(n);}
+function details(title,body){const e=h('details');e.append(h('summary',title),body);return e;}
+function pill(rows,id){const n=h('div',null,'pill-row');rows.forEach(r=>{const e=link(r[0],r[1]);if(r[2]===id)e.setAttribute('aria-current','true');n.append(e);});return n;}
+// Cross-book cards share one entry and one favorite key. Each passage owns its own interpretation.
+const wordOccurrences={
+ myrrh:[
+  {book:'Song',items:[
+   {refs:['Song.1.13'],context:'佳偶把良人比作佩在胸懷間的一袋沒藥，重點是她珍愛、親近良人。',noteRef:'雅歌 1:13'},
+   {refs:['Song.5.5'],context:'佳偶起來開門時，手上的沒藥滴到門閂上。這是另一幕，不是把第一章的香袋移到門口。',noteRef:'雅歌 5:5'}
+  ]},
+  {book:'Matt',items:[
+   {refs:['Matt.2.11'],context:'博士在屋裡俯伏敬拜孩子耶穌，把沒藥與黃金、乳香一起獻上。經文在這裡寫的是禮物。',notes:[
+    {kind:'footnote',verse:'馬太福音 2:11',number:'3',href:'https://churchinmontereypark.org/Docs/RecoveryBible/foot/40_2_11.htm',text:'註解把三樣禮物分開看：金指向神聖性情，乳香指向復活的馨香，沒藥指向基督之死的馨香。這是對禮物的屬靈解讀，不是說博士當時在豫備安葬。'}
+   ]}
+  ]},
+  {book:'John',items:[
+   {refs:['John.19.39','John.19.40'],context:'尼哥底母帶來沒藥與沉香調成的香料；下一節交代，安葬耶穌時，人把香料和細麻布一同用來包裹祂的身體。',notes:[
+    {kind:'life',label:'《約翰福音生命讀經》第四十三篇',verse:'約翰福音 19:39–40',href:'https://line.twgbr.org/life-study/43_43.html',text:'書報把貴重香料、新墳墓等細節放在同一段看：主被釘時受羞辱，死後卻受到尊重，安葬在人的尊貴裡。'}
+   ]}
+  ]}
+ ]
+};
+const wordRoute=(slug,book)=>'#words.'+slug+(book?'.'+book:'');
+function crossBookWord(e,key,groups,book){
+ const active=groups.find(x=>x.book===book)||groups[0];
+ const nav=pill(groups.map(g=>[bnames[g.book],wordRoute(key,g.book),g.book]),active.book);
+ nav.setAttribute('role','navigation');nav.setAttribute('aria-label','選擇書卷');nav.classList.add('word-book-nav');
+ e.append(h('p','已整理 '+groups.length+' 卷，並非全本出處。','word-index-source'),nav);
+ const block=h('section',null,'word-book-usage');block.dataset.wordBook=active.book;
+ block.append(h('h3',bnames[active.book]));
+ for(const item of active.items){
+  const row=h('article',null,'word-occurrence');
+  const label=item.refs.length===1?refTitle(item.refs[0]):refTitle(item.refs[0])+'–'+item.refs.at(-1).split('.').at(-1);
+  row.append(h('h4',label),wordContextText(key,item.context),verses(item.refs));
+  const notes=item.notes||(window.WordNoteRefs[key]||[]).filter(n=>n.verse===item.noteRef);
+  if(notes.length)row.append(linkedWordNotes(key,notes,{collapsed:true}));
+  block.append(row);
+ }
+ e.append(block);
+}
+const wordGroups=[
+ ['雅歌裡的景物與用品',['lattice','myrrh','raisin','cleft','mandrake']],
+ ['記號與約定',['seal','covenant']],
+ ['敬拜與會幕',['altar','veil']]
+];
+const wordContextRefs={
+ lattice:{'雅歌 2:9':'Song.2.9'},myrrh:{'雅歌 1:13':'Song.1.13','雅歌 5:5':'Song.5.5','5:5':'Song.5.5','馬太 2:11':'Matt.2.11','馬太福音 2:11':'Matt.2.11','約翰 19:39–40':'John.19.39','約翰福音 19:39–40':'John.19.39'},
+ raisin:{'雅歌 2:5':'Song.2.5','2:5':'Song.2.5','5:8':'Song.5.8'},
+ cleft:{'雅歌 2:14':'Song.2.14','2:14':'Song.2.14'},
+ mandrake:{'雅歌 7:13':'Song.7.13','7:13':'Song.7.13'},
+ altar:{'創世記 12:7–8':'Gen.12.7','創世記 12:7':'Gen.12.7','創世記 12:8':'Gen.12.8','12:8':'Gen.12.8','創世記 17:5':'Gen.17.5'},
+ covenant:{'撒上 20:16':'1Sam.20.16','20:16':'1Sam.20.16','20:14–15、17':'1Sam.20.14','20:14–17':'1Sam.20.14','撒上 20:14–17':'1Sam.20.14','撒下 9:1、7':'2Sam.9.1','撒母耳記下 9:1、7':'2Sam.9.1','撒母耳記上 20:14–17':'1Sam.20.14','撒下 9:1':'2Sam.9.1','撒母耳記下 9:1':'2Sam.9.1','撒下 9:7':'2Sam.9.7','撒母耳記下 9:7':'2Sam.9.7'},
+ veil:{'出埃及記 26:33':'Exod.26.33','26:31':'Exod.26.31','26:33':'Exod.26.33','26:36':'Exod.26.36'},
+ seal:{'雅歌 8:6':'Song.8.6','雅歌 8:7':'Song.8.7'}
+};
+const wordExtraTopics={
+ lattice:{cross:['call'],other:['cleft']},
+ myrrh:{cross:['find','scent'],other:['mandrake']},
+ raisin:{cross:['find'],other:[]},
+ cleft:{cross:['call'],other:['lattice']},
+ mandrake:{cross:['scent'],other:['myrrh']},
+ seal:{other:['covenant'],topic:['主題｜印記、火與眾水','#theme.seal']},
+ covenant:{other:['seal'],topic:['主題｜米非波設','#theme.mephibosheth']},
+ altar:{topic:['旅程｜示劍築壇','#journey.shechem']},
+ veil:{topic:['從圖看幔子的位置','#tabernacle.veil']}
+};
+function wordKeys(row){
+ const [key,,,c,v]=row,main=typeof c==='number'?'Song.'+c+'.'+v:c;
+ return [...new Set([main,...Object.values(wordContextRefs[key]||{}),...(wordOccurrences[key]||[]).flatMap(g=>g.items.flatMap(item=>item.refs))])];
+}
+function wordVerseHref(token,key){
+ const ranges=new Map([
+  ['撒上 20:14–17',[14,15,16,17]],['撒母耳記上 20:14–17',[14,15,16,17]],['20:14–17',[14,15,16,17]],['20:14–15、17',[14,15,17]],
+  ['撒下 9:1、7',[1,7]],['撒母耳記下 9:1、7',[1,7]],['創世記 12:7–8',[7,8]],['約翰 19:39–40',[39,40]],['約翰福音 19:39–40',[39,40]]
+ ]);
+ const list=ranges.get(token);
+ if(list&&key){
+  const [book,chapter,verse]=key.split('.');
+  return './bible.html?book='+book+'&chapter='+chapter+'&highlight='+list.join(',')+'#v-'+verse;
+ }
+ return key.startsWith('Song.')?hrefRef(key):bibleVerseHref(key);
+}
+function wordContextText(key,description,cls){
+ const p=h('p',null,cls);
+ const refs=wordContextRefs[key]||{},tokens=Object.keys(refs).sort((a,b)=>b.length-a.length);
+ let pos=0;
+ while(pos<description.length){
+  const candidates=tokens.map(t=>[description.indexOf(t,pos),t]).filter(([i])=>i>=0).sort((a,b)=>a[0]-b[0]||b[1].length-a[1].length);
+  if(!candidates.length){p.append(document.createTextNode(description.slice(pos)));break;}
+  const [at,t]=candidates[0];p.append(document.createTextNode(description.slice(pos,at)),link(t,wordVerseHref(t,refs[t])));pos=at+t.length;
+ }
+ return p;
+}
+function linkedWordNotes(key,notes,options){
+ const block=window.WordNoteUI.render(notes,options);
+ for(const p of block.querySelectorAll('p:not(.word-note-source)'))p.replaceWith(wordContextText(key,p.textContent));
+ return block;
+}
+function crossWords(r){
+ const refs=new Set(r.notes.map(([ref])=>'Song.'+ref.replace(':','.')));
+ return cardSet.filter(row=>wordKeys(row).some(k=>refs.has(k))||wordExtraTopics[row[0]]?.cross?.includes(r.id));
+}
+function wordRelated(e,row){
+ const [key]=row,info=wordExtraTopics[key]||{},links=[];
+ for(const r of window.SongCross)if(crossWords(r).includes(row))links.push(['跨章對讀｜'+r.title,'#cross.'+r.id]);
+ for(const slug of info.other||[]){const other=cardSet.find(r=>r[0]===slug);if(other)links.push(['詞卡｜'+other[1],wordRoute(slug)]);}
+ if(info.topic)links.push(info.topic);
+ if(links.length)e.append(h('h3','相關研讀'),pill(links));
+}
+function words(path){
+ const [slug,selectedBook]=path.split('.');
+ section('白話詞卡','先看詞義與經文情境，再讀可追查來源的註解摘要。兩者分開，不把摘要當成經文本身。');
+ function wordCard(row,detailed){
+  const [key,title,oldDesc,c,v]=row,k=typeof c==='number'?'Song.'+c+'.'+v:c,n=window.WordNoteRefs[key]||[];
+  const override=window.WordCardDescriptions?.[key]||{};
+  const desc=detailed?(override.context||oldDesc):(override.summary||oldDesc);
+  const e=card(),groups=wordOccurrences[key];e.dataset.wordKey=key;
+  e.append(h(detailed?'h2':'h3',title));
+  if(!detailed){
+   e.append(h('p',desc,'muted'));
+   if(groups)e.append(h('p','已整理 '+groups.length+' 卷','word-index-source'));
+   e.append(link('打開詞卡｜'+title,wordRoute(key)));return e;
+  }
+  if(!groups)e.append(h('h3','詞義與經文情境','word-meaning-title'));
+  e.append(wordContextText(key,desc,'word-meaning'));
+  if(groups)crossBookWord(e,key,groups,selectedBook);
+  else{
+   e.append(verses([k]));
+   if(n.length)e.append(linkedWordNotes(key,n));
+  }
+  wordRelated(e,row);
+  e.append(actions('word.'+key,title,hrefCard(key)+(groups&&selectedBook&&groups.some(g=>g.book===selectedBook)?'.'+selectedBook:'')),link('看全部詞卡','#words'));
+  return e;
+ }
+ if(slug){
+  const row=cardSet.find(x=>x[0]===slug);
+  if(row){view.append(wordCard(row,true));return;}
+  view.append(h('p','沒有這張詞卡，請在下方搜尋現有詞卡。','muted'));
+ }
+ const box=h('form',null,'study-search'),input=h('input'),label=h('label','搜尋詞卡'),bt=h('button','搜尋'),clear=h('button','清除');
+ input.id='word-search';label.htmlFor=input.id;input.type='search';input.placeholder='例如：窗格、盟約、雅歌 5:5';
+ box.setAttribute('role','search');box.setAttribute('aria-label','搜尋詞卡');
+ const status=h('p',null,'muted'),result=h('div');
+ status.setAttribute('role','status');status.setAttribute('aria-live','polite');clear.type='button';
+ const update=()=>{
+  const q=input.value.trim(),terms=q.split(/\s+/u).map(norm).filter(Boolean);
+  const rows=cardSet.filter(row=>{
+   const [id,title,desc,,,aliases]=row,meta=window.WordCardDescriptions?.[id];
+   const refs=wordKeys(row).flatMap(k=>[refTitle(k),k.split('.').slice(1).join(':')]).join(' ');
+   const text=norm([id,title,desc,aliases,meta?.summary,meta?.context,refs].join(' '));
+   return terms.every(t=>text.includes(t));
+  });
+  status.textContent=q?'找到 '+rows.length+' 張詞卡':'共 '+rows.length+' 張詞卡';clear.disabled=!q;
+  result.replaceChildren();
+  if(!rows.length){result.append(h('p','沒有符合的詞卡。可試同義詞（例如窗格、香料）或經節（例如雅歌 5:5）。'));return;}
+  for(const [heading,keys] of wordGroups){
+   const matches=keys.map(key=>rows.find(r=>r[0]===key)).filter(Boolean);
+   if(matches.length){const panel=h('section'),grid=h('div',null,'study-grid');panel.append(h('h2',heading),grid);grid.append(...matches.map(r=>wordCard(r,false)));result.append(panel);}
+  }
+ };
+ // Keep the label above the controls without changing the shared search layout.
+ view.append(label,box,status,result);box.append(input,bt,clear);
+ input.addEventListener('input',update);box.addEventListener('submit',e=>{e.preventDefault();update();});
+ clear.addEventListener('click',()=>{input.value='';update();input.focus();});
+ update();
+}
+const chapterRequests=new Map();
+const bibleVerseHref=key=>{const [book,ch,v]=key.split('.');return './bible.html?book='+book+'&chapter='+ch+'#v-'+v;};
+async function loadCanonicalVerse(key){
+ const [book,ch,v]=key.split('.'),path=book+'/'+ch+'.json';
+ if(!chapterRequests.has(path)){
+  chapterRequests.set(path,fetch('./bible-chapters/'+path).then(r=>{if(!r.ok)throw Error('chapter');return r.json();}).catch(err=>{chapterRequests.delete(path);throw err;}));
+ }
+ const rows=await chapterRequests.get(path),entry=Array.isArray(rows)?rows[+v-1]:null;
+ if(typeof entry!=='string'||!entry)throw Error('verse');
+ return entry;
+}
+function themePassages(refs){
+ const block=h('blockquote',null,'verse-block theme-passages');
+ for(const key of refs){
+  const row=h('p');row.dataset.themeVerse=key;
+  const tag=h('small'),a=link(refTitle(key),bibleVerseHref(key));tag.append(a);
+  const body=h('span','經文載入中…');row.append(tag,body);block.append(row);
+  loadCanonicalVerse(key).then(t=>{body.textContent=t;}).catch(()=>{body.textContent='暫時無法載入，請點上方節號讀本章。';});
+ }
+ return block;
+}
+function textFirstTheme(m){
+ const e=card();e.classList.add('text-first-theme');
+ e.append(h('h2',m.title));
+ let last=null,section=null;
+ for(const r of m.readings){
+  if(r.group!==last){section=h('section',null,'theme-reading-section');section.append(h('h3',r.group));e.append(section);last=r.group;}
+  const row=h('div',null,'theme-reading-row');row.append(themePassages(r.refs),h('p',r.context));section.append(row);
+ }
+ if(m.notes?.length){
+  const body=h('div',null,'theme-reading-notes');
+  for(const n of m.notes){
+   const row=h('div',null,'theme-note-row');row.append(h('h4',n.label));if(n.note)row.append(h('p',n.note));
+   if(n.picture){const img=h('img',null,'relation-figure');img.src=n.picture;img.alt=n.alt;img.loading='lazy';row.append(img);}
+   if(n.sources?.length){const links=h('ul',null,'theme-source-links');for(const [name,href] of n.sources){const li=h('li');li.append(link(name,href));links.append(li);}row.append(links);}
+   body.append(row);
+  }
+  const more=details(m.notes.some(n=>n.sources?.length)?'書報與註解':'補充圖解',body);more.className='theme-study-notes';e.append(more);
+ }
+ const here='./study.html#theme.'+m.slug;
+ e.append(actions('theme.'+m.slug,m.title,here),link('看全部主題','#theme'));view.append(e);
+}
+function theme(slug){
+ section('主題導讀','跟著書報的思路讀經，看看幾段經文怎樣串起同一個主題。');
+ if(!slug){for(const m of motifs){const e=card();e.append(h('h2',m.title),h('p',m.intro),link('開始研讀','#theme.'+m.slug));view.append(e);}return;}
+ const m=motifs.find(x=>x.slug===slug);if(!m){view.replaceChildren();theme('');return;}
+ textFirstTheme(m);
+}
+const paulStart='#journey.paul';
+const paulHash=id=>paulStart+(id?'.'+id:'');
+const paulPhases=data.paulJourney||[];
+const paulStations=paulPhases.flatMap(p=>p[2]);
+const paulBookNames={Acts:'使徒行傳','1Cor':'哥林多前書','2Cor':'哥林多後書',Gal:'加拉太書','1Thess':'帖撒羅尼迦前書','2Tim':'提摩太後書',Titus:'提多書',Rom:'羅馬書'};
+const paulRef=ref=>{
+ const [book,chapter,span]=ref.split('.'),[a,z=a]=span.split('-').map(Number);
+ return {book,chapter,a,z,span,label:(paulBookNames[book]||book)+' '+chapter+':'+span.replace('-','–'),href:'./bible.html?book='+book+'&chapter='+chapter};
+};
+// All six phases share this extent. Coastlines and sequence lines are schematic.
+const paulExtent=[11,30.7,37.4,43];
+const paulPhaseInk=['#654833','#93462e','#29635e','#514683','#255f7f','#654833'];
+const paulLand=[
+ [[-2,44],[8,43.9],[10.4,43.5],[11,42.4],[12,41.8],[13.6,41.2],[14,40.7],[15.6,40],[16,38.9],[15.7,37.9],[16.7,38.9],[17.1,40.3],[18.5,40.1],[18.45,40.9],[16.1,41.9],[14.7,42],[13.5,43.8],[13.7,45.6],[15,45.7],[17,43.5],[19,42],[19.5,40.1],[21.2,38.9],[21.2,38.25],[22.1,38.25],[22.9,37.95],[22.6,37.25],[23.2,36.45],[22.3,36.4],[21.45,36.8],[21.5,37.75],[22.3,38.35],[23.75,37.95],[24.05,38.35],[23.2,39],[22.56,40.44],[24,40.3],[23.84,41],[26.2,40.55],[27.2,40.53],[28.9,41.05],[31.2,41.25],[36.2,41.65],[38,41],[43,42],[45,46],[-2,46]],
+ [[45,43],[43,41],[38,41],[36.1,41.6],[31.1,41.2],[29,41.05],[27.8,40.2],[26.1,40.03],[27.1,38.6],[26.8,38.25],[27.32,37.94],[27.19,37.23],[27.59,36.72],[28.9,36.77],[30.5,36.15],[30.9,36.88],[32,36.1],[33.9,36.03],[35,36.6],[36.05,36.9],[35.82,35.6],[35.97,34.75],[35.65,34.2],[35.2,33.27],[34.85,32.65],[34.61,31.8],[34.2,31.32],[32.3,31.13],[30,31.37],[28,31],[25,31.5],[23.2,32.27],[20,32.1],[19.9,30.4],[17,31.05],[14,32.2],[12.2,32.84],[11.2,33.3],[10.7,34.5],[10.9,35.4],[11.1,36.8],[10.35,36.8],[9.7,37.2],[7,37],[-2,35],[-2,26],[45,26]],
+ [[12.4,37.59],[13.4,38.18],[15.57,38.2],[15.18,37.4],[15.16,36.66],[13.5,37.1]],
+ [[23.52,35.49],[24.13,35.6],[25.4,35.33],[26.3,35.27],[26.18,35],[24.7,34.93],[24.05,35.06]],
+ [[32.28,35],[33.08,35.37],[34.64,35.7],[33.92,35.15],[34.07,34.59],[32.5,34.72]],
+ [[14.17,35.98],[14.5,35.98],[14.57,35.83],[14.35,35.84]],
+ [[23.1,39.01],[23.9,38.87],[24.57,38.1],[24.39,38],[23.7,38.45]]
+];
+function journeyPeople(active){
+ const people=h('nav',null,'journey-people');people.setAttribute('aria-label','選擇人物旅程');
+ for(const [title,target,id] of [['亞伯拉罕',abrahamStart,'abraham'],['雅各',jacobStart,'jacob'],['保羅',paulStart,'paul']]){
+  const a=link(title,target);if(active===id)a.setAttribute('aria-current','page');people.append(a);
+ }
+ view.append(people);
+}
+const paulDetail=data.paulMapDetail;
+const paulRegionLabels=[
+ ['義大利',15.1,42.3],['亞得利亞海',18.6,41.1,'sea'],['馬其頓',22.9,42.0],['亞該亞',21.1,37.7],['愛琴海',24.6,38.7,'sea'],
+ ['黑海',34.0,42.35,'sea'],['庇推尼',30.3,40.9],['加拉太',33.2,39.9],['弗呂家',30.9,38.8],
+ ['亞西亞',28.5,39.15],['彼西底',31.55,37.72],['旁非利亞',31.45,36.4],['基利家',35.2,37.44],
+ ['居比路',33.44,34.58],['革哩底',24.3,35.67],['西西里',13.4,37.7],['地中海',20.95,33.5,'sea'],['埃及',31.15,31.25],
+ ['敘利亞',36.17,35.12],['猶太',35.7,31.22]
+];
+const paulLandExtra=[
+ [[26.27,38.58],[26.16,38.46],[26.03,38.24],[26.14,38.18],[26.22,38.45]],
+ [[26.11,39.34],[26.60,39.38],[26.62,39.13],[26.39,39.02],[26.10,39.14]],
+ [[26.59,37.72],[26.88,37.81],[27.04,37.72],[26.87,37.63]],
+ [[26.89,36.80],[27.20,36.95],[27.33,36.89],[27.09,36.76]],
+ [[27.75,35.90],[28.25,36.46],[28.25,36.16],[27.89,35.88]],
+ [[24.04,34.91],[24.14,34.88],[24.09,34.80],[24.0,34.82]],
+ [[25.42,40.51],[25.67,40.5],[25.66,40.43],[25.49,40.41]],
+ [[23.68,40.79],[24.78,40.82],[24.72,40.61],[24.38,40.59]]
+];
+const journeyZoom=new Set();
+let journeyMapObserver;
+function placeJourneyLabels(map,labels,zoomed){
+ const w=map.clientWidth,h=map.clientHeight;if(!w||!h)return;
+ const origin=map.getBoundingClientRect(),margin=5;
+ const occupied=[...map.querySelectorAll('.journey-pin,.paul-waypoint')].map(e=>{
+  const r=e.getBoundingClientRect();
+  return [r.left-origin.left-2,r.top-origin.top-2,r.right-origin.left+2,r.bottom-origin.top+2];
+ });
+ const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+ let visible=0;
+ const budget=zoomed?(w<1000?17:28):(w<520?8:14);
+ for(const {e,x,y,kind,order} of labels.slice().sort((a,b)=>a.order-b.order)){
+  e.style.visibility='hidden';delete e.dataset.placed;
+  if(visible>=budget||(['waypoint','station'].includes(kind)&&!zoomed))continue;
+  const tw=e.offsetWidth,th=e.offsetHeight,ax=x*w/100,ay=y*h/100;
+  const gap=kind==='selected'||kind==='station'?26:kind==='waypoint'?18:2;
+  const around=[[gap,-th/2],[-tw-gap,-th/2],[-tw/2,-th-gap],[-tw/2,gap],[gap,-th-gap],[-tw-gap,-th-gap],[gap,gap],[-tw-gap,gap]];
+  if(kind==='region')around.unshift([-tw/2,-th/2]);
+  if(kind==='selected'||kind==='station')around.push([36,-th/2],[-tw-36,-th/2],[-tw/2,36],[-tw/2,-th-36]);
+  for(const [dx,dy] of around){
+   const lx=ax+dx,ly=ay+dy,box=[lx-margin,ly-margin,lx+tw+margin,ly+th+margin];
+   if(box[0]<0||box[1]<0||box[2]>w||box[3]>h||occupied.some(r=>intersects(r,box)))continue;
+   occupied.push(box);e.style.left=lx+'px';e.style.top=ly+'px';e.style.visibility='visible';e.dataset.placed='true';visible++;break;
+  }
+ }
+ map.dataset.visibleLabels=String(visible);
+}
+// Layout, keyboard controls, and label placement are the same for every journey.
+function journeyLabel(map,labels,label,x,y,kind,order,type){
+ const e=h('span',label,'journey-label journey-label-'+kind+(type==='sea'?' journey-label-sea':''));
+ e.setAttribute('aria-hidden','true');labels.push({e,x,y,kind,order});map.append(e);
+}
+function journeyMapViewport(person,caption,map,labels,[x,y]){
+ map.id=person+'-map';map.classList.add('journey-map-canvas');
+ const wrap=h('div',null,'journey-map-region'),frame=h('div',null,'journey-map-scroll');
+ const toolbar=h('div',null,'journey-map-tools'),zoom=h('button','放大地圖');
+ zoom.type='button';zoom.setAttribute('aria-controls',map.id);
+ frame.append(map);toolbar.append(h('span',caption),zoom);wrap.append(toolbar,frame);
+ const update=()=>placeJourneyLabels(map,labels,journeyZoom.has(person));
+ const setZoom=()=>{
+  const enabled=journeyZoom.has(person);map.classList.toggle('is-enlarged',enabled);
+  zoom.textContent=enabled?'回到全圖':'放大地圖';zoom.setAttribute('aria-pressed',String(enabled));
+  frame.scrollLeft=enabled?Math.max(0,map.clientWidth*x/100-frame.clientWidth/2):0;
+  frame.scrollTop=enabled?Math.max(0,map.clientHeight*y/100-frame.clientHeight/2):0;
+  update();
+ };
+ zoom.onclick=()=>{if(journeyZoom.has(person))journeyZoom.delete(person);else journeyZoom.add(person);setZoom();};
+ setZoom();
+ requestAnimationFrame(()=>{
+  if(!map.isConnected)return;
+  setZoom();
+  if(typeof ResizeObserver==='function'){journeyMapObserver=new ResizeObserver(update);journeyMapObserver.observe(map);}
+ });
+ return wrap;
+}
+function journeyStationLinks(rows,active,toStop,numberOf=(_row,index)=>index+1){
+ const nav=h('nav',null,'journey-stations-track');nav.setAttribute('aria-label','依序選擇站點');
+ for(const [index,row] of rows.entries()){
+  const [href,title,subtitle]=toStop(row);
+  const a=link('',href);a.append(h('span',String(numberOf(row,index)),'journey-stop-no'),h('span',title),h('small',subtitle));
+  if(index===active)a.setAttribute('aria-current','step');
+  nav.append(a);
+ }
+ requestAnimationFrame(()=>{
+  const current=nav.querySelector('[aria-current]');
+  if(current&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=current.offsetLeft-nav.firstChild.offsetLeft;
+ });
+ return nav;
+}
+function journeyPage(person,map,legend,stationHeading,stations,reading,source){
+ const shell=h('div',null,'journey-page');shell.dataset.person=person;
+ const mapTop=h('section',null,'journey-map-full');mapTop.setAttribute('aria-label','旅程地圖與沿途地點');mapTop.append(map,h('p',legend,'map-legend'));
+ const layout=h('div',null,'journey-layout'),navigation=h('section',null,'journey-stations');
+ navigation.append(h('h2',stationHeading),stations);if(source)navigation.append(source);
+ layout.append(navigation,reading);shell.append(mapTop,layout);view.append(shell);
+}
+function journeyStep(rows,index,toHref){
+ const step=h('nav',null,'journey-step');step.setAttribute('aria-label','前後站');
+ if(index>0)step.append(link('‹ 上一站',toHref(rows[index-1])));
+ if(index+1<rows.length)step.append(link('下一站 ›',toHref(rows[index+1])));
+ if(index===rows.length-1)step.classList.add('is-last-step');
+ return step;
+}
+function paulTrackMarker(g,station) {
+ const index=g.stops.findIndex(([r])=>r===station),[r]=g.stops[(index+1)%g.stops.length];
+ const names=g.stops.map(([s])=>s[1]).filter((s,i,all)=>all.indexOf(s)===i);
+ const a=link(g.stops.map(([,n])=>n+1).join('·'),paulHash(r[0]));a.className='journey-pin';
+ a.style.left=g.x+'%';a.style.top=g.y+'%';
+ a.setAttribute('aria-label',g.stops.map(([s,n])=>(n+1)+' '+s[1]).join('、'));
+ a.title=names.join('、');
+ if(index>=0)a.setAttribute('aria-current','location');
+ return a;
+}
+function paulMap(phase,station){
+ const rows=phase[2],[left,bottom,right,top]=paulExtent,phaseIndex=paulPhases.indexOf(phase);
+ const xy=([lon,lat])=>[6+88*(lon-left)/(right-left),10+80*(top-lat)/(top-bottom)];
+ const map=h('div');map.setAttribute('role','group');map.setAttribute('aria-label','保羅的一生：同一張地中海地圖');
+ map.style.setProperty('--journey-route-ink',paulPhaseInk[phaseIndex]);
+ const ns='http://www.w3.org/2000/svg',make=(tag,attrs={})=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
+ const svg=make('svg',{viewBox:'0 0 1000 340',preserveAspectRatio:'none','aria-hidden':'true'});
+ const labels=[];
+ const svgPoint=point=>{const [x,y]=xy(point);return [x*10,y*3.4]};
+ for(const outline of [...paulLand,...paulLandExtra])
+  svg.append(make('polygon',{points:outline.map(svgPoint).join(' '),fill:'#e9d9bb',stroke:'#a6ad9d','stroke-width':.9}));
+ const named=new Map(paulStations.filter(row=>row[3]).map(row=>[row[0],row[3]]));
+ const known=new Map([...named.values(),...Object.values(paulDetail.points).map(p=>p.slice(1,3))].map(p=>[p.join(','),p]));
+ for(const point of known.values()){const [cx,cy]=svgPoint(point);svg.append(make('circle',{cx,cy,r:2.7,class:'paul-base-place'}));}
+ const route=paulDetail.routes[rows[0][0]]||[];
+ const extras=new Set(), strokes=new Set();
+ for(const [mode,...stops] of route){
+  for(const key of stops) if(typeof key==='string'&&paulDetail.points[key]) extras.add(key);
+  const pts=stops.map(key=>svgPoint(Array.isArray(key)?key:named.get(key)||paulDetail.points[key].slice(1,3)));
+  const d=pts.map((p,i)=>(i?'L':'M')+p.join(',')).join(' ');
+  svg.append(make('path',{class:'paul-route paul-route-'+mode,d}));
+  for(let i=1;i<pts.length;i++){
+   const [ax,ay]=pts[i-1],[bx,by]=pts[i],dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);
+   if(l<46)continue;
+   const key=[pts[i-1].join(','),pts[i].join(',')].sort().join('/');
+   if(strokes.has(key))continue;strokes.add(key);
+   const t=.59,cx=ax+t*dx,cy=ay+t*dy;
+   const ux=dx/l,uy=dy/l,nx=-uy,ny=ux;
+   svg.append(make('path',{class:'paul-arrow paul-arrow-'+mode,d:'M'+(cx-6*ux+3*nx)+','+(cy-6*uy+3*ny)+' L'+cx+','+cy+' L'+(cx-6*ux-3*nx)+','+(cy-6*uy-3*ny)}));
+  }
+ }
+ map.append(svg);
+ const majorRegions=new Set(['地中海','馬其頓','義大利','亞西亞','敘利亞','居比路','革哩底','愛琴海']);
+ for(const [label,lon,lat,type] of paulRegionLabels){const [x,y]=xy([lon,lat]);journeyLabel(map,labels,label,x,y,'region',majorRegions.has(label)?25:40,type);}
+
+ const regionFoot=h('section',null,'paul-waypoint-card');regionFoot.hidden=true;regionFoot.setAttribute('aria-live','polite');
+ const selectPoint=(key,visible=true)=>{
+  const [label,,,range,note]=paulDetail.points[key],ref=paulRef(range);
+  regionFoot.hidden=false;const title=h('strong',label),p=h('p',note),a=link(ref.label,ref.href+'#v-'+ref.a);
+  regionFoot.replaceChildren(title,p,a);
+  if(visible)regionFoot.scrollIntoView({block:'nearest'});
+ };
+ for(const id of extras){
+  const [label,lon,lat,range,note]=paulDetail.points[id];
+  const [x,y]=xy([lon,lat]),b=h('button',null,'paul-waypoint');
+  b.type='button';b.setAttribute('aria-label','沿途地點：'+label);b.title=label;b.style.left=x+'%';b.style.top=y+'%';
+  b.onclick=()=>selectPoint(id);map.append(b);journeyLabel(map,labels,label,x,y,'waypoint',10);
+ }
+ const placed=[];
+ for(let i=0;i<rows.length;i++){
+  const r=rows[i];if(!r[3])continue;const [x,y]=xy(r[3]);
+  const near=placed.find(g=>Math.hypot((g.x-x)*1.6,g.y-y)<8.5);
+  if(near)near.stops.push([r,i]);else placed.push({x,y,stops:[[r,i]]});
+ }
+ for(const g of placed){
+  map.append(paulTrackMarker(g,station));
+  if(g.stops.some(([row])=>row===station))journeyLabel(map,labels,station[1],g.x,g.y,'selected',0);
+ }
+ const wrap=journeyMapViewport('paul','保羅行程圖',map,labels,xy(station[3]||rows.find(r=>r[3])?.[3]||[25.8,37]));
+ if(route.length){
+  const legend=h('p',null,'paul-map-key');
+  for(const [title,mode] of [['陸路順序','land'],['航海順序','sea'],['走向／漂流不確定','approx']]){const item=h('span',title);item.dataset.route=mode;legend.append(item);}
+  wrap.append(legend);
+ }
+ wrap.append(regionFoot);
+ if(extras.size){
+  const links=h('div',null,'paul-waypoint-list');
+  for(const id of extras){const label=paulDetail.points[id][0],b=h('button',label);b.type='button';b.onclick=()=>selectPoint(id,false);links.append(b);}
+  // Append the description after the list so a selection can be read without leaving the map.
+  wrap.append(details('沿途地點（'+extras.size+'）',links),regionFoot);
+ }
+ return wrap;
+}
+function paulJourney(slug,keepPosition){
+ const [id,event]=slug.split('.');
+ const station=paulStations.find(r=>r[0]===id)||paulStations[0],phase=paulPhases.find(p=>p[2].includes(station));
+ section('保羅的一生','從大數出生，到往羅馬作見證，再讀晚年書信。選一段旅程，沿著事件讀經。');
+ journeyPeople('paul');
+ const phases=h('nav',null,'journey-phases paul-phases');phases.setAttribute('aria-label','保羅旅程分段');
+ for(const p of paulPhases){
+  const a=link(p[0],paulHash(p[2][0][0]));if(p===phase){a.setAttribute('aria-current','step');a.style.setProperty('--phase-ink',paulPhaseInk[paulPhases.indexOf(p)]);}phases.append(a);
+ }
+ view.append(phases);
+ const rows=phase[2],i=rows.indexOf(station);
+ const note=rows.every(r=>!r[3])
+  ? '晚年只由書信接續，不補畫經文未記載的路線。'
+  : rows.some(r=>!r[3])
+   ? '編號是主要站；小圓點可看沿途地點。地點不明的事件只列在下方。'
+   : '編號是主要站；小圓點可看港口或經過地點。線條只示意先後，不是精確行路或航跡。';
+ const track=journeyStationLinks(rows,i,r=>[paulHash(r[0]),r[1],r[2]]);
+ const source=h('p',null,'paul-map-source');source.append(link('地圖參考：《恢復本》保羅的行程','https://www.recoveryversion.com.tw/figure/4'));
+ const panel=card();panel.id=station[0]==='ephesus'?'ephesus-readings':'paul-readings';
+ panel.append(h('h2',station[1]),h('p',station[2]));
+ for(const [n,[heading,note,...ranges]] of station[4].entries()){
+  const expanded=h('div',null,'paul-event-copy');expanded.append(h('p',note));
+  for(const range of ranges){
+   const ref=paulRef(range),refs=h('blockquote',null,'verse-block'),intro=link(ref.label,ref.href+'#v-'+ref.a);intro.className='paul-passage-link';expanded.append(intro);
+   for(let v=ref.a;v<=ref.z;v++){
+    const p=h('p'),small=h('small');small.append(link(String(v),ref.href+'#v-'+v));p.append(small,document.createTextNode(data.text[ref.book+'.'+ref.chapter+'.'+v]||''));refs.append(p);
+   }
+   expanded.append(refs);
+  }
+  const d=details(heading,expanded);d.className='paul-event';d.open=event?event===String(n+1):false;panel.append(d);
+ }
+ panel.append(journeyStep(paulStations,paulStations.indexOf(station),r=>paulHash(r[0])),actions('journey.paul.'+station[0],'保羅｜'+station[1],'./study.html'+paulHash(station[0])));
+ journeyPage('paul',paulMap(phase,station),note,phase[0]+'｜主要站點',track,panel,source);
+ if(event&&!keepPosition)requestAnimationFrame(()=>panel.querySelector('details[open]')?.scrollIntoView({block:'start'}));
+}
+const jacobStart='#journey.jacob.beersheba-out',abrahamStart='#journey.ur';
+const journeyHash=(id,jacob)=>'#journey.'+(jacob?'jacob.':'')+id;
+const studyRoads=[{jacob:false,rows:data.journey},{jacob:true,rows:data.jacobJourney||[]}];
+const abrahamPhases=[
+ {label:'蒙召，走進迦南',ref:'創 11–14',first:'ur',last:'dan',color:'#934c35',
+  legs:[['ur','haran','shechem','bethel','egypt','bethel-return','hebron'],['hebron','dan']]},
+ {label:'等候應許，直到以撒出生',ref:'創 15–21',first:'covenant',last:'beersheba',color:'#315e54',
+  legs:[['mamre','gerar','beersheba']]},
+ {label:'獻上以撒，交棒給下一代',ref:'創 22–25',first:'moriah',last:'burial',color:'#744968',
+  legs:[['beersheba','moriah','beersheba-return']]}
+].map(p=>({...p,first:data.journey.findIndex(s=>s.id===p.first),last:data.journey.findIndex(s=>s.id===p.last)}));
+const jacobPhases=[
+ {label:'離家到哈蘭',first:0,last:2,from:0,color:'#934c35'},
+ {label:'返回迦南',first:3,last:10,from:2,color:'#315e54'},
+ {label:'下埃及',first:11,last:12,from:10,color:'#744968'},
+ {label:'死後安葬',first:13,last:13,from:13,color:'#686569'}
+];
+function goshenEvents(panel,dest,initial,onPick){
+   const reading=h('div');
+   reading.append(
+    h('h4','約瑟領雅各去見法老（創 47:7–10）'),
+    verses(['Gen.47.7','Gen.47.8','Gen.47.9','Gen.47.10']),
+    h('p','先看經文：法老問雅各的年日。雅各怎樣形容自己的一生？進去和出來時，他各做了甚麼？'),
+    h('h4','職事導讀｜從抓奪到祝福'),
+    h('p','讀者可以把這一幕和雅各早年取得父親祝福的記載（創 27:18–29）對照。李常受把晚年的雅各為法老祝福，看作生命成熟的表顯。前面在毘努伊勒被摸是轉捩點；到了這裏，經文讓我們看到他不只回顧自己又少又苦的年日，也兩次祝福面前的人。'),
+    pill([['書報原文｜《創世記生命讀經》第九十四篇〈成熟的表顯（一）〉','https://line.twgbr.org/life-study/1_94.html'],['回看毘努伊勒的文字對讀',dest('peniel')]])
+   );
+
+   const grandsons=h('div');
+   grandsons.append(
+    h('p','以色列就是雅各。瑪拿西是約瑟的長子，以法蓮是次子；兩人都是雅各的孫子。'),
+    h('h4','約瑟怎麼安排？雅各怎麼按手？（創 48:8–14）'),
+    verses(Array.from({length:7},(_,k)=>'Gen.48.'+(8+k))),
+    h('h4','雅各怎樣祝福？為甚麼沒有換手？（創 48:15–20）'),
+    verses(Array.from({length:6},(_,k)=>'Gen.48.'+(15+k))),
+    h('p','注意這兩件事：雅各把右手按在次子以法蓮頭上，但仍祝福長子瑪拿西。祝福時，他也回顧神如何牧養他一生。'),
+    h('h4','職事導讀｜眼睛昏花，祝福卻清楚'),
+    h('p','《創世記生命讀經》第六十二篇把這一幕和創世記 27 章放在一起看：以撒年老時，沒有認出來領受祝福的是雅各；到了雅各自己年老時，他雖然也看不清，卻知道自己在祝福誰。書報把這個差別看作雅各生命成熟的表顯；經文則讓我們直接看到，約瑟要調換他的手，雅各知道兩個孩子的長幼，仍不肯換。'),
+    pill([['書報原文｜《創世記生命讀經》第六十二篇〈生命沒有成熟〉','https://line.twgbr.org/life-study/1_62.html']])
+   );
+
+
+ const chapters=(c,a,b)=>verses(Array.from({length:b-a+1},(_,i)=>'Gen.'+c+'.'+(a+i)));
+ const events=[
+  ['reunion','與約瑟重逢','創 46:28–30',46,28,()=>[chapters(46,28,30),h('p','雅各到了歌珊，約瑟親自來迎接，抱著父親哭了許久。')]],
+  ['pharaoh','為法老祝福','創 47:7–10',47,7,()=>[h('p','約瑟領雅各去見法老。這一幕屬於下埃及後的經歷，不是說他們在歌珊會面。'),reading]],
+  ['oath','囑咐歸葬迦南','創 47:27–31',47,27,()=>[chapters(47,27,31),h('p','雅各一家住在歌珊。雅各將近去世時，請約瑟起誓，不把他葬在埃及。')]],
+  ['grandsons','祝福兩個孫子','創 48:8–20',48,8,()=>[grandsons]],
+  ['sons','對十二個兒子的話','創 49:1–28',49,1,()=>[
+   h('p','上一段是對約瑟的兩個兒子，這一段是雅各召聚自己的十二個兒子。他按各人所說的話並不相同。'),
+   chapters(49,1,2),
+   h('h4','流便、西緬、利未（3–7 節）'),chapters(49,3,7),
+   h('h4','猶大、西布倫、以薩迦（8–15 節）'),chapters(49,8,15),
+   h('h4','但、迦得、亞設、拿弗他利（16–21 節）'),chapters(49,16,21),
+   h('h4','約瑟、便雅憫（22–28 節）'),chapters(49,22,28),
+   h('h4','職事導讀｜從自己的經歷，看到後代'),
+   h('p','《創世記生命讀經》第九十八篇把這段稱為雅各藉祝福說豫言。讀的時候，可以比較第 3–4 節和第 22–26 節：流便原居長子首位，卻不能繼續居首；約瑟遇見逼迫，卻蒙神幫助。書報藉這個對比指出，人生來的身分不決定最後的結果。這是書報的領會；經文的說法和分段都保留在上方。'),
+   pill([['書報原文｜《創世記生命讀經》第九十八篇〈成熟的表顯（三）〉','https://line.twgbr.org/life-study/1_98.html']])
+  ]],
+  ['last-words','最後囑咐與離世','創 49:29–33',49,29,()=>[
+   chapters(49,29,33),
+   h('p','雅各在埃及離世；他囑咐眾子把他葬在迦南的麥比拉洞。這裏是囑咐與離世，實際安葬在下一站。'),
+   pill([['下一站：麥比拉洞安葬',dest('burial')]])
+  ]]
+ ];
+ eventPicker(panel,events,initial,{id:'goshen',title:'雅各在埃及的經歷',intro:'依經文順序排列。歌珊是雅各一家定居之處，不代表每件事都發生在同一地點。',
+  timelineTitle:'雅各在埃及的時間線',timeline:{reunion:'一家來到埃及時',pharaoh:'約瑟引見父親時',oath:'雅各住在埃及十七年（創 47:28）',grandsons:'病中見約瑟與兩個孫子',sons:'召聚自己的兒子時','last-words':'雅各臨終時'},onPick});
+}
+
+function stationEvents(panel,station,dest,initial,onPick){
+ const set=data.jacobEvents?.[station];if(!set)return false;
+ const events=set.events.map(([key,title,ref,ranges,note,target,label])=>{
+  const [book,chapter,verse]=ranges[0];
+  return [key,title,ref,chapter,verse,()=>[
+   h('p',note),
+   ...ranges.map(([b,c,a,z])=>verses(Array.from({length:z-a+1},(_,i)=>b+'.'+c+'.'+(a+i)))),
+   ...(target?[pill([[label,dest(target)]])]:[])
+  ],book];
+ });
+ eventPicker(panel,events,initial,{id:station,title:'這一站的事件',intro:set.intro,defaultKey:set.start,timeline:set.timeline,timelineTitle:set.timelineTitle,timelineNote:set.timelineNote,onPick});
+ return true;
+}
+
+function eventPicker(panel,events,initial,{id,title,intro,defaultKey,timeline,timelineTitle,timelineNote,onPick}){
+ const box=h('section',null,'journey-event-box'),pick=h(timeline?'ol':'div',null,timeline?'journey-timeline':'journey-event-picker'),out=h('div',null,'journey-event-reading');
+ if(!timeline)pick.setAttribute('role','group');
+ pick.setAttribute('aria-label',timeline?(timelineTitle||'這一站的事件順序'):'選擇旅程事件');
+ let current=events.some(e=>e[0]===initial)?initial:(defaultKey||events[0][0]);
+ const buttons=events.map(([key,title,ref])=>{
+  const b=h('button',null,'journey-event-button');b.type='button';
+  b.append(h('span',title),h('small',ref));b.setAttribute('aria-controls',id+'-reading');
+  b.addEventListener('click',()=>{current=key;show(true);});
+  if(timeline){const item=h('li');b.append(h('small',timeline[key],'journey-when'));item.append(b);pick.append(item);}
+  else pick.append(b);
+  return b;
+ });
+ out.id=id+'-reading';
+ function show(changed=false){
+  const i=events.findIndex(e=>e[0]===current),[,title,ref,chapter,verse,body,book='Gen']=events[i];
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+  if(timeline)onPick?.(current,title,changed);
+  out.replaceChildren(h('h3',title),h('p',ref,'muted'),...body(),pill([['讀'+bnames[book]+'第 '+chapter+' 章全文','./bible.html?book='+book+'&chapter='+chapter+'#v-'+verse]]));
+ }
+ if(timeline){
+  const body=h('div');
+  if(intro)body.append(h('p',intro,'muted'));
+  body.append(pick);
+  if(timelineNote)body.append(h('p',timelineNote,'muted journey-time-note'));
+  const timelineView=details((timelineTitle||'這一站的時間線')+'（'+events.length+' 件事）',body);
+  timelineView.open=true;
+  box.append(timelineView,out);
+ }else{
+  box.append(h('h3',title));if(intro)box.append(h('p',intro,'muted'));box.append(pick,out);
+ }
+ panel.append(box);show();
+}
+
+function journey(slug,keepPosition){
+ if(slug==='paul'||slug.startsWith('paul.')){paulJourney(slug.slice(5),keepPosition);return;}
+ const jacob=slug==='jacob'||slug.startsWith('jacob.');
+ section(jacob?'雅各的旅程':'亞伯拉罕的旅程',jacob?'從別是巴出發，到哈蘭、回迦南，再下埃及。點地圖或選站，直接讀《恢復本》經文。':'從離開吾珥到安葬。切換三段旅程，沿地點和事件讀經。');
+ journeyPeople(jacob?'jacob':'abraham');
+ const [station,event]=jacob?slug.slice(6).split('.'):[slug];
+ const j=studyRoads[Number(jacob)].rows,i=Math.max(0,j.findIndex(s=>s.id===station)),r=j[i];if(!r)return;
+ const person=jacob?'jacob':'abraham',dest=id=>journeyHash(id,jacob),e=h('div',null,'journey-genesis-map'),labels=[],SV='http://www.w3.org/2000/svg';
+ const phases=jacob?jacobPhases:abrahamPhases,phase=phases.find(p=>i>=p.first&&i<=p.last);
+ const jump=h('nav',null,'journey-phases'+(jacob?'':' abraham-phases'));jump.setAttribute('aria-label','旅程分段');
+ for(const p of phases){
+  const a=link(p.label,dest(j[p.first].id));if(p.ref)a.append(h('small',p.ref));
+  if(p===phase){a.setAttribute('aria-current','step');a.style.setProperty('--phase-ink',p.color);}jump.append(a);
+ }
+ view.append(jump);
+ e.style.setProperty('--journey-route-ink',phase?.color||'#884c43');
+ e.setAttribute('role','group');e.setAttribute('aria-label',phase?'旅程示意地圖：'+phase.label:'旅程示意地圖');
+ const svg=document.createElementNS(SV,'svg');svg.setAttribute('viewBox','0 0 1000 490');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+ svg.innerHTML='<path d="M0 0h570q-110 90-251 100q-107 29-91 176q14 94-87 137L0 465z" fill="#8aa6a1"/><path d="M647 0q-89 135 50 185q76 29 151 33q115 19 152 77" fill="none" stroke="#96a8a0" stroke-width="14"/><path d="M196 490q5-84 70-145" fill="none" stroke="#96a8a0" stroke-width="10"/>';
+ function drawRoute(rows,color,dash,width){const route=document.createElementNS(SV,'polyline');route.setAttribute('points',rows.map(n=>n.x*10+','+n.y*4.9).join(' '));route.setAttribute('fill','none');route.setAttribute('stroke',color);route.setAttribute('stroke-dasharray',dash);route.setAttribute('stroke-width',width);route.setAttribute('stroke-linecap','round');svg.append(route);}
+ if(!jacob){for(const leg of phase.legs)drawRoute(leg.map(id=>j.find(n=>n.id===id)),phase.color,'5 6','3.1');}
+ else if(phase.first!==13)drawRoute(j.slice(phase.from,phase.last+1),phase.color,'1 7','3.1');
+ e.append(svg);
+ const names=s=>s.title.split('｜')[0],places=new Map(),allPlaces=new Map();
+ const first=jacob?0:phase.first,last=jacob?j.length-1:phase.last;
+ const track=journeyStationLinks(j.slice(first,last+1),i-first,s=>[dest(s.id),names(s),s.title.split('｜')[1]||s.ref],(_,index)=>first+index+1);
+ for(const [k,s] of j.entries()){
+  if(!Number.isFinite(s.x)||!Number.isFinite(s.y))continue;
+  const key=s.place||s.id,all=allPlaces.get(key)||[];all.push(k);allPlaces.set(key,all);
+  if(k<first||k>last)continue;
+  const group=places.get(key)||[];group.push(k);places.set(key,group);
+ }
+ for(const [name,x,y,type] of [['地中海',11,24,'sea'],['兩河流域',81,62],['埃及',13,94]])
+  journeyLabel(e,labels,name,x,y,'region',20,type);
+ for(const group of places.values()){
+  const selected=group.includes(i),k=selected?i:group[0],s=j[k];
+  const next=selected?group[(group.indexOf(i)+1)%group.length]:k;
+  const pin=link(group.map(k=>k+1).join('·'),dest(j[next].id));pin.className='journey-pin';
+  pin.setAttribute('aria-label',group.map(k=>(k+1)+' '+names(j[k])).join('、'));pin.title=names(s);
+  pin.style.left=s.x+'%';pin.style.top=s.y+'%';
+  if(selected)pin.setAttribute('aria-current','location');
+  e.append(pin);journeyLabel(e,labels,names(s),s.x,s.y,selected?'selected':'station',selected?0:12);
+ }
+ const center=Number.isFinite(r.x)?r:j.slice(first,last+1).find(s=>Number.isFinite(s.x))||{x:50,y:50};
+ const map=journeyMapViewport(person,jacob?'雅各行程圖':'亞伯拉罕行程圖',e,labels,[center.x,center.y]);
+ const status=jacob?'點位約略。點線只連選定分段的敘事站點，不是古代實際走法；同處事件共用圖釘。':'只標本段有地點的事件；位置未明的事件仍列在下方。虛線只示意敘事順序。';
+ const steps=journeyStep(j,i,s=>dest(s.id));
+ const panel=card();panel.classList.add('swipe-station');let touch;
+ panel.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touch=[t.clientX,t.clientY];},{passive:true});panel.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(touch&&Math.abs(t.clientX-touch[0])>55&&Math.abs(t.clientY-touch[1])<36){const k=i+(t.clientX<touch[0]?1:-1);if(j[k])navigateJourney(dest(j[k].id));}touch=null;},{passive:true});
+ if(jacob){
+  const count=h('p','第 '+(i+1)+'／'+j.length+' 站'+(r.id==='burial'?' · 死後安葬':''),'muted journey-count');
+  panel.append(count,h('h2',r.id==='goshen'?'埃及歌珊｜雅各在埃及的晚年':r.title));
+  const matches=places.get(r.place)||[];
+  if(matches.length>1){const siblings=matches.filter(k=>k!==i).map(k=>[j[k].title.split('｜')[0]+' · 第 '+(k+1)+' 站',dest(j[k].id)]);siblings.forEach(row=>row[0]='同地點：'+row[0]);panel.append(pill(siblings));}
+  const rememberEvent=(key,title,changed)=>{
+   if(changed){
+    const target=dest(r.id)+'.'+key;
+    if(location.hash!==target)history.replaceState(history.state,'',target);
+   }
+   e.querySelector('.journey-pin[aria-current]')?.setAttribute('title',r.title.split('｜')[0]+'｜'+title);
+  };
+  const multi=r.id==='goshen'||stationEvents(panel,r.id,dest,event,rememberEvent);
+  if(r.id==='goshen')goshenEvents(panel,dest,event,rememberEvent);
+  if(!multi)panel.append(h('p',r.ref+' · 代表經節','muted'),verses(r.verses.map(v=>numKey(r,v))),h('h3','這一站發生了甚麼？'),h('p',r.detail));
+  if(r.certainty)panel.append(h('p','點位說明：'+r.certainty,'muted'));
+  if(r.id==='peniel'){
+   const reading=h('div');
+   reading.append(
+    h('h4','毘努伊勒｜雅各瘸著腿過去（創 32:25、31）'),
+    verses(['Gen.32.25','Gen.32.31']),
+    h('h4','隔天見以掃｜雅各俯伏，以掃跑來迎接（創 33:3–4）'),
+    verses(['Gen.33.3','Gen.33.4']),
+    h('h4','職事導讀｜被摸與成熟'),
+    h('p','李常受把創世記第三十二、三十三與四十七章放在一起讀：在渡口，神摸著雅各天然的力量；隔天見以掃，他外面的行事還沒有完全改變。直至第四十七章，雅各生命的成熟才充分顯出。這是書報的解讀；創世記第三十三章並未交代他俯伏時的內在動機。'),
+    pill([['書報原文｜《創世記生命讀經》第七十五篇〈被破碎〉','https://line.twgbr.org/life-study/1_75.html']]),
+    link('接著到歌珊站：雅各為法老祝福（創 47:7–10）',dest('goshen')+'.pharaoh')
+   );
+   panel.append(details('文字對讀｜從渡口到重逢',reading));
+   const hosea=h('div');
+   hosea.append(verses(['Hos.12.3','Hos.12.4','Hos.12.5','Hos.12.6','Hos.12.12']),
+    h('p','何西阿回顧雅各抓住哥哥的腳跟、較力、哭泣懇求和在亞蘭服事，接著勸百姓歸向神。伯特利是另一處，不是摔跤的地點。'),
+    pill([['回看哈蘭：為妻子服事',dest('haran.marriage')],['讀何西阿書第 12 章','./bible.html?book=Hos&chapter=12#v-3']]));
+   panel.append(details('跨卷對讀｜何西阿為何提到雅各？',hosea));
+
+  }
+  const source=h('p',null,'muted');source.append(document.createTextNode('經文來源：'),link('臺灣福音書房《恢復本・創世記》','https://line.twgbr.org/recoveryversion/bible/01.html'),document.createTextNode('。地圖位置為編繪示意。'));panel.append(source);
+  if(!multi)panel.append(pill([['讀創世記第 '+r.chapter+' 章全文','./bible.html?book=Gen&chapter='+r.chapter+'#v-'+r.verses[0]]]));
+  const stationActions=actions(dest(r.id).slice(1),r.id==='goshen'?'埃及歌珊｜雅各在埃及的晚年':r.title,'./study.html'+dest(r.id));
+  if(multi)stationActions.lastChild.replaceWith(T.share(()=>location.href));
+  panel.append(steps,stationActions);
+ }else{
+  panel.append(h('h2',r.title),h('p',r.detail),h('p',r.certainty+' · '+r.ref,'muted'),verses(r.verses.map(v=>numKey(r,v))));
+  const siblings=(allPlaces.get(r.place||r.id)||[]).filter(k=>k!==i).map(k=>['同地點：'+(j[k].title.split('｜')[1]||names(j[k])),dest(j[k].id)]);
+  if(siblings.length)panel.append(pill(siblings));
+  panel.append(steps,actions(dest(r.id).slice(1),r.title,'./study.html'+dest(r.id)));
+ }
+ journeyPage(person,map,status,phase.label+'｜站點',track,panel);
+}
+function parallel(slug){
+ section('五餅二魚｜四卷福音書','同一件事，各卷記下的細節不完全相同。點切換，每段保留完整經節。');
+ const r=gospels.find(x=>x.key===slug)||gospels[0];
+ const e=card();e.append(pill(gospels.map(x=>[bnames[x.b],'#compare.'+x.key,x.key]),r.key),h('p',r.detail),h('h2',bnames[r.b]+' '+r.ch+':'+r.a+'–'+r.z),verses(Array.from({length:r.z-r.a+1},(_,i)=>r.b+'.'+r.ch+'.'+(r.a+i))));
+ const all=h('ul');gospels.forEach(x=>{const li=h('li');li.append(link(bnames[x.b],'#compare.'+x.key),document.createTextNode('：'+x.detail));all.append(li);});view.append(details('四卷各自特別寫了甚麼？',all),e,actions('compare.'+r.key,'五餅二魚｜'+bnames[r.b],'./study.html#compare.'+r.key));
+}
+function tabernacle(slug){
+ if(window.TabernacleModel && data.tabernacleModel){
+  section('會幕 3D','先選外院或帳幕內部，再點器具讀下面的經文。');
+  const aliases={holy:'table',inner:'ark'}, rows=data.tabernacleModel;
+  const [raw,requestedGuide]=(slug||'').split('.'),key=rows.some(row=>row[0]===(aliases[raw]||raw))?(aliases[raw]||raw):'court';
+  const topics={
+   'Exod.26.35':{mode:'plan',ids:['table','lamp'],label:'桌在北、燈臺在南'},
+   'Exod.40.22':{mode:'plan',ids:['table','lamp']},'Exod.40.24':{mode:'plan',ids:['table','lamp']},
+   'Exod.26.33':{mode:'cut',ids:['veil','door','ark'],label:'內幔隔開哪兩室'},
+   'Exod.26.36':{mode:'cut',ids:['door','veil']},'Exod.26.37':{mode:'cut',ids:['door','veil']},
+   'Exod.27.16':{mode:'plan',ids:['gate'],label:'東面院門 15＋20＋15'},
+   'Exod.38.18':{mode:'plan',ids:['gate']},'Exod.26.31':{mode:'cut',ids:['veil','door','ark']},
+   'Exod.30.6':{mode:'cut',ids:['incense','veil','ark']},
+   'Exod.40.29':{mode:'overview',ids:['altar','door']},'Exod.30.18':{mode:'overview',ids:['basin','altar']},
+   'Exod.40.30':{mode:'overview',ids:['basin','altar']},
+   'Exod.26.1':{mode:'layers',ids:['frame'],layer:0},'Exod.26.7':{mode:'layers',ids:['frame'],layer:1},'Exod.26.14':{mode:'layers',ids:['frame'],layer:3}
+  };
+  const shortcuts=h('div',null,'tm-guide');shortcuts.setAttribute('aria-label','按經節看場景');
+  for(const ref of ['Exod.26.35','Exod.26.33','Exod.27.16']){
+   const bt=h('button',topics[ref].label,'tm-btn');bt.type='button';bt.dataset.tmGuide=ref;
+   bt.addEventListener('click',()=>focusVerse(ref,null,false));shortcuts.append(bt);
+  }
+  const stage=h('div'), out=h('div',null,'tm-anchor');out.id='tabernacle-evidence';view.append(stage,out);
+  let api,previous;
+  function focusVerse(ref,trigger,move){
+   const t=topics[ref];if(!t)return;
+   api.show(t.mode,t.ids,t.layer);show(t.ids[0],true,ref);
+   if(trigger)out.querySelector('[data-tm-verse="'+ref+'"] button')?.focus({preventScroll:true});
+   if(move)stage.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+  function show(id,update=false,ref=null){
+   const [_,label,ranges,fact,limit]=rows.find(row=>row[0]===id);
+   const path='#tabernacle.'+id+(ref?'.'+ref.split('.').slice(1).join('-'):'');
+   if(update && location.hash!==path)history.replaceState(history.state,'',path);
+   const content=card(), summary=h('p',fact,'tm-fact'), model=h('div');
+   model.append(h('p',limit));
+   if(id==='veil'||id==='frame')model.append(link('比例推算依據：《出埃及記生命讀經》第九十九篇','https://line.twgbr.org/life-study/2_99.html'));
+   const refs=[...new Set(ranges.flatMap(([chapter,a,z])=>Array.from({length:z-a+1},(_,i)=>'Exod.'+chapter+'.'+(i+a))))];
+   if(ref&&!refs.includes(ref))refs.unshift(ref);
+   const preferred={court:'Exod.27.18',gate:'Exod.27.16',altar:'Exod.27.1',basin:'Exod.30.18',frame:'Exod.26.1',door:'Exod.26.36',table:'Exod.26.35',lamp:'Exod.26.35',incense:'Exod.30.6',veil:'Exod.26.33',ark:'Exod.25.10'};
+   const lead=ref||preferred[id]||refs[0];if(!refs.includes(lead))refs.unshift(lead);
+   const headline=h('blockquote',null,'verse-block tm-evidence'),more=h('blockquote',null,'verse-block tm-evidence');
+   for(const k of refs){
+    const p=h('p'), mark=h('small');p.dataset.tmVerse=k;
+    if(k===ref){p.classList.add('tm-verse-active');p.setAttribute('aria-current','true');}
+    if(topics[k]){
+     const bt=h('button',k.split('.').slice(1).join(':')+' 看圖','tm-ref-button');bt.type='button';
+     bt.setAttribute('aria-label',refTitle(k)+'，在模型標出位置');
+     bt.addEventListener('click',()=>focusVerse(k,bt,true));mark.append(bt);
+    }else mark.append(link(k.split('.').slice(1).join(':'),hrefRef(k)));
+    p.append(mark,document.createTextNode(txt(k)||''));(k===lead?headline:more).append(p);
+   }
+   const heading=h('h2',label);heading.id='tm-evidence-heading';heading.tabIndex=-1;
+   content.append(heading,summary,headline);
+   if(more.children.length)content.append(details('其餘相關經節（'+more.children.length+' 節）',more));
+   const extra=h('div');
+   extra.append(h('p','以下為模型示意，不是經文指定的外觀。','muted'),model);
+   if(['gate','door','veil'].includes(id)){
+    const compare=h('div',null,'tm-guide');compare.setAttribute('aria-label','比較三道簾');
+    for(const [title,note,k] of [['外院院門簾','4 柱／銅卯座','Exod.27.16'],['帳幕門簾','5 根包金柱／銅卯座','Exod.26.36'],['內幔子','4 根包金柱／銀卯座','Exod.26.33']]){
+     const bt=h('button',title+' · '+note,'tm-btn');bt.type='button';bt.addEventListener('click',()=>focusVerse(k,null,false));compare.append(bt);
+    }
+    extra.append(compare);
+   }
+   extra.append(actions('tabernacle.'+id,label,'./study.html'+path));
+   content.append(details('模型說明與分享',extra));out.replaceChildren(content);
+   for(const bt of shortcuts.children)bt.setAttribute('aria-pressed',String(bt.dataset.tmGuide===ref));
+   const now=ref||id;if(update&&now!==previous)$('study-status').textContent=ref?('已標示 '+refTitle(ref)):(label+' 的經節已顯示');previous=now;
+  }
+  api=window.TabernacleModel.mount(stage,rows,(id,ref)=>show(id,true,ref),key);show(key);
+  if(requestedGuide&&topics['Exod.'+requestedGuide.replace('-','.')])focusVerse('Exod.'+requestedGuide.replace('-','.'),null,false);
+  const qa=h('div');qa.append(h('p','幔子在帳幕內，把聖所和至聖所隔開；外院的院門簾和帳幕入口的門簾是另外兩道。見出埃及記 26:33、36；27:16。'));
+  qa.prepend(shortcuts);view.append(details('進一步探索：三個讀經提示',qa));
+  return;
+ }
+ section('會幕：哪一道簾才是幔子？','從東側院門到帳幕裡面，點圖走四站；不用操作人物。');
+ const rows=data.tabernacle,r=rows.find(x=>x.id===slug)||rows[0];if(!r)return;
+ const pic=h('div',null,'study-map tabernacle-map');const im=h('img',null,'stage-image');im.src='./tabernacle.svg';im.alt='會幕示意，右至左是東側院門、外院、帳幕門簾、聖所、幔子、至聖所。';pic.append(im);
+ const ptab={court:[73,35],holy:[44,55],veil:[30.4,29],inner:[21,55]};rows.forEach((s,i)=>{const p=link(String(i+1),'#tabernacle.'+s.id);p.className='map-pin';p.setAttribute('aria-label',s.title);p.style.left=ptab[s.id][0]+'%';p.style.top=ptab[s.id][1]+'%';if(s.id===r.id)p.setAttribute('aria-current','true');pic.append(p);});
+ view.append(pic,pill(rows.map((s,i)=>[String(i+1)+' '+({court:'外院',holy:'聖所',veil:'幔子',inner:'至聖所'}[s.id]),'#tabernacle.'+s.id,s.id]),r.id));
+ const e=card(),d=h('div',null,'look-diff');for(const [name,value] of [['經文明寫',r.explicit],['插圖示意',r.inferred]]){const a=h('div');a.append(h('strong',name),h('p',value,'muted'));d.append(a);}e.append(h('h2',r.title),h('p',r.detail),verses(r.verses.map(v=>numKey(r,v))),details('哪些是經文，哪些是示意？',d),actions('tabernacle.'+r.id,r.title,'./study.html#tabernacle.'+r.id));view.append(e);
+}
+function passage(key){
+ const raw=txt(key);if(!raw){section('這個位置還沒收錄','到找問題或詞卡，試試網站已收錄的材料。');view.append(link('找問題','#find'));return;}
+ section(refTitle(key),'恢復本 · 完整經節');
+ const e=card();e.append(verses([key],{links:false}),actions('ref.'+key,refTitle(key),'./study.html#ref.'+key));view.append(e);
+ const related=[];
+ if(key==='Gen.12.6'||key==='Gen.12.7'){
+  const m=data.journey.find(x=>x.id==='shechem');
+  related.push(details('示劍在亞伯拉罕的哪一站？',h('p',m?.detail||'亞伯蘭在這裡聽見應許並築壇。')),details('他為甚麼築壇？',h('p',cardSet.find(x=>x[0]==='altar')[2])),link('看完整旅程｜示劍','#journey.shechem'));
+ }
+ for(const r of studyRoads[1].rows){if(r.verses.some(v=>numKey(r,v)===key))related.push(link('回雅各旅程｜'+r.title.split('｜')[0],journeyHash(r.id,true)));}
+ if(key.startsWith('2Sam.9.')||key.startsWith('1Sam.20.'))related.push(link('主題研讀｜'+motifs.find(m=>m.slug==='mephibosheth').title,'#theme.mephibosheth'));
+ for(const row of cardSet.filter(r=>wordKeys(r).includes(key))){
+  const [slug,title]=row,book=key.split('.')[0];
+  related.push(link('詞卡｜'+title,wordRoute(slug,wordOccurrences[slug]?.some(g=>g.book===book)?book:null)));
+ }
+ if(key.startsWith('Exod.26.'))related.push(link('從圖看幔子的位置','#tabernacle.veil'));
+ if(related.length){const p=card();p.append(h('h2','這一節的相關內容'),...related);view.append(p);}
+}
+function saved(){section('我的收藏','收藏記在目前瀏覽器，不會同步到其他裝置。');const rows=T.read();if(!rows.length){view.append(h('p','還沒有收藏。讀到想重看的經節或地圖站，就點「☆ 收藏」。'));return;}const l=h('ul',null,'result-list');rows.forEach(x=>{const li=h('li'),a=T.fav(x);a.addEventListener('click',()=>render(false));li.append(link(x.title,x.href),document.createTextNode('　'),a);l.append(li);});view.append(l);}
+const crossStudyPresentation={
+ find:{
+  introduction:'良人是她所愛的人。兩欄各自按經節順序讀，不是同一事件；3:6 到 5:1 不在本次對讀範圍。',
+  terms:'「帕子」是用來遮蓋的布；「門閂」是把門扣住的裝置。',
+  paths:[['看詞卡｜沒藥','./study.html#words.myrrh'],['另讀 3:5｜三次「不要驚動」','./study.html#cross.wait']],
+  answerHeading:'所以，結局一樣嗎？'
+ },
+ vineyards:{
+  introduction:'依 1:6、2:15、7:12、8:11–12 選讀；中間經節未列，分段不是同一塊園的時間線。',
+  answerHeading:'所以，這是誰的葡萄園？'
+ },
+ wait:{
+  introduction:'選讀 2:6–7、3:5、8:3–4；第二次前面的夜尋見 3:1–4，其他中間經節未列。',
+  paths:[['回看第二次前情｜兩次夜裡尋找','./study.html#cross.find']],
+  answerHeading:'所以，三次各接在哪裡？'
+ }
+};
+function renderCrossStudy(e,r){
+ const study=r.study,prefs=crossStudyPresentation[r.id]||{},pair=h('div',null,'look-diff');
+ const minSize=study.stages.length===3?'13.5rem':'20rem';
+ pair.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,'+minSize+'),1fr))';
+ e.append(h('p',r.lead),h('h3',r.id==='find'?'先看兩段經文的順序':'先讀對照經節'));
+ if(prefs.introduction)e.append(h('p',prefs.introduction,'muted'));
+ for(const [label,start,end] of study.stages){
+  const part=h('div');part.style.minWidth='0';part.append(h('h4',label));
+  for(const [ref,note] of r.notes.slice(start,end)){
+   const [c,v]=ref.split(':'),key='Song.'+c+'.'+v;part.append(h('p',note),verses([key]));
+  }
+  pair.append(part);
+ }
+ e.append(pair);
+ if(prefs.terms)e.append(h('p',prefs.terms,'muted'));
+ for(const [i,[caption,href]] of (prefs.paths||[]).entries()){
+  if(i)e.append(document.createTextNode('　'));
+  e.append(link(caption,href));
+ }
+ e.append(h('h3','再讀註解與書報'));
+ for(const [label,copy,sources] of study.interpretations){
+  const group=h('div'),citations=h('ul');
+  for(const [name,source] of sources){
+   const ref=h('li'),isBookReport=source.startsWith('https:'),href=isBookReport?source:'https://churchinmontereypark.org/Docs/RecoveryBible/foot/22_'+source+'.htm';
+   ref.append(link(name.replace(/（Monterey Park 召會轉載）$/,'')+(isBookReport?'（外部：臺灣福音書房）':'（外部：Monterey Park 召會轉載）'),href));citations.append(ref);
+  }
+  group.append(h('h4',label),h('p',copy),citations);e.append(group);
+ }
+ e.append(h('h3',prefs.answerHeading||'對照結論'),h('p',study.answer),
+  actions('cross.'+r.id,r.title,'./study.html#cross.'+r.id),link('看全部對讀線索','#cross'));
+}
+function cross(slug){
+ section('跨章對讀','目前收錄《雅歌》。對照同一句話或意象在不同章出現時，前後的情境有什麼變化。');
+ const route=window.SongCross.find(r=>r.id===slug);const set=route?[route]:window.SongCross;
+ for(const r of set){const e=card();e.append(h('h2',r.title));
+  if(!route){e.append(h('p',r.lead||r.notes.map(x=>x[0]).join('、'),'muted'),link('看完整對讀','#cross.'+r.id));}
+  else if(r.study){renderCrossStudy(e,r);}
+  else{for(const [ref,note] of r.notes){const [c,v]=ref.split(':'),key='Song.'+c+'.'+v;e.append(h('p',note),verses([key]),link('回到雅歌 '+ref+' 的圖讀',hrefRef(key)));}e.append(actions('cross.'+r.id,r.title,'./study.html#cross.'+r.id),link('看全部對讀線索','#cross'));}
+  if(route){const related=crossWords(r);if(related.length)e.append(h('h3','相關詞卡'),pill(related.map(row=>['詞卡｜'+row[1],wordRoute(row[0],wordOccurrences[row[0]]?'Song':null)])));}
+  view.append(e);
+ }
+}
+const norm=s=>s.toLowerCase().normalize('NFKC').replace(/[\p{P}\p{S}\s]/gu,'');
+const trimQ=s=>norm(s).replace(/^(我想知道|請問|哪一節提到|哪一節|聖經哪裡說|聖經有說|為什麼|為甚麼|為何)/,'').replace(/(呢|嗎|呀|為什麼|為甚麼|怎麼辦)$/,'');
+function similarity(q,k){const a=norm(k);if(!a||!q)return 0;if(q===a)return 100;if(a.includes(q))return 80+Math.min(q.length,10);if(a.length>=2&&q.includes(a))return 46+Math.min(a.length,20);if(a.length>=3&&q.length>=4){let sc=0;for(let i=0;i<q.length-1;i++)if(a.includes(q.slice(i,i+2)))sc+=1;if(sc>=2)return Math.min(40,sc*7);}return 0;}
+function searchRows(q){
+ let list=[];
+ const add=(o,terms)=>{const rank=Math.max(...terms.map(s=>Math.max(similarity(norm(q),s),similarity(trimQ(q),s))));if(rank>0)list.push([rank,o]);};
+ const refs=Object.keys(data.text);
+ for(const {jacob,rows} of studyRoads)for(const r of rows){const k=numKey(r,r.verses[0]);add({title:refTitle(k)+'｜'+r.title,href:hrefRef(k),copy:r.detail,extra:[jacob?'到雅各旅程':'到亞伯拉罕旅程',journeyHash(r.id,jacob)]},[r.title,...r.aliases,r.ref]);}
+ for(const w of cardSet){if(wordOccurrences[w[0]]){add({title:'詞卡｜'+w[1],href:wordRoute(w[0]),copy:w[2]},[w[1],...w[5].split(' ')]);continue;}const k=typeof w[3]==='number'?'Song.'+w[3]+'.'+w[4]:w[3];add({title:refTitle(k)+'｜'+w[1],href:hrefRef(k),copy:w[2],extra:['看詞卡','#words.'+w[0]]},[w[1],...w[5].split(' ')]);}
+ for(const r of window.SongCross){const k='Song.'+r.notes[0][0].replace(':','.');add({title:refTitle(k)+'｜'+r.title,href:hrefRef(k),copy:r.notes[0][1],extra:['查看跨章對讀','#cross.'+r.id]},[r.title,...r.notes.map(n=>n[1])]);}
+ for(const m of motifs){const k=m.readings[0].refs[0],target='#theme.'+m.slug;add({title:refTitle(k)+'｜'+m.title,href:target,copy:m.intro},[m.title,...m.aliases.split(' ')]);}
+ add({title:'約翰福音 6:9｜五餅二魚',href:hrefRef('John.6.9'),copy:'誰帶來餅和魚？四卷福音書記了哪些不同細節？',extra:['看四卷對照','#compare.john']},['五餅二魚','五饼二鱼','誰帶來五餅二魚','分餅']);
+ add({title:'出埃及記 26:33｜會幕的幔子',href:hrefRef('Exod.26.33'),copy:'幔子隔開聖所和至聖所，和入口的門簾不同。',extra:['看會幕四站','#tabernacle.veil']},['會幕','幔子隔開哪兩個空間','為什麼會幕裡有一道幔子','為甚麼會幕有幔子']);
+ for(const k of refs)add({title:refTitle(k),href:hrefRef(k),copy:txt(k)},[refTitle(k),txt(k)]);
+ for(const r of paulStations){const first=paulRef(r[4][0][2]);add({title:'保羅｜'+r[1]+'：'+r[2],href:paulHash(r[0]),copy:first.label},['保羅',r[1],r[2],...r[4].map(e=>e[0])]);}
+ C.forEach((ch,c)=>ch.forEach((r,v)=>{const k='Song.'+(c+1)+'.'+(v+1);add({title:refTitle(k)+'｜'+r.title,href:hrefRef(k),copy:r.verse},[refTitle(k),r.title,r.verse,...r.points.map(p=>p[1])]);}));
+ const used=new Set();return list.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).filter(x=>!used.has(x.href)&&used.add(x.href)).slice(0,12);
+}
+function search(raw){
+ section('找經節','輸入經節、詞語或問題。搜尋範圍限本站已收錄的內容。');
+ const box=h('form',null,'study-search'),input=h('input');box.setAttribute('role','search');input.type='search';input.required=true;input.placeholder='例如：雅歌 2:9、雅各或窗欞';input.setAttribute('aria-label','搜尋問題、經節或名詞');input.value=raw;
+ const bt=h('button','搜尋');box.append(input,bt);box.addEventListener('submit',e=>{e.preventDefault();const q=endtrim(input.value);if(q)location.hash='#find.'+encodeURIComponent(q);});
+ view.append(box);
+ if(!raw)return;
+ const list=h('ul',null,'result-list'),rows=searchRows(raw);
+ rows.forEach(x=>{const li=h('li');li.append(link(x.title,x.href),h('p',x.copy));if(x.extra)li.append(link(...x.extra));list.append(li);});view.append(rows.length?list:h('p','目前沒有找到。可以試短一點的詞，例如「埃及」「米非波設」或經節「雅歌 2:9」。'));
+}
+const journeyPersonFor=arg=>['paul','jacob'].find(id=>arg===id||arg.startsWith(id+'.'))||'abraham';
+function sameJourneyTarget(hash){
+ return /^#journey(?:\.|$)/.test(hash)&&journeyPersonFor(hash.slice(9))===document.body.dataset.journeyPerson;
+}
+function navigateJourney(hash){
+ if(hash===location.hash)return;
+ if(!sameJourneyTarget(hash)){location.hash=hash;return;}
+ // Avoid the browser's native anchor navigation before a station is replaced.
+ window.history.pushState(window.history.state,'',hash);
+ render(false);
+}
+view.addEventListener('click',event=>{
+ if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ const a=event.target.closest('a[href^="#journey"]'),hash=a?.getAttribute('href');
+ if(!hash||!sameJourneyTarget(hash))return;
+ event.preventDefault();
+ const fromKeyboard=event.detail===0&&document.activeElement===a;
+ navigateJourney(hash);
+ if(fromKeyboard)view.querySelector('a[aria-current="location"],a[aria-current="step"]')?.focus({preventScroll:true});
+});
+function render(scroll=true){
+ const hash=location.hash.slice(1)||'find',dot=hash.indexOf('.');let mode=dot<0?hash:hash.slice(0,dot);
+ let arg=dot<0?'':hash.slice(dot+1);try{arg=decodeURIComponent(arg);}catch{arg='';}
+ if(mode==='group'){
+  // Old bookmarks and saved cards still open the regular topic with the same slug.
+  mode='theme';if(!motifs.some(m=>m.slug===arg))arg='';
+  const target='#theme'+(arg?'.'+encodeURIComponent(arg):'');
+  history.replaceState(history.state,'',location.pathname+location.search+target);
+ }
+ const person=mode==='journey'?journeyPersonFor(arg):'';
+ const stayedOnMap=!!person&&document.body.dataset.journeyPerson===person;
+ const top=window.scrollY||0;
+ view.style.minHeight='';
+ journeyMapObserver?.disconnect();journeyMapObserver=undefined;
+ document.body.dataset.journeyPerson=person;
+ view.replaceChildren();T.status('');document.body.dataset.studyMode=mode;document.querySelector('[data-study-find]').hidden=mode==='find';
+ const from=new URLSearchParams(location.search).get('from')||'';if(from==='song7-4-text'&&arg==='spiritual-discernment'){const a=link('‹ 回到雅歌 7:4 經文','./bible.html?book=Song&chapter=7#v-4');a.className='back-verse';view.append(a);}const m=/^c([1-8])v([1-9]|1[0-7])$/.exec(from);if(m&&C[+m[1]-1]?.[+m[2]-1]){const a=link('‹ 回到雅歌 '+m[1]+':'+m[2],'./song.html#'+from);a.className='back-verse';view.append(a);}document.querySelectorAll('.tool-nav a').forEach(a=>a.getAttribute('href')==='#'+mode?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ switch(mode){case 'cross':cross(arg);break;case 'journey':journey(arg,stayedOnMap);break;case 'words':words(arg);break;case 'theme':theme(arg);break;case 'compare':parallel(arg);break;case 'ref':passage(arg);break;case 'tabernacle':tabernacle(arg);break;case 'saved':saved();break;default:search(arg);}
+ if(stayedOnMap&&top>0){
+  // A shorter station must not clamp the viewport as the old content is rebuilt.
+  const shortfall=top+window.innerHeight-document.documentElement.scrollHeight;
+  if(shortfall>0)view.style.minHeight=(view.offsetHeight+shortfall)+'px';
+  window.scrollTo({top,behavior:'instant'});
+ }else if(scroll&&!stayedOnMap)window.scrollTo({top:0,behavior:'instant'});
+}
+window.addEventListener('hashchange',render);render(false);
+})();

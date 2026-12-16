@@ -9,6 +9,8 @@ on:
       - bible-site.sha256
       - scripture-login-test.html
       - .github/workflows/publish-pages.yml
+      - scripts/apply-pages-overlay.py
+      - 'pages-overlay/**'
 permissions:
   contents: read
   pages: write
@@ -46,6 +48,8 @@ jobs:
           for language in bible-chapters bible-chapters-en; do
             test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
           done
+      - name: Apply five verified Pages files
+        run: python3 scripts/apply-pages-overlay.py
       - name: Add the approved standalone login test
         run: |
           test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
