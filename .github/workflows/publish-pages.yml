@@ -12,11 +12,11 @@ jobs:
         run: |
           set -eu
           mkdir -p _site/bible-chapters/Lev _qa
-          curl -fsSL "https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/6afcb05559e8612d3e7e2e3adc1fb85939b9e43d/pages-overlay/offerings.html" -o _site/offerings.html
+          curl -fsSL "https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/57f523848b969382ec9392dc5130e938dc7bae83/pages-overlay/offerings.html" -o _site/offerings.html
           curl -fsSL "https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/09ef4f7d76a28fae8f77b8fae71736dd73072a1c/pages-overlay/offerings.html" -o _site/old.html
           curl -fsSL "https://huangchiwei05180518-arch.github.io/bible-explorer/style.css" -o _site/style.css
           for n in 1 2 3 4 5 6 7; do curl -fsSL "https://huangchiwei05180518-arch.github.io/bible-explorer/bible-chapters/Lev/$n.json" -o "_site/bible-chapters/Lev/$n.json"; done
-          printf '%s  %s\n' '8a4fab7469229a349ebce2d2a330580f4c1b1bc638592c469fb722827eb99be0' '_site/offerings.html' | sha256sum -c
+          printf '%s  %s\n' '91d646986ad7072af7271f3e5287611d327710dae38bbc96e1478c1326c7e204' '_site/offerings.html' | sha256sum -c
       - name: Font
         run: |
           if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then
@@ -89,6 +89,7 @@ jobs:
                   click('[data-sac-step="1"]');wait(lambda:"已抵達" in st()["route"],"old step2");snap(w,"old-cow2");old=measure()
                   cmd("POST","/url",{"url":origin+"/offerings.html"});js("sessionStorage.clear()");cmd("POST","/refresh",{});wait(lambda:st()["i"]==0,"new")
                   require(js("return document.querySelectorAll('#sac-branch-select optgroup').length===5 && document.querySelectorAll('#sac-branch-select option').length===23 && !document.querySelector('#sac-legacy-choice').getClientRects().length"),"compact select")
+                  print("INITIAL",w,measure(),js("return [...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length).map(e=>({id:e.id,tag:e.tagName,cl:e.getAttribute('class'),x:e.getBoundingClientRect().x,right:e.getBoundingClientRect().right,w:e.getBoundingClientRect().width})).filter(r=>r.right>innerWidth+1||r.x< -1).slice(0,18)"),flush=True);snap(w,"new-first")
                   require(js("return !document.querySelector('.sac-steps-more').open&&!document.querySelector('.sac-advanced').open && !document.querySelector('#sac-reset').getClientRects().length&&!document.querySelector('#sac-follow').getClientRects().length"),"collapsed controls")
                   click("#sac-play")
                   wait(lambda:"行走" in st()["route"] or st()["progress"] not in ("","0.000"),"start motion")
