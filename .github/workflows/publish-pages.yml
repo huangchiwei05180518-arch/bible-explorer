@@ -12,11 +12,11 @@ jobs:
         run: |
           set -eu
           mkdir -p _site/bible-chapters/Lev _qa
-          curl -fsSL "https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/57f523848b969382ec9392dc5130e938dc7bae83/pages-overlay/offerings.html" -o _site/offerings.html
+          curl -fsSL "https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/659d739636bc97ae7a8f6721fa05806c9e1e14e9/pages-overlay/offerings.html" -o _site/offerings.html
           curl -fsSL "https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/09ef4f7d76a28fae8f77b8fae71736dd73072a1c/pages-overlay/offerings.html" -o _site/old.html
           curl -fsSL "https://huangchiwei05180518-arch.github.io/bible-explorer/style.css" -o _site/style.css
           for n in 1 2 3 4 5 6 7; do curl -fsSL "https://huangchiwei05180518-arch.github.io/bible-explorer/bible-chapters/Lev/$n.json" -o "_site/bible-chapters/Lev/$n.json"; done
-          printf '%s  %s\n' '91d646986ad7072af7271f3e5287611d327710dae38bbc96e1478c1326c7e204' '_site/offerings.html' | sha256sum -c
+          printf '%s  %s\n' '631b1874236bc54901991073080f009df3e43660239df4b68c6bc7dae7f2b888' '_site/offerings.html' | sha256sum -c
       - name: Font
         run: |
           if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then
@@ -106,7 +106,9 @@ jobs:
                               require(s["touch"]=="true" and s["face"] and "Q" in s["arm"],"hand gesture")
                               overlap=js("const h=document.querySelector('#sac-cow>path:nth-of-type(2)').getBoundingClientRect(),p=[...document.querySelectorAll('#sac-palms circle')].map(x=>x.getBoundingClientRect());return p.some(a=>a.left<=h.right+2&&a.right>=h.left-2&&a.top<=h.bottom+2&&a.bottom>=h.top-2)")
                               require(overlap,"hand not adjacent to head")
-                          else:require(not s["focus"] and "Z" in s["obj"],"altar highlight "+pose)
+                          else:
+                              require(not s["focus"] and "Z" in s["obj"],"altar highlight "+pose)
+                              require(js("return document.querySelector('#sac-altar-cues').dataset.cue===arguments[0] && !document.querySelector('#sac-cue-'+arguments[0]).hasAttribute('hidden')",{"serve":"perimeter","place":"wood","finish":"burn"}[pose]),"distinct altar cue "+pose)
                       else:
                           wait(lambda:st()["i"]==i and st()["actor"]=="none" and st()["unknown"]!="none","unknown")
                           s=st();require(not s["cow"] and s["focus"] and "位置未記" in s["unknownText"],"unknown invents scene")
@@ -114,7 +116,7 @@ jobs:
                       if i==1:
                           new=measure();print("MEASURE",w,json.dumps({"old":old,"new":new},ensure_ascii=False),flush=True)
                           require(new["w"]==w and new["overflow"]<=1 and new["map"][0]<old["map"][0] and new["controls"][1]<900,"viewport")
-                  jump(2);wait(lambda:st()["progress"]=="1.000","altar for eye");click("#sac-view-toggle");click("#sac-branch-select");key("\ue004");require(active()=="sac-eye-map","Tab model "+active())
+                  jump(2);wait(lambda:st()["progress"]=="1.000","altar for eye");click("#sac-view-toggle");js("document.querySelector('#sac-branch-select').focus()");key("\ue004");require(active()=="sac-eye-map","Tab model "+active())
                   for k,i,focus in [("\ue014",3,"scene"),("\ue014",4,"sac-eye-map"),("\ue012",3,"scene"),("\ue012",2,"sac-eye-map")]:
                       key(k);wait(lambda:st()["i"]==i and active()==focus,"focus handoff");time.sleep(.2);require(active()==focus,"focus lost")
                   for k,i in [("peacecow",2),("flour",2),("sinhighPriest",2),("trespassHoly",2)]:
