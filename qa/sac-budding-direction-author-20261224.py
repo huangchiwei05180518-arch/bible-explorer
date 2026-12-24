@@ -26,7 +26,7 @@ origin=f'http://127.0.0.1:{server.server_port}'
 evidence=pathlib.Path('qa-sac-direction-evidence');evidence.mkdir(exist_ok=True)
 def jump(page,k):
     detail=page.locator('.sac-steps-more')
-    if not detail.get_attribute('open'):detail.locator('summary').click()
+    if detail.get_attribute('open') is None:detail.locator('summary').click()
     detail.locator(f'button[data-sac-step="{k}"]').click()
 def branch(page,b):page.locator('#sac-branch-select').select_option(b)
 def eyes(page,yes):
