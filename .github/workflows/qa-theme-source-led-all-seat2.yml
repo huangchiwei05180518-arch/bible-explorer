@@ -1,0 +1,144 @@
+name: Source-led all four themes independent QA
+on:
+  push:
+    branches: [qa/theme-source-led-all-seat2-20261224]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 39f2a57dfdf67b4d51999fd9be479e0433dc088b
+          sparse-checkout: |
+            pages-overlay
+            scripts/apply-pages-overlay.py
+          persist-credentials: false
+      - name: Prepare authorised text fixture only
+        run: |
+          set -eu
+          mkdir -p _site _qa
+          cp pages-overlay/study.js pages-overlay/study.html _site/
+          printf '%s  %s\n' '0b5ec02eb88473847953ccb50fd6ec518a541a3f3cb3158a9a9a426c2131c9fb' '_site/study.js' '8a38cee1acb5e6a2eb0d3bbfc43d8b0f164bb36cf9ff8a7db719e22d20b4782b' '_site/study.html' | sha256sum -c
+          pub=https://huangchiwei05180518-arch.github.io/bible-explorer
+          for f in song-reader.css study.css song-scenes.js study-data.js study-shared.js song-cross.js study-word-notes.js tabernacle-model.css tabernacle-model.js relation.svg; do curl -fsSL "$pub/$f" -o "_site/$f"; done
+          for f in '2Sam/4.json' '2Sam/9.json' '2Sam/16.json' '2Sam/19.json' '2Sam/21.json' 'Rom/2.json' 'John/10.json' '1Sam/20.json' 'Song/2.json' 'Song/3.json' 'Song/7.json' 'Song/8.json' 'Lev/21.json' 'Gen/24.json' 'Phil/1.json' 'Heb/5.json'; do mkdir -p "_site/bible-chapters/$(dirname "$f")"; curl -fsSL "$pub/bible-chapters/$f" -o "_site/bible-chapters/$f"; done
+          printf '%s  %s\n' '7e21800e20285108e9b93cb200fe8b89f3b6e4221264885b6ee0e30540a7e879' '_site/bible-chapters/2Sam/4.json' '97b7d1a95b30a777452c3386c707a07015d5934b9868bedd0e2d2e9225645211' '_site/bible-chapters/2Sam/9.json' '541acb15cc9bedf5257b5fd2d50b5445c39f75c65723b79ddb749ff174deb249' '_site/bible-chapters/2Sam/16.json' '8fb07e3c914e30876a1c36dce9271a0535c5cefc05b98bba36931b155c195222' '_site/bible-chapters/2Sam/19.json' '6defcb03eeda8476f7ba26dc9f2b49be229bf5cf7af386adb41cf7bc806c50c0' '_site/bible-chapters/2Sam/21.json' '9b31f2c9126f7cec3e90b1b793dcdfe51699e44d50ab13ef1f28b60d541311af' '_site/bible-chapters/Rom/2.json' '401453449df96f24941e669b6267dad483751a49e6ac725ec5698a3b28cd6aa3' '_site/bible-chapters/John/10.json' '1e005a790e9aebe8665f1ab5b1dc8c118d9e2008dbe56bd6a98ed5c3c208043f' '_site/bible-chapters/1Sam/20.json' '4d54902a16d30723b3411b22a009eb120e36dc5eeb820217172175b986d8fcb3' '_site/bible-chapters/Song/2.json' 'b3ad833fd8793d104cd64a2d421e4c245af9249c0de77a8fb5e29928e402c199' '_site/bible-chapters/Song/3.json' 'b85bb353d564b89705c4c24dece87308b064512778661264310760e72d2eb53e' '_site/bible-chapters/Song/7.json' '93a68d57e0a3f2807c36d21b236ed2676efafab222acda1cb9e4d56e748360bb' '_site/bible-chapters/Song/8.json' 'adb235ec012e13dd08e286caa776ec7f051a9e6cc17f4182b91e084ed7bc6c6c' '_site/bible-chapters/Lev/21.json' '6a75feacd76995b1d413a5da50f0144deb0fc1d5c65ebd155d0876dc50717fc5' '_site/bible-chapters/Gen/24.json' 'f0d6be9e01d1baddbef07f5ff0e2fbf1c4bb9be2dad7ba4a5f7e621a2bcfae20' '_site/bible-chapters/Phil/1.json' '35482aa4536228828e4b765b58c68aea6e120e7cea0fcd0a47a22d25e484beb4' '_site/bible-chapters/Heb/5.json' | sha256sum -c
+          if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then sudo timeout 90 apt-get install -y fonts-noto-cjk || { sudo timeout 90 apt-get update -qq; sudo timeout 90 apt-get install -y fonts-noto-cjk; }; fi
+          python3 - <<'PY'
+          import ast,pathlib,hashlib
+          a=ast.parse(pathlib.Path("scripts/apply-pages-overlay.py").read_text())
+          nxt=next(ast.literal_eval(x.value) for x in a.body if isinstance(x,ast.Assign) and isinstance(x.targets[0],ast.Name) and x.targets[0].id=="NEXT")
+          H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          assert len(nxt)==14
+          for name,sha in nxt.items():assert H(pathlib.Path("pages-overlay")/name)==sha,name
+          assert nxt["offerings.html"]=="2c59ca21e0442b7b6044142df91883abeb71d4cbc18c94c88ac974e15de71938"
+          print("PASS guard 14 fixed assets, prior offerings byte unchanged")
+          PY
+      - name: Real Chrome three widths
+        run: |
+          python3 - <<'PY'
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          import json,os,shutil,socket,subprocess,threading,time,base64,hashlib
+          def require(ok,msg):
+              if not ok:raise RuntimeError(msg)
+          def api(b,m,p,v=None):
+              req=Request(b+p,data=None if v is None else json.dumps(v).encode(),headers={"Content-Type":"application/json"},method=m)
+              return json.load(urlopen(req,timeout=30))["value"]
+          def wait(f,msg):
+              for _ in range(125):
+                  try:
+                      if f():return
+                  except (OSError,KeyError):pass
+                  time.sleep(.08)
+              raise RuntimeError("timeout "+msg)
+          class Quiet(SimpleHTTPRequestHandler):
+              def log_message(self,*args):pass
+          http=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(Path("_site").resolve())))
+          threading.Thread(target=http.serve_forever,daemon=True).start()
+          origin=f"http://127.0.0.1:{http.server_port}"
+          with socket.socket() as s:s.bind(("127.0.0.1",0));port=s.getsockname()[1]
+          host=f"http://127.0.0.1:{port}"
+          driver=shutil.which("chromedriver") or str(Path(os.environ["CHROMEWEBDRIVER"])/"chromedriver")
+          proc=subprocess.Popen([driver,f"--port={port}","--allowed-ips=127.0.0.1"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          sid=None
+          def cmd(m,p,b=None):return api(host,m,"/session/"+sid+p,b)
+          def js(c,*a):return cmd("POST","/execute/sync",{"script":c,"args":list(a)})
+          def el(s):return "/element/"+cmd("POST","/element",{"using":"css selector","value":s})["element-6066-11e4-a52e-4f735466cecf"]
+          def key(s,v):cmd("POST",el(s)+"/value",{"text":v})
+          def click(s):cmd("POST",el(s)+"/click",{})
+          def goto(hash):cmd("POST","/url",{"url":origin+"/study.html"+hash});wait(lambda:js("return !!document.querySelector('.study-head')"),"render")
+          from urllib.parse import quote
+          def snap(w,name):
+              Path(f"_qa/{name}-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+          spec=json.loads("[{\"slug\":\"mephibosheth\",\"title\":\"大衛與米非波設\",\"url\":\"https://ministrydigest.twgbr.org/8026-0205/webpg/4-2-1.html\",\"credit\":\"倪柝聲｜《倪柝聲文集》第一輯第十八冊｜講經記錄第三十二期\",\"headings\":[\"米非波設瘸腿\",\"大衛恩待米非波設\",\"人的悔改\",\"桌下的雙足\",\"米非波設對於大衛\",\"大衛保守米非波設\"],\"refs\":[\"2Sam.4.4\",\"2Sam.9.1\",\"2Sam.9.2\",\"2Sam.9.3\",\"2Sam.9.4\",\"2Sam.9.5\",\"2Sam.9.6\",\"2Sam.9.7\",\"2Sam.9.8\",\"2Sam.9.9\",\"2Sam.9.10\",\"2Sam.9.11\",\"2Sam.9.12\",\"2Sam.9.13\",\"Rom.2.4\",\"2Sam.16.1\",\"2Sam.16.2\",\"2Sam.16.3\",\"2Sam.16.4\",\"2Sam.19.24\",\"2Sam.19.25\",\"2Sam.19.26\",\"2Sam.19.27\",\"2Sam.19.28\",\"2Sam.19.29\",\"2Sam.19.30\",\"2Sam.21.7\",\"John.10.28\",\"John.10.29\"],\"bg\":[\"1Sam.20.14\",\"1Sam.20.15\",\"1Sam.20.16\",\"1Sam.20.17\"],\"bgTitle\":\"編者補充背景（非原篇讀經清單）\",\"alias\":\"王先施恩\"},{\"slug\":\"invitation\",\"title\":\"第三篇｜蒙呼召藉著與十字架的合一脫離己\",\"url\":\"https://line.twgbr.org/life-study/22_3.html\",\"credit\":\"李常受｜《雅歌生命讀經》第三篇\",\"headings\":[\"壹　藉著基督的交通，憑復活的大能\",\"貳　蒙懇求回應，因復活的春天得鼓勵\",\"參　蒙呼召與十字架合一\",\"肆　佳偶的拒絕和失敗\",\"伍　佳偶的醒悟和恢復\",\"陸　良人囑咐不要叫醒佳偶\"],\"refs\":[\"Song.2.8\",\"Song.2.9\",\"Song.2.10\",\"Song.2.11\",\"Song.2.12\",\"Song.2.13\",\"Song.2.14\",\"Song.2.15\",\"Song.2.16\",\"Song.2.17\",\"Song.3.1\",\"Song.3.2\",\"Song.3.3\",\"Song.3.4\",\"Song.3.5\"],\"bg\":[],\"bgTitle\":null,\"alias\":\"起來與我同去\"},{\"slug\":\"spiritual-discernment\",\"title\":\"第八篇｜分擔主的工作\",\"url\":\"https://line.twgbr.org/life-study/22_8.html\",\"credit\":\"李常受｜《雅歌生命讀經》第八篇\",\"headings\":[\"壹　得裝備作主工作中的工人\",\"貳　與她的良人同工\"],\"refs\":[\"Song.7.1\",\"Song.7.2\",\"Song.7.3\",\"Song.7.4\",\"Song.7.5\",\"Song.7.6\",\"Song.7.7\",\"Song.7.8\",\"Song.7.9\",\"Song.7.10\",\"Song.7.11\",\"Song.7.12\",\"Song.7.13\"],\"bg\":[\"Lev.21.18\",\"Gen.24.22\",\"Gen.24.47\",\"Phil.1.9\",\"Phil.1.10\",\"Heb.5.14\"],\"bgTitle\":\"編者補充跨讀（非第八篇原讀經）\",\"alias\":\"屬靈的嗅覺\"},{\"slug\":\"seal\",\"title\":\"第九篇｜盼望被提\",\"url\":\"https://line.twgbr.org/life-study/22_9.html\",\"credit\":\"李常受｜《雅歌生命讀經》第九篇\",\"headings\":[\"壹　為她的肉體歎息\",\"貳　盼望蒙拯救，脫離為肉體的歎息\",\"參　被提之前\"],\"refs\":[\"Song.8.1\",\"Song.8.2\",\"Song.8.3\",\"Song.8.4\",\"Song.8.5\",\"Song.8.6\",\"Song.8.7\",\"Song.8.8\",\"Song.8.9\",\"Song.8.10\",\"Song.8.11\",\"Song.8.12\",\"Song.8.13\",\"Song.8.14\"],\"bg\":[],\"bgTitle\":null,\"alias\":\"耶和華的烈焰\"}]")
+          chapter_files={}
+          for p in Path('_site/bible-chapters').glob('*/*.json'):
+              chapter_files[p.parent.name+'.'+p.stem]=json.loads(p.read_text())
+          try:
+              wait(lambda:api(host,"GET","/status").get("ready"),"driver")
+              opt={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--window-size=1363,936","--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome:opt["binary"]=chrome
+              sid=api(host,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opt}}})["sessionId"]
+              for w in (1363,390,360):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":936,"deviceScaleFactor":1,"mobile":w<500}})
+                  goto("#theme");wait(lambda:js("return [...document.querySelectorAll('a[href^=\"#theme.\"]')].length===4"),"four entries")
+                  require(js("return [...document.querySelectorAll('a[href^=\"#theme.\"]')].map(x=>x.getAttribute('href').slice(7))")==[x['slug'] for x in spec],"four ordered existing routes")
+                  for item in spec:
+                      slug=item['slug'];goto("#theme");click('a[href="#theme.'+slug+'"]');wait(lambda:js("return !!document.querySelector('.theme-source-front')"),"entry "+slug)
+                      require(js("return document.querySelector('.text-first-theme h2').textContent===arguments[0] && document.querySelector('.theme-source-front').textContent.includes(arguments[1]) && document.querySelector('.theme-source-front a').href===arguments[2]",item['title'],item['credit'],item['url']),"source exact "+slug)
+                      require(js("return document.querySelector('.theme-source-front').getBoundingClientRect().height>0 && document.querySelector('.theme-source-front').getBoundingClientRect().top<document.querySelector('.theme-reading-section').getBoundingClientRect().top && (document.querySelector('.text-first-theme').textContent.match(/導讀依原篇整理，非逐字原文/g)||[]).length===1 && !document.querySelector('.text-first-theme').textContent.includes('書報白話導讀：')"),"single notice and natural body "+slug)
+                      js("window.scrollTo(0,0)")
+                      require(js("const r=document.querySelector('.theme-source-front a').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight"),"source link truly in first viewport "+slug)
+                      require(js("return [...document.querySelectorAll('.theme-reading-section h3')].map(x=>x.textContent)")==item['headings'],"original outline "+slug)
+                      require(js("return document.querySelectorAll('.theme-reading-row p').length>0 && [...document.querySelectorAll('.theme-reading-row p')].every(p=>!p.textContent.startsWith('書報白話導讀：'))"),"natural paragraphs "+slug)
+                      require(js("return [...document.querySelectorAll('.theme-reading-section [data-theme-verse]')].map(x=>x.dataset.themeVerse)")==item['refs'],"all canonical verses order "+slug)
+                      expected=item['refs']+item['bg']
+                      wait(lambda:js("return [...document.querySelectorAll('[data-theme-verse] span')].every(x=>!x.textContent.includes('經文載入中')&&!x.textContent.includes('暫時無法載入')) && document.querySelectorAll('[data-theme-verse]').length===arguments[0]",len(expected)),"all verses "+slug)
+                      rows=js("return [...document.querySelectorAll('[data-theme-verse]')].map(p=>[p.dataset.themeVerse,p.querySelector('span').textContent,p.querySelector('a').href])")
+                      require([x[0] for x in rows]==expected and len(set(expected))==len(expected),"no duplicate verse "+slug)
+                      for k,text,href in rows:
+                          book,ch,v=k.split('.');require(text==chapter_files[book+'.'+ch][int(v)-1],"canonical text "+k);require('book='+book+'&chapter='+ch+'#v-'+v in href,"verse href "+k)
+                      if item['bg']:
+                          require(js("return !document.querySelectorAll('.theme-study-notes')[0].open && document.querySelectorAll('.theme-study-notes')[0].querySelector('summary').textContent===arguments[0]",item['bgTitle']),"editor background separately closed")
+                          key('.theme-study-notes summary',"\ue007");wait(lambda:js("return document.querySelector('.theme-study-notes').open"),"keyboard open editor background "+slug)
+                          require(js("return [...document.querySelectorAll('.theme-study-notes')[0].querySelectorAll('[data-theme-verse]')].map(x=>x.dataset.themeVerse)")==item['bg'],"editor scope exact")
+                          key('.theme-study-notes summary'," ");wait(lambda:js("return !document.querySelector('.theme-study-notes').open"),"keyboard close editor background "+slug)
+                      if slug=='mephibosheth':
+                          js("document.querySelectorAll('.theme-study-notes')[1].open=true; document.querySelector('.relation-figure').scrollIntoView({block:'center'})");wait(lambda:js("return document.querySelector('.relation-figure')?.naturalWidth>0"),"relation")
+                      if slug=='spiritual-discernment':
+                          require(js("return [...document.querySelectorAll('.theme-reading-section h4')].some(x=>x.textContent.includes('壹／一／1／ｄ')) && document.querySelectorAll('.theme-reading-section [data-theme-verse=\"Song.7.9\"]').length===1 && [...document.querySelectorAll('.theme-reading-section h4')].some(x=>x.textContent.includes('9下'))"),"original discernment subsection and split 9")
+                      if slug=='seal':require(js("return [...document.querySelectorAll('.theme-reading-section h4')].some(x=>x.textContent.includes('參／三'))"),"seal original subsection")
+                      require(js("return innerWidth===arguments[0] && document.documentElement.scrollWidth-innerWidth<=1",w),"width "+slug)
+                      js("window.scrollTo(0,0)");snap(w,slug+"-source")
+                      if slug=='spiritual-discernment':
+                          js("document.querySelectorAll('.theme-reading-section h4')[1].scrollIntoView({block:'start'})");snap(w,slug+"-discernment")
+                      if slug=='seal':
+                          js("[...document.querySelectorAll('.theme-reading-section h4')].find(x=>x.textContent.includes('參／三')).scrollIntoView({block:'start'})");snap(w,slug+"-seal")
+                      js("document.querySelector('.study-actions button').scrollIntoView({block:'center'})")
+                      if not js("return document.querySelector('.study-actions button').getAttribute('aria-pressed')==='true'"):click('.study-actions button')
+                      goto("#saved");wait(lambda:js("return !!document.querySelector(arguments[0])",'a[href="./study.html#theme.'+slug+'"]'),"bookmark "+slug)
+                      click('a[href="./study.html#theme.'+slug+'"]');wait(lambda:js("return !!document.querySelector('.theme-source-front')"),"return")
+                      require(js("return location.hash===arguments[0]","#theme."+slug),"stable slug")
+                      js("document.querySelector('.study-actions button').scrollIntoView({block:'center'})");click('.study-actions button')
+                      goto("#find."+quote(item['alias']));wait(lambda:js("return !!document.querySelector(arguments[0])",'a[href="#theme.'+slug+'"]'),"old alias "+slug)
+                  goto("#words");require(js("return !document.querySelector('.theme-source-front')"),"word tools unaffected")
+                  goto("#diagrams");require(js("return !document.querySelector('.theme-source-front')"),"diagram tools unaffected")
+                  print("PASS",w,"four old routes and aliases, source front and single disclaimer, all 81 references byte-exact, 6/6/2/3 original outlines, editor separation, relation image, bookmarks, no overflow",flush=True)
+          finally:
+              if sid:
+                  try:cmd("DELETE","",{})
+                  except Exception:pass
+              http.shutdown();proc.terminate()
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: all-source-led-themes-seat2
+          path: _qa/*.png
+          retention-days: 1
