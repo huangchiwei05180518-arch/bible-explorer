@@ -250,7 +250,7 @@ function mount(host,rows,display,initial){
    for(const [x,y] of pts){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);}
    protectedParts.set(part.group,b);
   }
-  const obstacles=[...protectedParts.values(),[0,0,124,92],[15,341,94,380],...(tightPlan?[[225,60,505,106],[225,294,505,340]]:[])];
+  const obstacles=[...protectedParts.values(),[0,0,124,92],[15,341,94,380],...(tightPlan?[[155,60,365,106],[155,294,365,340]]:[])];
   const gapToBox=(x,y,[l,t,r,b])=>Math.hypot(Math.max(l-x,x-r,0),Math.max(t-y,y-b,0));
   const directions=tightPlan?[0,Math.PI,-Math.PI/4,Math.PI/4,-3*Math.PI/4,3*Math.PI/4,-Math.PI/2,Math.PI/2]:[-Math.PI/2,-Math.PI/4,-3*Math.PI/4,0,Math.PI,Math.PI/4,3*Math.PI/4,Math.PI/2];
   for(const id of [...show].sort((a,b)=>Number(b===active)-Number(a===active))){
@@ -281,7 +281,7 @@ function mount(host,rows,display,initial){
    g.addEventListener('click',()=>{if(!dragged)select(id)});markers.append(g);
   }
   const txt=(v,x,y,size=19)=>{const e=S('text',{x,y,'text-anchor':'middle',style:'font-size:'+size+'px'});e.textContent=v;svg.append(e);};
-  if(tightPlan){txt('陳設餅桌｜北',365,90,20);txt('金燈臺｜南',365,321,20);}
+  if(tightPlan){for(const [label,y] of [['陳設餅桌｜北',90],['金燈臺｜南',321]]){svg.append(S('rect',{x:165,y:y-23,width:190,height:31,rx:5,fill:'#f8f4eb','aria-hidden':'true'}));txt(label,260,y,20);}}
   if(guideIds.includes('veil')&&mode==='cut'){
    const dimension=(v,x1,x2)=>{const p=proj([x1,0,-6.4]),q=proj([x2,0,-6.4]);svg.append(S('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#513a68','stroke-width':2}));txt(v,(p[0]+q[0])/2,(p[1]+q[1])/2-10,17);};
    dimension('至聖所 10 肘',-30,-20);dimension('聖所 20 肘',-20,0);
