@@ -566,6 +566,10 @@ function wordContextText(key,description,cls){
 }
 function linkedWordNotes(key,notes,options){
  const block=window.WordNoteUI.render(notes,options);
+ // These records contain summaries or verse context, not the source's original paragraphs.
+ const heading=block.firstElementChild,kind=notes[0]?.kind;
+ if(heading)heading.textContent=kind==='footnote'?'《恢復本》註解摘要':kind==='life'?'《生命讀經》延伸摘要':'經文脈絡（摘要整理）';
+ for(const a of block.querySelectorAll('.word-note-source a')){const host=new URL(a.href,location.href).hostname;if(!a.textContent.includes('外部：')){const publisher=host==='churchinmontereypark.org'?'Monterey Park 召會轉載':host==='line.twgbr.org'?'臺灣福音書房':'';if(publisher)a.textContent=a.textContent.replace(/\s*↗\s*$/u,'')+'（外部：'+publisher+'） ↗';}}
  for(const p of block.querySelectorAll('p:not(.word-note-source)'))p.replaceWith(wordContextText(key,p.textContent));
  return block;
 }
@@ -596,6 +600,7 @@ function words(path){
   }
   if(!groups)e.append(h('h3','詞義與經文情境','word-meaning-title'));
   e.append(wordContextText(key,desc,'word-meaning'));
+  e.append(h('p','本卡的註解與書報為摘要整理，並非逐字原文；相關原文尚未補齊。','muted'));
   if(groups)crossBookWord(e,key,groups,selectedBook);
   else{
    e.append(verses([k]));
@@ -1400,7 +1405,7 @@ function renderCrossStudy(e,r){
   if(i)e.append(document.createTextNode('　'));
   e.append(link(caption,href));
  }
- e.append(h('h3','再讀註解與書報'));
+ e.append(h('h3','再讀註解與書報摘要'),h('p','以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
  for(const [label,copy,sources] of study.interpretations){
   const group=h('div'),citations=h('ul');
   for(const [name,source] of sources){
