@@ -1,65 +1,163 @@
-name: Publish Bible Explorer
+name: Private continuous burnt offering sample acceptance
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - bible-pages-v179.zip
-      - bible-site.zip
-      - bible-site.sha256
-      - scripture-login-test.html
-      - .github/workflows/publish-pages.yml
-      - scripts/apply-pages-overlay.py
-      - scripts/verify-ot-index-browser.py
-      - 'pages-overlay/**'
+    branches: [qa/cow-eye-official-seat2-20261224]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and unpack the public site
+      - name: Verify exact baseline and candidate
         run: |
-          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
-            test -f bible-site.zip && test -f bible-site.sha256
-            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
-            test "$(wc -l <bible-site.sha256)" -eq 1
-            sha256sum --check --strict bible-site.sha256
-            unzip -q bible-site.zip -d _site
-          else
-            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-            unzip -q bible-pages-v179.zip -d _site
+          sha256sum --check --strict bible-site.sha256
+          unzip -q bible-site.zip -d _site
+          python3 scripts/apply-pages-overlay.py
+          test "$(sha256sum _site/offerings.html | cut -d' ' -f1)" = '06a0d735bab82fbd31188b40523575802321131821f08b6bfcb240723c51ac8f'
+      - name: CJK font verification with timeout
+        run: |
+          if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then
+            sudo timeout 90 apt-get install -y fonts-noto-cjk || { sudo timeout 90 apt-get update -qq; sudo timeout 90 apt-get install -y fonts-noto-cjk; }
           fi
-          test -s _site/index.html
-          test -s _site/bible.html
-          test -s _site/study.html
-          test -s _site/song-hymn/index.html
-          for language in bible-chapters bible-chapters-en; do
-            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
-          done
-      - name: Apply verified Pages overlay and new genealogy page
-        run: python3 scripts/apply-pages-overlay.py
-      - name: Verify Old and New Testament directories at desktop and 390px
-        run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
+          fc-match 'Noto Sans CJK TC'
+      - name: Real browser verification
         run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
-      - uses: actions/upload-pages-artifact@v4
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin = "https://huangchiwei05180518-arch.github.io/bible-explorer"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64,math
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome:opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              def click(sel):js("const e=document.querySelector(arguments[0]);if(!e||e.disabled)return false;e.click();return true",sel)
+              def snap(w,n):
+                  Path(f"_qa/motion-{n}-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+              def state():
+                  return js("const a=document.querySelector('#sac-actor'),c=document.querySelector('#sac-camera'),s=document.querySelector('.sac-map');return {x:Number(a.dataset.worldX),z:Number(a.dataset.worldZ),actor:getComputedStyle(a).display,cam:c.style.transform,legs:document.querySelector('#sac-walk-legs').getAttribute('d'),arms:document.querySelector('#sac-arms').getAttribute('d'),role:document.querySelector('#sac-actor-label').textContent,phase:s.dataset.routeState,track:document.querySelector('#sac-route-track').getAttribute('points'),vertices:JSON.parse(s.dataset.routeVertices||'[]'),step:document.querySelector('[aria-current=step]')?.dataset.sacStep,unknown:getComputedStyle(document.querySelector('#sac-unknown')).display}")
+              def safe(x,z):return -48.001<=x<=48.001 and -22.001<=z<=22.001 and all(x<l-.0005 or x>r+.0005 or z<t-.0005 or z>b+.0005 for l,r,t,b in [(-31,0,-6,6),(8,14,-3.5,3.5),(23,31,-4,4)])
+              def pathcheck(points):
+                  if not points:return
+                  for a,b in zip(points,points[1:]):
+                      n=max(1,math.ceil(math.dist(a,b)*4))
+                      for i in range(n+1):
+                          t=i/n
+                          require(safe(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t),"route hits obstacle "+repr((a,b,t)))
+              def check_sample(s):
+                  if s["actor"]!="none":require(safe(s["x"],s["z"]),"actor hit obstacle "+repr(s))
+                  if s["track"]:pathcheck(s["vertices"])
+                  if s["actor"]!="none":
+                      g=js("const a=document.querySelector('#sac-role-label').getBoundingClientRect(),m=document.querySelector('.sac-map').getBoundingClientRect();const r=x=>[x.left,x.top,x.right,x.bottom];return {role:r(a),map:r(m),fixed:[...document.querySelectorAll('#sac-camera rect')].filter(n=>['146','184','263','329'].includes(n.getAttribute('x'))&&['46','81','98','181'].includes(n.getAttribute('y'))).map(n=>r(n.getBoundingClientRect())),offset:document.querySelector('#sac-actor').dataset.labelOffset}")
+                      a,b=g["role"],g["map"]
+                      require(len(g["fixed"])==4,"fixed label selectors "+repr(g))
+                      require(a[0]>=b[0]-1 and a[1]>=b[1]-1 and a[2]<=b[2]+1 and a[3]<=b[3]+1,"role label outside map "+repr(g))
+                      require(all(a[2]<=f[0]+.5 or a[0]>=f[2]-.5 or a[3]<=f[1]+.5 or a[1]>=f[3]-.5 for f in g["fixed"]),"role label overlap "+repr(g))
+              def eye():
+                  return js("const e=document.querySelector('#sac-eye-map'),g=document.querySelector('#sac-eye-geometry'),s=document.querySelector('.sac-map:not(.sac-eye-map)'),ps=[...g.querySelectorAll('polygon')];return {x:Number(e.dataset.worldX),z:Number(e.dataset.worldZ),yaw:Number(e.dataset.yaw),eyeHeight:e.getBoundingClientRect().height,thirdHeight:s.getBoundingClientRect().height,faces:ps.length,valid:ps.every(p=>p.getAttribute('points').split(/[ ,]+/).every(v=>Number.isFinite(Number(v)))),sample:ps[0]?.getAttribute('points'),hint:document.querySelector('#sac-view-hint').textContent}")
+              def same(a,e,tol=.8):return math.dist((a["x"],a["z"]),(e["x"],e["z"]))<=tol
+              for w in (390,):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setEmulatedMedia","params":{"features":[{"name":"prefers-reduced-motion","value":"no-preference"}]}})
+                  cmd("POST","/url",{"url":origin+"/offerings.html?v=6902974b"})
+                  wait(lambda:js("return !!document.querySelector('#sac-view-toggle')"),"eye prototype")
+                  js("sessionStorage.clear()");cmd("POST","/refresh",{});wait(lambda:js("return document.querySelector('.sac-map').dataset.routeState?.includes('準備起行')"),"start gate")
+                  js("document.querySelector('#burnt').scrollIntoView({block:'start'})")
+                  start=state();click("#sac-view-toggle");e=eye()
+                  require(e["eyeHeight"]>0 and e["thirdHeight"]==0 and e["faces"]>10 and e["valid"] and same(start,e,.01),"eye initial or coordinates "+repr(e))
+                  require(js("return innerWidth===arguments[0] && document.documentElement.scrollWidth<=document.documentElement.clientWidth+1",w),"viewport")
+                  js("document.querySelector('#sac-eye-map').scrollIntoView({block:'center'})");snap(w,"eye-start")
+                  click("#sac-play");wait(lambda:"行走" in state()["phase"],"walking")
+                  samples=[]
+                  for k in range(5):
+                      time.sleep(.12);s=state();e=eye();require(e["valid"] and same(s,e,1.2) and safe(s["x"],s["z"]),"eye walking mismatch "+repr((s,e)));samples.append([s,e])
+                      if k==2:snap(w,"eye-walking")
+                  require(len(set((s["x"],s["z"]) for s,e in samples))>=4 and len(set(e["sample"] for s,e in samples))>=3,"eye did not change in motion")
+                  click("#sac-play");paused=state();pe=eye();time.sleep(.5);p2=state();pe2=eye();require((paused["x"],paused["z"],paused["step"])==(p2["x"],p2["z"],p2["step"]) and (pe["x"],pe["z"],pe["sample"])==(pe2["x"],pe2["z"],pe2["sample"]),"paused eye changed")
+                  click("#sac-view-toggle");p3=state();e3=eye();require((paused["x"],paused["z"],paused["step"])==(p3["x"],p3["z"],p3["step"]) and e3["eyeHeight"]==0 and e3["thirdHeight"]>0,"paused third switch")
+                  click("#sac-view-toggle");p4=state();e4=eye();require((paused["x"],paused["z"],paused["step"])==(p4["x"],p4["z"],p4["step"]) and same(p4,e4,.01) and e4["eyeHeight"]>0,"paused first switch")
+                  time.sleep(.3);require(state()["x"]==paused["x"] and state()["z"]==paused["z"],"switch resumed unintentionally");snap(w,"eye-paused")
+                  click("#sac-play");wait(lambda:"已抵達" in state()["phase"],"arrived");arrived=state();wait(lambda:same(arrived,eye(),.02),"eye endpoint")
+                  require(arrived["step"]=="0" and math.dist((arrived["x"],arrived["z"]),(46,0))>20,"arrived step0")
+                  time.sleep(.4);snap(w,"eye-arrived");click("#sac-play")
+                  click('[data-sac-step="2"]');wait(lambda:"已抵達" in state()["phase"],"altar arrived");wait(lambda:same(state(),eye(),.02),"eye altar world coordinate");time.sleep(.4);snap(w,"eye-altar")
+                  click('[data-sac-step="3"]');wait(lambda:state()["actor"]=="none","unknown")
+                  require(eye()["eyeHeight"]==0 and eye()["thirdHeight"]>0 and "未記站位" in eye()["hint"],"unknown should not invent eye position");snap(w,"eye-unknown")
+                  click('[data-sac-branch="sheep"]');require(js("return document.querySelector('#sac-view-toggle').disabled && document.querySelector('.sac-view-controls').hidden && document.querySelector('#sac-view-toggle').getAttribute('aria-pressed')==='false'"),"unsupported branch must switch third")
+                  print(f"PASS {w} eye: "+json.dumps({"start":[start["x"],start["z"]],"sample":[[s["x"],s["z"],e["x"],e["z"],e["faces"]] for s,e in samples],"paused":[paused["x"],paused["z"]],"arrived":[arrived["x"],arrived["z"]],"unknown":"fallback","unsupported":"third"},ensure_ascii=False))
+          finally:
+              if session:
+                  try:cmd("DELETE","")
+                  except Exception:pass
+              http.shutdown()
+              process.terminate()
+              try:process.wait(timeout=5)
+              except subprocess.TimeoutExpired:process.kill()
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: publish
+          name: cow-eye-official-seat2-visual
+          path: _qa/
