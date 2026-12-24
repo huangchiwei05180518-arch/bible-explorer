@@ -1,65 +1,420 @@
-name: Publish Bible Explorer
+name: Private continuous burnt offering sample acceptance
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - bible-pages-v179.zip
-      - bible-site.zip
-      - bible-site.sha256
-      - scripture-login-test.html
-      - .github/workflows/publish-pages.yml
-      - scripts/apply-pages-overlay.py
-      - scripts/verify-ot-index-browser.py
-      - 'pages-overlay/**'
+    branches: [qa/trespass-seat2-20261224]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and unpack the public site
+          fetch-depth: 4
+      - name: Verify exact baseline and candidate
         run: |
-          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
-            test -f bible-site.zip && test -f bible-site.sha256
-            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
-            test "$(wc -l <bible-site.sha256)" -eq 1
-            sha256sum --check --strict bible-site.sha256
-            unzip -q bible-site.zip -d _site
-          else
-            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-            unzip -q bible-pages-v179.zip -d _site
+          sha256sum --check --strict bible-site.sha256
+          unzip -q bible-site.zip -d _site
+          python3 scripts/apply-pages-overlay.py
+          test "$(sha256sum _site/offerings.html | cut -d' ' -f1)" = '12ae10ed30827a05620614682759f816f7c217b5fa7dbc6bab2a3de26959ce91'
+          test "$(sha256sum _site/camp.html | cut -d' ' -f1)" = 'd62b483d5357b891511aaac3a88fef26c1fabc6106767f91fc5591d944c06ecc'
+          test "$(sha256sum _site/priest-garments.html | cut -d' ' -f1)" = 'aa4dc0e77aeb29afc0e74d719ff32bc045b750648006839e09ef752ff9a8a072'
+          test "$(sha256sum _site/index.html | cut -d' ' -f1)" = 'ec7e752024f677de486b9d8f75422cdb3c2ee9c838993f07e6b609eac7d284bf'
+      - name: CJK font verification
+        run: |
+          if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then
+            sudo timeout 90 apt-get install -y fonts-noto-cjk || { sudo timeout 90 apt-get update -qq; sudo timeout 90 apt-get install -y fonts-noto-cjk; }
           fi
-          test -s _site/index.html
-          test -s _site/bible.html
-          test -s _site/study.html
-          test -s _site/song-hymn/index.html
-          for language in bible-chapters bible-chapters-en; do
-            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
-          done
-      - name: Apply verified Pages overlay and new genealogy page
-        run: python3 scripts/apply-pages-overlay.py
-      - name: Verify Old and New Testament directories at desktop and 390px
-        run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
+          fc-match 'Noto Sans CJK TC'
+      - name: Real browser verification
         run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
-      - uses: actions/upload-pages-artifact@v4
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin=f"http://127.0.0.1:{http.server_port}"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64,math
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome:opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              cmd("POST","/goog/cdp/execute",{"cmd":"Network.enable","params":{}})
+              cmd("POST","/goog/cdp/execute",{"cmd":"Network.setBlockedURLs","params":{"urls":["*.mp3*","*.wav*","*.m4a*","*.ogg*","*.flac*","*.mp4*","*.webm*","*audio/*","*music/*","*scores/*","*hymns/*"]}})
+              allspec=json.loads('{"cow":["burnt",[[1,3,true,"known"],[1,4,true,"known"],[1,5,true,"known"],[1,6,false,"unknown"],[1,7,true,"known"],[1,9,false,"unknown"],[1,9,true,"known"]]],"sheep":["burnt",[[1,10,false,"unknown"],[1,11,true,"known"],[1,11,true,"known"],[1,12,false,"unknown"],[1,12,true,"known"],[1,13,false,"unknown"],[1,13,true,"known"]]],"bird":["burnt",[[1,14,false,"unknown"],[1,15,true,"known"],[1,16,true,"known"],[1,17,true,"known"]]],"flour":["grain",[[2,1,false,"unknown"],[2,2,false,"unknown"],[2,2,true,"known"],[6,16,false,"unknown"]]],"oven":["grain",[[2,4,false,"unknown"],[2,8,false,"unknown"],[2,9,true,"known"],[6,16,false,"unknown"]]],"pan":["grain",[[2,5,false,"unknown"],[2,8,false,"unknown"],[2,9,true,"known"],[6,16,false,"unknown"]]],"pot":["grain",[[2,7,false,"unknown"],[2,8,false,"unknown"],[2,9,true,"known"],[6,16,false,"unknown"]]],"firstfruit":["grain",[[2,14,false,"unknown"],[2,16,true,"known"]]],"priestgrain":["grain",[[6,20,false,"unknown"],[6,21,false,"unknown"],[6,23,true,"known"]]],"peacecow":["peace",[[3,1,false,"unknown"],[3,2,true,"known"],[3,2,true,"known"],[3,3,false,"unknown"],[3,5,true,"known"]]],"peacelamb":["peace",[[3,6,false,"unknown"],[3,8,true,"known"],[3,8,true,"known"],[3,9,false,"unknown"],[3,11,true,"known"]]],"peacegoat":["peace",[[3,12,false,"unknown"],[3,13,true,"known"],[3,13,true,"known"],[3,14,false,"unknown"],[3,16,true,"known"]]],"sinhighPriest":["sin",[[4,3,false,"unknown"],[4,4,true,"known"],[4,6,false,"outside-view"],[4,7,false,"outside-view"],[4,7,true,"known"],[4,10,true,"known"],[4,12,false,"outside-view"]]],"sinassembly":["sin",[[4,14,true,"known"],[4,15,true,"known"],[4,17,false,"outside-view"],[4,18,false,"outside-view"],[4,18,true,"known"],[4,19,true,"known"],[4,21,false,"outside-view"]]],"sinleader":["sin",[[4,23,false,"unknown"],[4,24,false,"unknown"],[4,25,true,"known"],[4,26,true,"known"]]],"sincommonGoat":["sin",[[4,28,false,"unknown"],[4,29,false,"unknown"],[4,30,true,"known"],[4,31,true,"known"]]],"sincommonLamb":["sin",[[4,32,false,"unknown"],[4,33,false,"unknown"],[4,34,true,"known"],[4,35,true,"known"]]],"sinabilitySheep":["sin",[[5,5,false,"unknown"],[5,6,false,"unknown"],[5,6,false,"unknown"]]],"sinabilityBird":["sin",[[5,7,false,"unknown"],[5,8,false,"unknown"],[5,9,true,"known"],[5,10,false,"unknown"]]],"sinabilityFlour":["sin",[[5,11,false,"unknown"],[5,12,true,"known"],[5,13,false,"unknown"]]],"trespassHoly":["trespass",[[5,15,false,"unknown"],[5,16,false,"unknown"],[7,2,true,"known"],[7,5,true,"known"],[7,6,false,"unknown"]]],"trespassUnknown":["trespass",[[5,17,false,"unknown"],[5,18,false,"unknown"],[7,2,true,"known"],[7,5,true,"known"],[7,6,false,"unknown"]]],"trespassProperty":["trespass",[[6,3,false,"unknown"],[6,5,false,"unknown"],[6,6,false,"unknown"],[7,2,true,"known"],[7,5,true,"known"],[7,6,false,"unknown"]]]}')
+              verses={c:json.loads((ROOT/f'bible-chapters/Lev/{c}.json').read_text()) for c in range(1,8)}
+              def state():
+                  return js("const a=document.querySelector('#sac-actor'),v=document.querySelector('#sac-avatar'),cow=document.querySelector('#sac-cow'),m=document.querySelector('.sac-map:not(.sac-eye-map)'),e=document.querySelector('#sac-eye-map'),p=document.querySelector('#sac-palm-r'),h=cow.querySelectorAll('path')[1],r=v.getBoundingClientRect(),b=m.getBoundingClientRect(),c=cow.getBoundingClientRect(),pr=p.getBoundingClientRect(),hr=h.getBoundingClientRect();return {step:Number(document.querySelector('[aria-current=step]').dataset.sacStep),branch:document.querySelector('#sac-branch-select').value,title:document.querySelector('#sac-step-title').textContent,phase:m.dataset.routeState,x:Number(a.dataset.worldX),z:Number(a.dataset.worldZ),visible:getComputedStyle(a).display!=='none',avatar:[r.width,r.height],map:[b.width,b.height],cowVisible:!cow.hasAttribute('hidden')&&c.width>0,cow:[c.width,c.height],touch:cow.dataset.touch,intersect:pr.left<hr.right&&pr.right>hr.left&&pr.top<hr.bottom&&pr.bottom>hr.top,arms:document.querySelector('#sac-arms').getAttribute('d'),legs:document.querySelector('#sac-walk-legs').getAttribute('d'),heading:document.querySelector('#sac-heading-line').getAttribute('d'),gesture:a.dataset.gesture,progress:Number(a.dataset.gestureProgress||0),grainCue:document.querySelector('#sac-grain-cues').dataset.cue||'',grainVisible:!document.querySelector('#sac-grain-cues').hasAttribute('hidden'),cue:document.querySelector('#sac-altar-cues').dataset.cue||'',cueVisible:!document.querySelector('#sac-altar-cues').hasAttribute('hidden'),ghost:document.querySelectorAll('.sac-ghost').length,route:document.querySelector('#sac-route-track').getAttribute('points'),play:document.querySelector('#sac-play').textContent,eyeHeight:e.getBoundingClientRect().height,eyeX:Number(e.dataset.worldX),eyeZ:Number(e.dataset.worldZ),unknown:document.querySelector('#sac-unknown-mode').textContent,ref:document.querySelector('#sac-ref').getAttribute('href'),focus:document.activeElement.id|| (document.activeElement.matches('.sac-map:not(.sac-eye-map)')?'scene':document.activeElement.tagName)}")
+              def snap(w,n):
+                  Path(f"_qa/cow-new-{w}-{n}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+              def animals():
+                  return js("const p=document.querySelector('#sac-palm-r').getBoundingClientRect();return ['cow','lamb','goat','calf'].map(k=>{const el=document.querySelector('#sac-'+k),h=el.querySelectorAll('path')[1].getBoundingClientRect(),r=el.getBoundingClientRect();return [k,!el.hasAttribute('hidden')&&r.width>0,p.left<h.right&&p.right>h.left&&p.top<h.bottom&&p.bottom>h.top,r.width,r.height]})")
+              def pick(name):
+                  js("const s=document.querySelector('#sac-branch-select');s.value=arguments[0];s.dispatchEvent(new Event('change',{bubbles:true}))",name)
+              def click(sel):
+                  js("const e=document.querySelector(arguments[0]);if(!e||e.disabled)return false;e.click();return true",sel)
+              def key(k):
+                  cmd("POST","/actions",{"actions":[{"type":"key","id":"keyboard","actions":[{"type":"keyDown","value":k},{"type":"keyUp","value":k}]}]})
+              def rect(s):
+                  return js("const r=document.querySelector(arguments[0]).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,r.width,r.height]",s)
+              def verse(ch,v):
+                  expected=verses[ch][v-1]
+                  wait(lambda:js("const b=document.querySelector('#sac-verse');return !b.hidden&&b.textContent===arguments[0]",expected),"exact verse "+str(ch)+":"+str(v))
+                  require(state()["ref"].endswith(f'chapter={ch}&highlight={v}#v-{v}'),"verse source")
+              def width(w):
+                  sizes=js("const root=document.documentElement;return [innerWidth,root.clientWidth,root.scrollWidth,document.querySelector('#sac-view-hint').getBoundingClientRect().width]")
+                  print("VIEWPORT "+str(w)+" "+repr(sizes),flush=True)
+                  require(sizes[0]==w and (sizes[1]==w if w<=390 else w-20<=sizes[1]<=w) and sizes[2]<=sizes[1]+1 and sizes[3]<=1,"width "+repr(sizes))
+              def setmotion(mode):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setEmulatedMedia","params":{"features":[{"name":"prefers-reduced-motion","value":mode}]}})
+              for w in (1363,390,360):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w<=390}})
+                  setmotion("no-preference")
+                  cmd("POST","/url",{"url":origin+"/index.html#diagrams"})
+                  wait(lambda:js("return document.querySelectorAll('a.catalog-card').length===13 && document.querySelectorAll('#diagrams .diagram-home-links a').length===4"),"home inventory")
+                  require(js("return document.querySelector('#diagrams .catalog-card').getAttribute('href')==='./study.html#diagrams' && document.querySelector('#diagrams .catalog-card-copy span').textContent==='會幕・營地・祭司衣袍・五祭'"),"home label")
+                  links=js("return [...document.querySelectorAll('#diagrams .diagram-home-links a')].map(a=>{const r=a.getBoundingClientRect();return [a.getAttribute('href'),r.left,r.top,r.right,r.height]})")
+                  require(all(a[4]>=44 for a in links),"44px shortcuts "+repr(links))
+                  if w<=390:require(abs(links[0][2]-links[1][2])<1 and abs(links[2][2]-links[3][2])<1 and links[2][2]>links[0][2],"2x2 shortcut geometry")
+                  require(js("return document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"),"home overflow")
+                  js("document.querySelector('#diagrams').scrollIntoView({block:'center',behavior:'instant'})");snap(w,"home-shortcuts")
+                  inp=js("return !!document.querySelector('[data-local-search] input')");require(inp,"home search")
+                  js("const i=document.querySelector('[data-local-search] input');i.value='五祭';i.dispatchEvent(new Event('input',{bubbles:true}))")
+                  wait(lambda:js("return !document.querySelector('#diagrams').hidden&&[...document.querySelectorAll('.catalog-grid li')].filter(x=>!x.hidden).length===1"),"home search five offerings")
+                  js("const i=document.querySelector('[data-local-search] input');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))")
+                  wait(lambda:js("return [...document.querySelectorAll('.catalog-grid li')].filter(x=>!x.hidden).length===13"),"home search clear")
+                  for href in ["./study.html#tabernacle","./camp.html","./priest-garments.html","./offerings.html"]:
+                      cmd("POST","/url",{"url":origin+"/index.html#diagrams"})
+                      sel='#diagrams .diagram-home-links a[href="'+href+'"]'
+                      js("document.querySelector(arguments[0]).scrollIntoView({block:'center',behavior:'instant'})",sel);time.sleep(.15);cmd("POST",element(sel)+"/click",{})
+                      wait(lambda:js("return location.href.endsWith(arguments[0].slice(2))",href),"shortcut "+href)
+                      if href=="./study.html#tabernacle":
+                          wait(lambda:js("return document.querySelector('#tm-item')?.options.length===11"),"tabernacle")
+                          require(js("return [...document.querySelectorAll('a[href]')].some(a=>a.getAttribute('href')==='#diagrams')"),"tabernacle back diagrams")
+                          js("const a=[...document.querySelectorAll('a[href]')].find(a=>a.getAttribute('href')==='#diagrams');a.click()")
+                      else:
+                          wait(lambda:js("return !!document.querySelector('.diagram-return')"),"diagram return")
+                          js("document.querySelector('.diagram-return').scrollIntoView({block:'center',behavior:'instant'})");cmd("POST",element(".diagram-return")+"/click",{})
+                      wait(lambda:js("return location.pathname.endsWith('/study.html')&&location.hash==='#diagrams'"),"returned diagrams")
+                  print("PASS "+str(w)+" homepage 13 cards search/clear, four actual 44px shortcut paths and returns",flush=True)
+                  cmd("POST","/url",{"url":origin+"/offerings.html"});js("sessionStorage.clear()");cmd("POST","/refresh",{})
+                  wait(lambda:js("return document.querySelector('.sac-map')?.dataset.routeState?.includes('準備起行')"),"cow initial")
+                  require(js("return [...document.querySelectorAll('#sac-branch-select optgroup')].map(x=>x.children.length).join(',')==='3,6,3,8,3'"),"native select grouped")
+                  require(js("return document.querySelector('#sac-legacy-choice').hidden && !document.querySelector('.sac-steps-more').open && !document.querySelector('.sac-advanced').open && !document.querySelector('#sac-reset').getClientRects().length && !document.querySelector('[data-sac-step]').getClientRects().length"),"compact defaults and true hidden controls")
+                  js("scrollTo(0,0)");m=rect(".sac-map:not(.sac-eye-map)");ctl=[rect(x) for x in ("#sac-play","#sac-prev","#sac-next","#sac-view-toggle")];status=rect("#sac-step-title");vr=rect("#sac-verse")
+                  require(m[3]<=900 and all(p[3]<=900 and p[5]>=43 for p in ctl),"main four controls visible")
+                  require(status[3]<=900 and vr[1]<900,"current title and verse first view");width(w);snap(w,"first-view")
+                  print("LAYOUT "+str(w)+" "+json.dumps({"map":m,"controls":ctl,"step":status,"verse":vr}),flush=True)
+                  js("document.querySelector('#sac-branch-select').focus()");key("\ue015");key("\ue007");key("\ue00c");time.sleep(.25)
+                  require(state()["branch"]!="cow","real native select change")
+                  pick("cow");js("document.activeElement.blur()");time.sleep(.15);click("#sac-play");wait(lambda:"行走" in state()["phase"],"cow walking")
+                  records=[];marks=set();t=time.monotonic();pausedOnce=False
+                  js("document.querySelector('.sac-map').scrollIntoView({block:'center',behavior:'instant'})")
+                  for k in range(330):
+                      a=state();a["t"]=round(time.monotonic()-t,3);records.append(a)
+                      if "行走" in a["phase"] and (a["step"],"walk") not in marks:
+                          marks.add((a["step"],"walk"));snap(w,f'{a["step"]}-walk')
+                      if a["step"] in (0,1,2,4,6) and a["gesture"]:
+                          phase="start" if a["progress"]<.3 else "mid" if a["progress"]<.78 else "end"
+                          if (a["step"],phase) not in marks:marks.add((a["step"],phase));snap(w,f'{a["step"]}-{phase}')
+                          if a["step"]==1 and .25<a["progress"]<.8 and not pausedOnce:
+                              click("#sac-play");p=state();time.sleep(.35);p2=state();require((p["progress"],p["arms"],p["x"],p["z"])==(p2["progress"],p2["arms"],p2["x"],p2["z"]),"pause gesture same")
+                              require(p["cowVisible"] and p["touch"]=="true","cow accessible gesture")
+                              snap(w,"touch-paused");click("#sac-play");pausedOnce=True
+                      if a["step"] in (3,5) and (a["step"],"unknown") not in marks and not a["visible"] and a["ghost"]==0:
+                          require(not a["cowVisible"] and not a["route"],"unknown no position")
+                          marks.add((a["step"],"unknown"));snap(w,f'{a["step"]}-unknown')
+                      if a["step"]==6 and a["play"]=="重新播放" and a["progress"]>=.99:break
+                      time.sleep(.085)
+                  require(pausedOnce and set(a["step"] for a in records)==set(range(7)),"full auto sequence")
+                  touch=[a for a in records if a["step"]==1 and a["gesture"]=="touch"]
+                  require(len(set(a["arms"] for a in touch))>=4 and any(a["intersect"] and a["progress"]>.4 for a in touch),"hands reach cow with visible changing gesture")
+                  require(all(a["cowVisible"] for a in touch),"cow visible full touch")
+                  stopped=[]
+                  for i,pose in [(2,"serve"),(4,"place"),(6,"finish")]:
+                      rr=[a for a in records if a["step"]==i and a["gesture"]==pose];require(len(set(a["arms"] for a in rr))>=4,"distinct ongoing gesture "+pose);stopped.append(rr[-1]["arms"])
+                  require(len(set(stopped))==3,"three distinguishable priest terminal gestures")
+                  for i,cue in [(2,"perimeter"),(4,"wood"),(6,"burn")]:
+                      require(any(a["step"]==i and a["cue"]==cue and a["cueVisible"] and a["progress"]>.4 for a in records),"visible distinct cue "+cue)
+                  require(all(not a["cueVisible"] for a in records if a["step"] in (3,5) and a["ghost"]==0),"unknown cue hidden")
+                  require(len(set((a["x"],a["z"]) for a in records if a["step"]==0 and "行走" in a["phase"]))>=8,"walk continuous")
+                  require(all(not a["visible"] and not a["cowVisible"] for a in records if a["step"] in (3,5) and a["ghost"]==0),"unknown no actor no cow")
+                  Path(f"_qa/cow-new-{w}-samples.json").write_text(json.dumps(records,ensure_ascii=False))
+                  click("#sac-play");wait(lambda:state()["step"]==0,"replay");click("#sac-play")
+                  # Real keyboard on displayed map from known step through unknown and back, same world.
+                  js("document.querySelector('.sac-steps-more').open=true");click('[data-sac-step="2"]');wait(lambda:"已抵達" in state()["phase"],"known 3")
+                  click("#sac-view-toggle");wait(lambda:state()["eyeHeight"]>0 and math.dist((state()["x"],state()["z"]),(state()["eyeX"],state()["eyeZ"]))<.03,"eye world")
+                  js("document.querySelector('#sac-eye-map').focus()")
+                  for k,i,f in [("\ue014",3,"scene"),("\ue014",4,"sac-eye-map"),("\ue012",3,"scene"),("\ue012",2,"sac-eye-map")]:
+                      key(k);wait(lambda:state()["step"]==i and state()["focus"]==f,"keyboard focus "+str(i))
+                      time.sleep(.35);require(state()["focus"]==f,"focus stable")
+                  if js("return document.querySelector('#sac-view-toggle').getAttribute('aria-pressed')==='true'"):click("#sac-view-toggle")
+                  grainCounts=[0,0]
+                  for name in ('flour','oven','pan','pot','firstfruit','priestgrain'):
+                      pick(name);steps=allspec[name][1];js("document.querySelector('.sac-steps-more').open=true")
+                      for i,(ch,v,known,mode) in enumerate(steps):
+                          click(f'[data-sac-step="{i}"]');verse(ch,v)
+                          if known:
+                              wait(lambda:state()["gesture"] in ("grain-offer","grain-whole") and state()["progress"]>.03,"grain action starts "+name)
+                              a=state();require(a["grainCue"]==name and a["grainVisible"] and not a["cowVisible"] and not a["cueVisible"],"scoped exact grain cue")
+                              seq=[(a["progress"],a["arms"])]
+                              for k in range(10):
+                                  time.sleep(.045);a=state();seq.append((a["progress"],a["arms"]))
+                                  if k==6:
+                                      js("document.querySelector('.sac-map').scrollIntoView({block:'center',behavior:'instant'})");snap(w,"grain-"+name)
+                              print("GRAIN-SAMPLES "+str(w)+" "+name+" "+repr(seq),flush=True)
+                              require(len(set(x[1] for x in seq))>=3,"grain gesture changes "+name+" "+repr(seq))
+                              if name=="flour":
+                                  click(f'[data-sac-step="{i}"]');wait(lambda:state()["progress"]>.22 and state()["gesture"]=="grain-offer","flour pause ready")
+                                  click("#sac-play");time.sleep(.1);click("#sac-play");p=state();time.sleep(.3);p2=state()
+                                  require((p["progress"],p["arms"],p["x"],p["z"])==(p2["progress"],p2["arms"],p2["x"],p2["z"]),"grain paused")
+                                  click("#sac-view-toggle");wait(lambda:state()["eyeHeight"]>0 and math.dist((state()["x"],state()["z"]),(state()["eyeX"],state()["eyeZ"]))<.03,"grain eye state")
+                                  require(state()["progress"]==p["progress"],"grain eye pause progress")
+                                  click("#sac-view-toggle");click("#sac-play")
+                              if name=="priestgrain":require(js("return document.querySelector('#sac-motion-state').textContent.includes('全燒') && document.querySelector('#sac-copy').textContent.includes('不食用')"),"whole priest grain")
+                              grainCounts[0]+=1
+                          else:
+                              wait(lambda:not state()["visible"] and state()["ghost"]==0,"grain position unknown")
+                              require(not state()["grainVisible"] and not state()["cowVisible"] and not state()["cueVisible"] and not state()["route"],"grain unknown no generated location")
+                              grainCounts[1]+=1
+                      print("GRAIN "+str(w)+" "+name+" steps="+str(len(steps)),flush=True)
+                  require(grainCounts==[6,15],"grain 21 denominator")
+                  peaceCounts=[0,0]
+                  for name,kind in (('peacecow','cow'),('peacelamb','lamb'),('peacegoat','goat')):
+                      pick(name);steps=allspec[name][1];js("document.querySelector('.sac-steps-more').open=true")
+                      for i,(ch,v,known,mode) in enumerate(steps):
+                          click(f'[data-sac-step="{i}"]');verse(ch,v)
+                          if known:
+                              pose={1:'touch',2:'serve',4:'peace-offer'}[i]
+                              wait(lambda:state()["gesture"]==pose and state()["progress"]>.03,"peace gesture starts")
+                              seq=[]
+                              for k in range(15):
+                                  a=state();aa=animals();seq.append((a["progress"],a["arms"],aa,a["cue"]))
+                                  if k==9:
+                                      js("document.querySelector('.sac-map').scrollIntoView({block:'center',behavior:'instant'})");snap(w,"peace-"+kind+"-"+str(i+1))
+                                  time.sleep(.045)
+                              require(len(set(x[1] for x in seq))>=3,"peace arms change")
+                              if i==1:
+                                  require(all([x[0] for x in r[2] if x[1]]==[kind] for r in seq),"only selected animal")
+                                  require(any(x[0]>.4 and any(a[0]==kind and a[2] for a in x[2]) for x in seq),"hand relative to selected animal head "+kind+" "+repr(seq))
+                                  require(not state()["cueVisible"],"touch no altar cue")
+                              else:
+                                  require(not any(x[1] for x in animals()) and state()["cueVisible"] and state()["cue"]==('perimeter' if i==2 else 'peace'),"peace specified altar cue")
+                                  require(not state()["grainVisible"],"no grain mixed")
+                                  if i==4:require(js("return document.querySelector('#sac-motion-state').textContent.includes('非全燒') && !document.querySelector('#sac-cue-peace').hasAttribute('hidden') && document.querySelector('#sac-cue-burn').hasAttribute('hidden')"),"peace not whole burn")
+                              if name=="peacecow" and i==1:
+                                  click(f'[data-sac-step="{i}"]');wait(lambda:state()["progress"]>.12,"peace ready");click("#sac-play");time.sleep(.08);click("#sac-play");p=state();time.sleep(.3);p2=state()
+                                  require((p["progress"],p["arms"],p["x"],p["z"])==(p2["progress"],p2["arms"],p2["x"],p2["z"]),"peace pause exact")
+                                  click("#sac-view-toggle");wait(lambda:state()["eyeHeight"]>0 and math.dist((state()["x"],state()["z"]),(state()["eyeX"],state()["eyeZ"]))<.03,"peace eye state")
+                                  require(state()["progress"]==p["progress"],"peace eye progress preserved")
+                                  click("#sac-view-toggle");click("#sac-play")
+                              peaceCounts[0]+=1
+                          else:
+                              wait(lambda:not state()["visible"] and state()["ghost"]==0,"peace position unknown")
+                              require(not any(x[1] for x in animals()) and not state()["cueVisible"] and not state()["grainVisible"] and not state()["route"],"peace unknown no drawing")
+                              peaceCounts[1]+=1
+                      print("PEACE "+str(w)+" "+name+" steps="+str(len(steps)),flush=True)
+                  require(peaceCounts==[9,6],"peace denominator")
+                  sinCounts=[0,0,0]
+                  for name in ('sinhighPriest','sinassembly'):
+                      pick(name);steps=allspec[name][1];js("document.querySelector('.sac-steps-more').open=true")
+                      for i,(ch,v,known,mode) in enumerate(steps):
+                          click(f'[data-sac-step="{i}"]');verse(ch,v)
+                          if known:
+                              pose={0:'arrive',1:'touch',4:'sin-base',5:'sin-offer'}[i]
+                              wait(lambda:state()["gesture"]==pose and state()["progress"]>.03,"sin gesture starts "+pose)
+                              seq=[]
+                              for k in range(15):
+                                  a=state();aa=animals();seq.append((a["progress"],a["arms"],aa,a["cue"]))
+                                  if k==9:
+                                      js("document.querySelector('.sac-map').scrollIntoView({block:'center',behavior:'instant'})");snap(w,"sin-"+name+"-"+str(i+1))
+                                  time.sleep(.045)
+                              if i!=0:require(len(set(x[1] for x in seq))>=3,"sin arms change")
+                              if i<=1:
+                                  require(all([x[0] for x in r[2] if x[1]]==['calf'] for r in seq),"only calf")
+                                  if i==1:require(any(x[0]>.4 and any(a[0]=='calf' and a[2] for a in x[2]) for x in seq),"hand calf head "+repr(seq))
+                                  require(not state()["cueVisible"],"door no altar cue")
+                              else:
+                                  require(not any(x[1] for x in animals()) and state()["cueVisible"] and state()["cue"]==('base' if i==4 else 'peace'),"sin exact altar cue")
+                                  require(not state()["grainVisible"],"no grain mixed")
+                                  if i==4:require(js("return !document.querySelector('#sac-cue-base').hasAttribute('hidden') && document.querySelector('#sac-cue-peace').hasAttribute('hidden') && document.querySelector('#sac-cue-burn').hasAttribute('hidden')"),"sin base not fire")
+                                  if i==5:require(js("return !document.querySelector('#sac-cue-peace').hasAttribute('hidden') && document.querySelector('#sac-cue-burn').hasAttribute('hidden')"),"sin not whole burn")
+                              if name=="sinhighPriest" and i==4:
+                                  click(f'[data-sac-step="{i}"]');wait(lambda:state()["progress"]>.12,"sin ready");click("#sac-play");time.sleep(.08);click("#sac-play");p=state();time.sleep(.3);p2=state()
+                                  require((p["progress"],p["arms"],p["x"],p["z"])==(p2["progress"],p2["arms"],p2["x"],p2["z"]),"sin pause exact")
+                                  click("#sac-view-toggle");wait(lambda:state()["eyeHeight"]>0 and math.dist((state()["x"],state()["z"]),(state()["eyeX"],state()["eyeZ"]))<.03,"sin eye base state")
+                                  require(state()["progress"]==p["progress"],"sin eye progress preserved")
+                                  click("#sac-view-toggle");click("#sac-play")
+                              sinCounts[0]+=1
+                          else:
+                              wait(lambda:not state()["visible"] and state()["ghost"]==0,"sin unrendered place")
+                              require(not any(x[1] for x in animals()) and not state()["cueVisible"] and not state()["grainVisible"] and not state()["route"],"sin unknown/outside no drawing")
+                              require(("本圖外" in state()["unknown"])==(mode=="outside-view"),"sin outside known difference")
+                              sinCounts[2 if mode=="outside-view" else 1]+=1
+                      print("SIN "+str(w)+" "+name+" steps="+str(len(steps)),flush=True)
+                  require(sinCounts==[7,1,6],"sin denominator")
+                  restCounts=[0,0]
+                  for name in ('sinleader','sincommonGoat','sincommonLamb','sinabilitySheep','sinabilityBird','sinabilityFlour'):
+                      pick(name);steps=allspec[name][1];js("document.querySelector('.sac-steps-more').open=true")
+                      if name=='sinabilitySheep':require(js("return document.querySelector('#sac-view-toggle').disabled"),"all unknown no toggle")
+                      for i,(ch,v,known,mode) in enumerate(steps):
+                          click(f'[data-sac-step="{i}"]');verse(ch,v)
+                          if known:
+                              pose=('sin-side' if name=='sinabilityBird' else 'sin-flour' if name=='sinabilityFlour' else 'sin-corners' if i==2 else 'sin-offer')
+                              wait(lambda:state()["gesture"]==pose and state()["progress"]>.03,"sin remainder gesture "+pose)
+                              seq=[]
+                              for k in range(15):
+                                  a=state();aa=animals();seq.append((a["progress"],a["arms"],aa,a["cue"]))
+                                  if k==9:
+                                      js("document.querySelector('.sac-map').scrollIntoView({block:'center',behavior:'instant'})");snap(w,"sin-rest-"+name+"-"+str(i+1))
+                                  time.sleep(.045)
+                              require(len(set(x[1] for x in seq))>=3,"sin remainder arms change")
+                              require(not any(x[1] for x in animals()),"no invented animal locations")
+                              if pose=='sin-flour':
+                                  require(state()["grainVisible"] and state()["grainCue"]=="sin-flour" and not state()["cueVisible"],"sin flour only")
+                                  require(js("return [...document.querySelectorAll('#sac-gcue-sin-flour use')].map(x=>x.getAttribute('href')).join(',')==='#sac-grain-pale,#sac-grain-flame'"),"flour no oil or incense")
+                                  require(js("return document.querySelector('#sac-motion-state').textContent.includes('不加油') && document.querySelector('#sac-motion-state').textContent.includes('不加乳香')"),"flour caption")
+                              else:
+                                  cueKey={'sin-side':'side','sin-corners':'corners','sin-offer':'peace'}[pose]
+                                  require(not state()["grainVisible"] and state()["cueVisible"] and state()["cue"]==cueKey,"sin rest exact cue")
+                                  require(js("return document.querySelector('#sac-cue-burn').hasAttribute('hidden')"),"not whole burn")
+                                  if pose=='sin-corners':require(js("return document.querySelectorAll('#sac-cue-corners circle').length===4"),"four corners")
+                                  if pose=='sin-side':require(js("return !document.querySelector('#sac-cue-side').hasAttribute('hidden') && document.querySelector('#sac-cue-corners').hasAttribute('hidden') && !document.querySelector('#sac-motion-state').textContent.includes('壇東')"),"side not east nor corner")
+                              if name=="sinleader" and i==2:
+                                  click(f'[data-sac-step="{i}"]');wait(lambda:state()["progress"]>.12,"sin corners ready");click("#sac-play");time.sleep(.08);click("#sac-play");p=state();time.sleep(.3);p2=state()
+                                  require((p["progress"],p["arms"],p["x"],p["z"])==(p2["progress"],p2["arms"],p2["x"],p2["z"]),"sin corners pause exact")
+                                  click("#sac-view-toggle");wait(lambda:state()["eyeHeight"]>0 and math.dist((state()["x"],state()["z"]),(state()["eyeX"],state()["eyeZ"]))<.03,"sin corners eye state")
+                                  require(state()["progress"]==p["progress"],"eye progress preserved")
+                                  click("#sac-view-toggle");click("#sac-play")
+                              restCounts[0]+=1
+                          else:
+                              wait(lambda:not state()["visible"] and state()["ghost"]==0,"sin remainder unknown")
+                              require(not any(x[1] for x in animals()) and not state()["cueVisible"] and not state()["grainVisible"] and not state()["route"],"sin remainder no invented location")
+                              restCounts[1]+=1
+                      print("SINREST "+str(w)+" "+name+" steps="+str(len(steps)),flush=True)
+                  require(restCounts==[8,14],"sin remainder denominator")
+                  trespassCounts=[0,0]
+                  for name in ('trespassHoly','trespassUnknown','trespassProperty'):
+                      pick(name);steps=allspec[name][1];js("document.querySelector('.sac-steps-more').open=true")
+                      for i,(ch,v,known,mode) in enumerate(steps):
+                          click(f'[data-sac-step="{i}"]');verse(ch,v)
+                          if known:
+                              pose=('trespass-serve' if v==2 else 'trespass-offer')
+                              wait(lambda:state()["gesture"]==pose and state()["progress"]>.03,"trespass action "+pose)
+                              seq=[]
+                              for k in range(15):
+                                  a=state();aa=animals();seq.append((a["progress"],a["arms"],aa,a["cue"]))
+                                  if k==9:
+                                      js("document.querySelector('.sac-map').scrollIntoView({block:'center',behavior:'instant'})");snap(w,"trespass-"+name+"-"+str(i+1))
+                                  time.sleep(.045)
+                              require(len(set(x[1] for x in seq))>=3,"trespass arms change")
+                              require(not any(x[1] for x in animals()),"no invented ram position")
+                              require(not state()["grainVisible"] and state()["cueVisible"] and state()["cue"]==('perimeter' if v==2 else 'peace'),"trespass exact cue")
+                              require(js("return document.querySelector('#sac-cue-burn').hasAttribute('hidden')"),"no whole burn")
+                              if v==5:require(js("return document.querySelector('#sac-motion-state').textContent.includes('非整隻全燒')"),"specified part caption")
+                              if name=="trespassHoly" and v==2:
+                                  click(f'[data-sac-step="{i}"]');wait(lambda:state()["progress"]>.12,"trespass ready");click("#sac-play");time.sleep(.08);click("#sac-play");p=state();time.sleep(.3);p2=state()
+                                  require((p["progress"],p["arms"],p["x"],p["z"])==(p2["progress"],p2["arms"],p2["x"],p2["z"]),"trespass pause exact")
+                                  click("#sac-view-toggle");wait(lambda:state()["eyeHeight"]>0 and math.dist((state()["x"],state()["z"]),(state()["eyeX"],state()["eyeZ"]))<.03,"trespass eye")
+                                  require(state()["progress"]==p["progress"],"trespass eye keeps progress")
+                                  click("#sac-view-toggle");click("#sac-play")
+                              trespassCounts[0]+=1
+                          else:
+                              wait(lambda:not state()["visible"] and state()["ghost"]==0,"trespass unknown")
+                              require(not any(x[1] for x in animals()) and not state()["cueVisible"] and not state()["grainVisible"] and not state()["route"],"trespass no invented geography")
+                              trespassCounts[1]+=1
+                      print("TRESPASS "+str(w)+" "+name+" steps="+str(len(steps)),flush=True)
+                  require(trespassCounts==[6,10],"trespass denominator")
+                  # Cold chapter request race: new document, rapid across-chapter selection.
+                  setmotion("reduce");cmd("POST","/url",{"url":origin+"/offerings.html?race=1"});wait(lambda:js("return !!document.querySelector('#sac-branch-select')"),"fresh race")
+                  js("const s=document.querySelector('#sac-branch-select');for(const k of ['sinabilityFlour','priestgrain','trespassHoly']){s.value=k;s.dispatchEvent(new Event('change',{bubbles:true}))}")
+                  p=state();ch,v,_,_=allspec[p["branch"]][1][p["step"]];verse(ch,v)
+                  time.sleep(.5);verse(ch,v)
+                  js("document.querySelector('.sac-steps-more').open=true;document.querySelector('.sac-advanced').open=true")
+                  total=[0,0,0,0]
+                  for name,(kind,steps) in allspec.items():
+                      pick(name);require(state()["branch"]==name and js("return document.querySelectorAll('[data-sac-step]').length")==len(steps),"branch inventory")
+                      avail=any(k for c,v,k,m in steps);require(js("return !document.querySelector('#sac-view-toggle').disabled")==avail,"availability "+name)
+                      total[3]+=int(avail)
+                      for i,(ch,v,known,mode) in enumerate(steps):
+                          click(f'[data-sac-step="{i}"]');verse(ch,v);a=state()
+                          require(a["step"]==i and a["title"].startswith(f"{i+1}／{len(steps)}"),"current progress")
+                          require(a["visible"]==known,"known position "+name+str(i))
+                          if not known:require(not a["cowVisible"] and not a["route"] and ("本圖外" in a["unknown"])==(mode=="outside-view"),"unknown/outside distinction")
+                          total[0 if known else 2 if mode=="outside-view" else 1]+=1
+                  require(total==[48,52,6,22],"106 inventory "+repr(total));width(w)
+                  pick("cow");click('[data-sac-step="1"]');require(state()["cowVisible"] and state()["gesture"]=="touch" and state()["progress"]==.5,"reduced touch static readable");snap(w,"reduced-touch")
+                  click("#sac-reset");require(state()["step"]==0,"advanced reset");click("#sac-follow");require(js("return document.querySelector('#sac-follow').getAttribute('aria-pressed')==='false'"),"advanced follow")
+                  print("PASS "+str(w)+" all 106 exact verses, 23 options, 48/52/6/22, cow contact and 3 distinct gestures, pause/replay/focus/reduced",flush=True)
+          finally:
+              if session:
+                  try:cmd("DELETE","")
+                  except Exception:pass
+              http.shutdown()
+              process.terminate()
+              try:process.wait(timeout=5)
+              except subprocess.TimeoutExpired:process.kill()
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: publish
+          name: trespass-seat2-visual
+          path: _qa/
