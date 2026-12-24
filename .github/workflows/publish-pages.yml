@@ -150,8 +150,9 @@ jobs:
                       require(back,"no directory return "+label)
                       keys(element('a[href="'+back+'"]'),"\ue007")
                       wait(lambda:js("return location.pathname.endsWith('/old-testament-index.html') && !!document.querySelector('.ot-book-list')"),"return "+label)
-                      anchor=js("return {hash:decodeURIComponent(location.hash.slice(1)),exists:!location.hash||!!document.getElementById(decodeURIComponent(location.hash.slice(1))),scrollY:window.scrollY}")
-                      if not anchor["exists"]:issues.append([label,anchor])
+                      expected=unquote(urlsplit(back).fragment)
+                      anchor=js("return {expected:arguments[0],hash:decodeURIComponent(location.hash.slice(1)),exists:!arguments[0]||!!document.getElementById(arguments[0]),scrollY:window.scrollY}",expected)
+                      issues.append([label,back,anchor])
                   print(f"OFFICIAL {width} Old Testament 3 book detail returns, full row clickable; anchor findings {issues}")
                   # New Testament directory: entry points, disclosures, full rows, verse links.
                   cmd("POST","/url",{"url":origin+"/index.html"})
@@ -176,7 +177,7 @@ jobs:
                       from urllib.parse import parse_qs
                       params=parse_qs(parsed.query)
                       bv=params.get("book",[""])[0]; ch=params.get("chapter",[""])[0]; vv=params.get("highlight",[""])[0]
-                      require(parsed.scheme+"://"+parsed.netloc==origin and parsed.path=="/bible.html" and parsed.fragment=="v-"+vv and vv.isdigit() and ((bv=="Matt" and ch=="1" and 2<=int(vv)<=16) or (bv=="Luke" and ch=="3" and 23<=int(vv)<=38)), "Verse link mismatch")
+                      require(parsed.scheme+"://"+parsed.netloc=="https://huangchiwei05180518-arch.github.io" and parsed.path=="/bible-explorer/bible.html" and parsed.fragment=="v-"+vv and vv.isdigit() and ((bv=="Matt" and ch=="1" and 2<=int(vv)<=16) or (bv=="Luke" and ch=="3" and 23<=int(vv)<=38)), "Verse link mismatch")
                   disclosure=element("#matthew .nt-group:nth-of-type(2) > summary")
                   keys(disclosure,"\ue007")
                   wait(lambda:js("return document.querySelectorAll('#matthew .nt-group')[1].open"),"Enter opens genealogy")
