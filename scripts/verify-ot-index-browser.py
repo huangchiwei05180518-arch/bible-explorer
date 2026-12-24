@@ -143,7 +143,7 @@ columns:getComputedStyle(document.querySelector('.nt-records')).gridTemplateColu
         # A real verse-link keyboard navigation in each Gospel, then return to index.
         for book,chapter,versenum in [("Matt",1,2),("Luke",3,23)]:
             keys(element(f'.nt-record[data-book="{book}"][data-verse="{versenum}"] a'),"\ue007")
-            wait(lambda:js("return location.pathname.endsWith('/bible.html') && new URLSearchParams(location.search).get('book')===arguments[0] && new URLSearchParams(location.search).get('chapter')===arguments[1] && location.hash===arguments[2]",book,str(chapter),"#v-"+str(versenum)),"verse navigation "+book)
+            wait(lambda:js("return location.pathname.endsWith('/bible.html') && new URLSearchParams(location.search).get('book')===arguments[0] && new URLSearchParams(location.search).get('chapter')===arguments[1] && location.hash===arguments[2] && !!document.querySelector(arguments[2]+'.bible-verse.active')",book,str(chapter),"#v-"+str(versenum)),"verse navigation "+book)
             cmd("POST","/back",{})
             wait(lambda:js("return location.pathname.endsWith('/new-testament-index.html') && document.querySelectorAll('.nt-record').length===117"),"return from "+book)
         keys(element('.nt-nav a[href="./old-testament-index.html"]'),"\ue007")
