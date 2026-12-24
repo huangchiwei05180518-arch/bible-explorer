@@ -605,6 +605,9 @@ function words(path){
   else{
    e.append(verses([k]));
    if(n.length)e.append(linkedWordNotes(key,n));
+   if(key==='mandrake'){
+    const source=h('section',null,'word-note');source.append(h('h3','《生命讀經》來源定位'),link('《雅歌生命讀經》第八篇〈分擔主的工作〉｜貳／五首段（雅歌 7:13；外部：臺灣福音書房）','https://line.twgbr.org/life-study/22_8.html'),h('p','僅定位出處，原文尚未補齊。','muted'));e.append(source);
+   }
   }
   wordRelated(e,row);
   e.append(actions('word.'+key,title,hrefCard(key)+(groups&&selectedBook&&groups.some(g=>g.book===selectedBook)?'.'+selectedBook:'')),link('看全部詞卡','#words'));
