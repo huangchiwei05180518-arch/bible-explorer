@@ -3,8 +3,8 @@ from hashlib import sha256
 from stat import S_ISREG,S_ISDIR
 import os, shutil
 BASE={"index.html":"e22d6c865533abe1f4a792748908221e40b03b2404d04e0264a7074c63e92636","study.js":"d19638debccb2c2f240d63c3164b4d073a030f28fc681fe8f7df660b02343348","song-cross.js":"a948840009cc4d7fb06913853c7e7660025b4c520c30e45924e25c4231010c90","study-word-notes.js":"f4cd6c2e63bd04cc4c7adcb441a5fac690379e2db6825e08e4f88c072e27ebcd","bible-reading.js":"4861d3ca9ca0ec26bef8ea8900d49b7e05b78ff085366bb20f8eedf4f85b5a4e","old-testament-index.html":"2f0c6a733d9e9ebd6e67857f3cf54e26fd4375b5793b4286fa7ca15fe861698b"}
-NEXT={"index.html":"474ab55e3eed86ac54a967f611a68304dab13afdeeafd2bcf9ff97233bc4131f","study.js":"297fd816fdee0760323ea8f2e8e0874d7b91017c4c83d6f6cc9b8ca06a0cfcab","song-cross.js":"610b04b72aa74cd6272465ca849860307d43f03ec2f353b5fdaadda323e24d06","study-word-notes.js":"d8b6964e386aba7eb0c8218ac473d14de3a8142c8ac15272e8e22c1ca0ed39e0","bible-reading.js":"c3d8f8701d8b6f21392c39d175ade23f5263ea8d07c5afee547e2e5ff7547d98","old-testament-index.html":"da7ee0db2d16c915d82f355f8163e44e48b53cdf6b67cd9281a864cbd3b67c05","new-testament-index.html":"28b214f3a8f77df593fe828303fcf603cfebbbb85f8d2dfb1437d4e035436c78"}
-ADDED={"new-testament-index.html"}
+NEXT={"index.html":"474ab55e3eed86ac54a967f611a68304dab13afdeeafd2bcf9ff97233bc4131f","study.js":"297fd816fdee0760323ea8f2e8e0874d7b91017c4c83d6f6cc9b8ca06a0cfcab","song-cross.js":"610b04b72aa74cd6272465ca849860307d43f03ec2f353b5fdaadda323e24d06","study-word-notes.js":"d8b6964e386aba7eb0c8218ac473d14de3a8142c8ac15272e8e22c1ca0ed39e0","bible-reading.js":"c3d8f8701d8b6f21392c39d175ade23f5263ea8d07c5afee547e2e5ff7547d98","old-testament-index.html":"da7ee0db2d16c915d82f355f8163e44e48b53cdf6b67cd9281a864cbd3b67c05","new-testament-index.html":"28b214f3a8f77df593fe828303fcf603cfebbbb85f8d2dfb1437d4e035436c78","camp.html":"f7aa5d0aa3ca386474fa1f846b4cc8453ee36d9e8d0b13ead8f82a2ee0bbc144"}
+ADDED={"new-testament-index.html","camp.html"}
 ROOT=Path('_site')
 OVERLAY=Path('pages-overlay')
 def require(ok, why):
@@ -31,4 +31,4 @@ for k in sorted(NEXT): shutil.copyfile(OVERLAY/k,ROOT/k)
 after=snapshot(ROOT)
 require(set(after)==set(before)|ADDED and {k for k in before if after[k]!=before[k]}==set(BASE),'Unexpected changes')
 require(all(after[k]==v for k,v in NEXT.items()),'Candidate file differs')
-print('Pages: exactly six verified files replaced and one new genealogy file added; all other ZIP bytes per path unchanged')
+print('Pages: exactly six verified files replaced and two new genealogy/camp files added; all other ZIP bytes per path unchanged')
