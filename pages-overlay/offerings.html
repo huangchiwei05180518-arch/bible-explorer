@@ -91,11 +91,11 @@ const actionModels=[
 
 // Enlarged synchronized action diagrams for known cow and sheep/goat steps.
 // Only schematic relative parts from the existing Leviticus steps; no unrecorded position or animal handling.
-const detailKnown={0:['帶公牛至會幕門口','公牛與人物同赴門口；不描繪牽引器具或精確步行位置。'],1:['手接觸公牛的頭','利1:4明載按手；只放大接觸部位，不推定固定手勢或站位。'],2:['祭司在壇四周事奉','利1:5另記獻祭者與祭司的動作；四側用綠色標記，不描繪宰殺或血。'],4:['壇上的柴與火','利1:7–8：放大祭司與柴、火的安排；供物未畫解剖部位。'],6:['供物全燒於壇','利1:9：以火光及祭司示意完成；不描繪牲體處理。']};
+const detailKnown={0:['帶公牛至會幕門口','公牛與人物同赴門口；比例僅示意，經文未記牽引器具，不補畫繩索或精確步行位置。'],1:['手接觸公牛的頭','利1:4明載按手；只放大接觸部位，不推定固定手勢或站位。'],2:['祭司在壇四周事奉','利1:5另記獻祭者與祭司的動作；四側用綠色標記，不描繪宰殺或血。'],4:['壇上的柴與火','利1:7–8：放大祭司與柴、火的安排；供物未畫解剖部位。'],6:['供物全燒於壇','利1:9：以火光及祭司示意完成；不描繪牲體處理。']};
 const detailSheep={1:['獻祭者在壇北','利1:11明載壇北；只呈現方位、公綿羊或公山羊的供物示意（擇一），不畫祭牲處理或按手。'],2:['祭司在壇四周事奉','利1:11記祭司在壇周；四側亮起只表示範圍，不描繪宰殺或血。'],4:['安排壇上的供物','利1:12記祭司將指定供物安排於火的柴上；用雙手、柴及火作示意。'],6:['全燒在壇上','利1:13記祭司完成全燒；明亮火光與收臂為示意，不描繪牲體處理。']};
-const nearSheepChoices=`<g id="near-sheep-material" aria-label="公綿羊或公山羊，擇一"><rect x="88" y="16" width="74" height="106" rx="6" fill="#f9f5eb" stroke="#b6a28a"/><text x="125" y="28" font-size="11" text-anchor="middle" fill="#4e463a">擇一</text><g transform="translate(125 48) scale(.87)" fill="#d3c1a6" stroke="#78634e" stroke-width="1.6" stroke-linejoin="round"><path d="M-18-4q-5-11 6-13 4-5 12-2 12-2 15 7 9 2 7 10l-6 8-26 1-8-5Z"/><path d="M14-7l10-2 5 7-4 5-9 1Z" fill="#b29370"/><path d="M20-10q8-8 9-1" fill="none"/><path d="M-9 5v9m18-8v8" fill="none" stroke-width="2.4"/><circle cx="24" cy="-4" r="1.2" fill="#554538"/></g><text x="125" y="68" font-size="10" text-anchor="middle" fill="#4e463a">綿羊</text><g transform="translate(123 100) scale(.82)" fill="#bba586" stroke="#77614d" stroke-width="1.6" stroke-linejoin="round"><path d="M-19-5q15-8 34-3l5 7-8 7-23 0-8-6Z"/><path d="M13-8l6-12 10 5 0 11-7 7-7-5Z"/><path d="M20-19l-6-12m14 15 4-13M24 0l-1 7M-9 5v10m18-10v10" fill="none" stroke-width="2.2"/><circle cx="25" cy="-13" r="1.2" fill="#554538"/></g><text x="125" y="119" font-size="10" text-anchor="middle" fill="#4e463a">山羊</text></g>`;
+const nearSheepChoices=`<g id="near-sheep-material" aria-label="公綿羊或公山羊，擇一"><rect x="84" y="10" width="82" height="122" rx="6" fill="#f9f5eb" stroke="#b6a28a"/><text x="125" y="26" font-size="12" font-weight="700" text-anchor="middle" fill="#4e463a">擇一</text><path d="M90 72h70" stroke="#d4c7ae" stroke-width="1"/><g transform="translate(108 48) scale(.77)" fill="#d3c1a6" stroke="#78634e" stroke-width="1.6" stroke-linejoin="round"><path d="M-18-4q-5-11 6-13 4-5 12-2 12-2 15 7 9 2 7 10l-6 8-26 1-8-5Z"/><path d="M14-7l10-2 5 7-4 5-9 1Z" fill="#b29370"/><path d="M19-10q4-10 9-3 3 5-4 7" stroke="#80684e" stroke-width="2.4" fill="none"/><path d="M-9 5v9m18-8v8" fill="none" stroke-width="2.4"/><circle cx="24" cy="-4" r="1.2" fill="#554538"/></g><text x="145" y="57" font-size="12" text-anchor="middle" fill="#4e463a">綿羊</text><g transform="translate(108 103) scale(.73)" fill="#bba586" stroke="#77614d" stroke-width="1.6" stroke-linejoin="round"><path d="M-19-5q15-8 34-3l5 7-8 7-23 0-8-6Z"/><path d="M13-8l6-12 10 5 0 11-7 7-7-5Z"/><path d="M20-19l-6-12m14 15 4-13M24 0l-1 7M-9 5v10m18-10v10" fill="none" stroke-width="2.2"/><circle cx="25" cy="-13" r="1.2" fill="#554538"/></g><text x="145" y="112" font-size="12" text-anchor="middle" fill="#4e463a">山羊</text></g>`;
 const nearNorth=`<g id="near-sheep-north"><rect x="179" y="8" width="119" height="26" rx="5" fill="#e4eddb" stroke="#487653" stroke-width="1.4"/><text x="238.5" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#365c3c">壇北 · 利1:11</text><path d="M238 50V36m-6 6 6-7 6 7" stroke="#477959" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`;
-const detailBird={1:['祭司將供物帶到壇前','利1:14–15：斑鳩或雛鴿擇一；祭司在壇前。圖以鳥類及手勢示意，不畫祭牲處理。'],2:['壇東倒灰處','利1:16明載倒灰處在壇東；僅讓方向箭頭與壇的東面清楚可辨，不畫倒灰器具或處理動作。'],3:['全燒在壇上','利1:17記壇上的燔祭完成；以火光與祭司收臂示意，不描繪牲體處理。']};
+const detailBird={1:['祭司將供物帶到壇前','利1:14–15：斑鳩或雛鴿擇一；祭司在壇前。鳥形圖例只辨識供物種類，不表示手持姿勢或精確數量，也不畫祭牲處理。'],2:['壇東倒灰處','利1:16明載倒灰處在壇東；僅讓方向箭頭與壇的東面清楚可辨，不畫倒灰器具或處理動作。'],3:['全燒在壇上','利1:17記壇上的燔祭完成；以火光與祭司收臂示意，不描繪牲體處理。']};
 const nearBirdChoice=`<g id="near-bird-material" aria-label="斑鳩或雛鴿，擇一"><rect x="80" y="18" width="88" height="104" rx="6" fill="#f9f5eb" stroke="#b6a28a"/><g transform="translate(124 56)" fill="#bcae98" stroke="#716755" stroke-width="1.7" stroke-linejoin="round"><path d="M-19 5Q-29 1-30-8l22 11Q-16-11 0-14 17-18 24-3q4 17-13 21L-3 20l-17-5-11 8 10-15Z"/><circle cx="24" cy="-11" r="8" fill="#cbbca4"/><path d="M31-12l8 3-8 3Z" fill="#c29463"/><path d="M-9-3Q4-14 13-1L7 11 -9 13 -17 6Z" fill="#958c7e"/><circle cx="26" cy="-13" r="1.6" fill="#40392e"/><path d="M0 17v11m9-12v12m-5 0h-9m19 0h-9" fill="none" stroke="#78634e" stroke-linecap="round"/></g><text x="124" y="96" text-anchor="middle" fill="#4e463a" font-size="11">斑鳩或雛鴿</text><text x="124" y="110" text-anchor="middle" fill="#4e463a" font-size="10">擇一</text></g>`;
 const nearEast=`<g id="near-bird-east"><rect x="196" y="9" width="131" height="27" rx="5" fill="#e4eddb" stroke="#487653" stroke-width="1.4"/><text x="261.5" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#365c3c">壇東 · 利1:16</text><path d="M291 88H338m-8-7 9 7-9 7" fill="none" stroke="#477959" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M326 36v42" fill="none" stroke="#477959" stroke-width="1.4" stroke-dasharray="3 3"/></g>`;
 const nearPeaceFacts={peacecow:{label:'牛',entry:2,ending:5,portion:'利3:3–5指定壇上部分；不表示整隻牛全燒。'},peacelamb:{label:'羊羔',entry:8,ending:11,portion:'利3:9–11列羊羔指定部分；經文另記肥尾，不畫動物部位，亦非整隻全燒。'},peacegoat:{label:'山羊',entry:13,ending:16,portion:'利3:14–16指定壇上部分；不表示整隻山羊全燒。'}};
@@ -107,8 +107,8 @@ const sinPrimaryDetail={
  sinhighPriest:{1:['受膏祭司按手在公牛犢頭上','利4:4記在會幕門口按手；局部只呈現祭司與公牛犢頭的接觸，不復原精確姿勢。'],4:['受膏祭司回到燔祭壇基部','利4:7另記外院燔祭壇基部；綠色標記只表示壇的下部，不是會幕內香壇，不描繪血。'],5:['受膏祭司獻指定部分','利4:8–10列指定的壇上部分；小火光為示意，不表示整隻公牛犢在壇上全燒。']},
  sinassembly:{0:['會眾帶公牛犢到會幕前','利4:14記會眾把公牛犢帶到會幕前；用一個人物符號代表會眾角色，不表示人數或精確站位。'],1:['會眾長老按手','利4:15記長老在耶和華面前按手；只呈現手與公牛犢頭的接觸，人物符號不表示長老人數。'],4:['受膏祭司回到燔祭壇基部','利4:18明記外院燔祭壇基部；綠色標記表示壇的下部，不是會幕內香壇，不描繪血。'],5:['祭司於壇上獻指定部分','利4:19–20記壇上指定部分及祭司為會眾遮罪；小火光為示意，不表示整隻公牛犢全燒。']}
 };
-const nearCalf=`<g id="near-sin-calf"><ellipse cx="235" cy="128" rx="53" ry="7" fill="#766a55" opacity=".18"/><path d="M211 90l-4 32h8l7-30m36-3 5 33h8l-2-37" fill="#a17b55" stroke="#755840" stroke-width="2"/><path d="M276 63q16 9 13 23" fill="none" stroke="#8f6846" stroke-width="3" stroke-linecap="round"/><path d="M188 60q23-17 53-14 36 0 46 22 7 23-19 32l-38 5-33-10-13-18Z" fill="#c49a73" stroke="#826044" stroke-width="2"/><path d="M212 66q19-9 42-5m-38 17 8 18" fill="none" stroke="#a77c57" stroke-width="1.8"/><path d="M193 62q-7-11-18-11l-9 6-14 12-7 13q4 12 15 11l20-6 15-17Z" fill="#b78e67" stroke="#835d40" stroke-width="2"/><path d="M170 55q-15-11-24-5 6 11 20 13m17-8q14-11 22-6-5 11-17 13" fill="#d1b491" stroke="#987c5b" stroke-width="1.6"/><path d="M154 83q4 4 11 0" fill="none" stroke="#8f7053"/><circle cx="171" cy="67" r="2.6" fill="#4b3b2d"/></g>`;
-const nearAltarBase=`<g id="near-altar-base" stroke="#477959" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M169 99l77 27 59-27"/></g><g id="near-altar-base-label"><rect x="181" y="9" width="132" height="27" rx="5" fill="#e4eddb" stroke="#487653" stroke-width="1.4"/><text x="247" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#365c3c">燔祭壇・基部</text></g>`;
+const nearCalf=`<g id="near-sin-calf"><ellipse cx="235" cy="128" rx="53" ry="7" fill="#766a55" opacity=".18"/><path d="M211 90l-4 32h8l7-30m36-3 5 33h8l-2-37" fill="#a17b55" stroke="#755840" stroke-width="2"/><path d="M276 63q16 9 13 23" fill="none" stroke="#8f6846" stroke-width="3" stroke-linecap="round"/><path d="M188 60q23-17 53-14 36 0 46 22 7 23-19 32l-38 5-33-10-13-18Z" fill="#c49a73" stroke="#826044" stroke-width="2"/><path d="M212 66q19-9 42-5m-38 17 8 18" fill="none" stroke="#a77c57" stroke-width="1.8"/><path d="M193 62q-7-11-18-11l-9 5-15 13-11 12q1 12 16 12l23-6 16-17Z" fill="#b78e67" stroke="#835d40" stroke-width="2"/><path d="M166 53q-6-10-3-15 5 4 8 13m9 1q6-11 10-12 0 7-7 15" fill="#e0c8a5" stroke="#846345" stroke-width="1.7"/><path d="M170 55q-15-11-24-5 6 11 20 13m17-8q14-11 22-6-5 11-17 13" fill="#d1b491" stroke="#987c5b" stroke-width="1.6"/><path d="M143 82q5-4 13-2l9 4-7 5-13 0Z" fill="#cbb096" stroke="#8f7053" stroke-width="1.25"/><circle cx="151" cy="84" r="1.3" fill="#725339"/><circle cx="171" cy="67" r="2.6" fill="#4b3b2d"/></g>`;
+const nearAltarBase=`<g id="near-altar-base" stroke="#477959" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M169 99l77 27 59-27"/></g><g id="near-altar-base-label"><path d="M312 32V104H295" stroke="#477959" stroke-width="1.6" fill="none" stroke-dasharray="3 3"/><circle cx="295" cy="104" r="3" fill="#477959"/><rect x="181" y="9" width="132" height="27" rx="5" fill="#e4eddb" stroke="#487653" stroke-width="1.4"/><text x="247" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#365c3c">燔祭壇・基部</text></g>`;
 const sinLaterFacts={
  sinleader:{label:'公山羊',zoneRef:25,fireRef:26},
  sincommonGoat:{label:'母山羊',zoneRef:30,fireRef:31},
@@ -149,11 +149,15 @@ const nearMaterialLegend=(key)=>{
  if(key==='firstfruit')content=nearMatIcons.kernels+matText(57,'穗粒')+nearMatIcons.oil+matText(85,'油')+nearMatIcons.incense+matText(113,'乳香');
  return '<g id="near-material-legend" aria-label="材料種類圖例，非分量或器形"><rect x="7" y="12" width="83" height="123" rx="6" fill="#f9f5eb" stroke="#b6a28a"/><text x="48" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#4e463a">供物材料</text>'+content+'</g>';
 };
+const nearMaterialToken=(key)=>{
+ const shape=key==='oven'?'<ellipse cx="211" cy="70" rx="12" ry="5" fill="#ddbe88" stroke="#9c784b" stroke-width="1.3"/>':key==='pan'||key==='priestgrain'?'<path d="M199 74l9-9 12 6-9 8Z" fill="#dfc08d" stroke="#9c784b" stroke-width="1.3"/>':key==='firstfruit'?'<ellipse cx="211" cy="72" rx="11" ry="5" fill="#cbb07b" stroke="#92764b" stroke-width="1.3"/><path d="M205 70l8 3m-11 0 5 2" stroke="#8e754d" stroke-width="1.2"/>':'<path d="M198 73q6-9 17-6l8 7q-13 6-25-1Z" fill="#e8d8ba" stroke="#a28b69" stroke-width="1.3"/>';
+ return '<g id="near-material-token" aria-label="壇上材料符號，非分量">'+shape+'</g>';
+};
 const nearMaterialPortion=(whole)=>'<g id="near-material-portion"><rect x="179" y="8" width="128" height="26" rx="5" fill="#e4eddb" stroke="#487653" stroke-width="1.4"/><text x="243" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#365c3c">'+(whole?'全燒・不食用':'記念分・非全燒')+'</text></g>';
 const detailFor=()=>active==='cow'?detailKnown:active==='sheep'?detailSheep:active==='bird'?detailBird:materialNearFacts[active]?materialDetail(active):sinPrimaryDetail[active]|| (nearPeaceFacts[active]?peaceNear(active):trespassNearFacts[active]?trespassNear(active):sinLaterDetail(active));
 const nearHuman=(x,y,priest)=>`<g class="near-human" transform="translate(${x} ${y})"><ellipse cy="119" rx="19" ry="4" fill="#766a55" opacity=".18"/><path d="M-8 101l-1 18m16-18 2 18" stroke="#6e523d" stroke-width="6" stroke-linecap="round"/><path d="M-12 119h11m8 0h12" stroke="#64472e" stroke-width="4" stroke-linecap="round"/><path d="M-15 34Q-4 28 11 34l12 58q-20 14-45 0Z" fill="${priest?'#e6d8b7':'#af8057'}" stroke="#6e533e" stroke-width="1.7"/><path d="M-12 52Q0 57 15 52" fill="none" stroke="${priest?'#896b4a':'#79523a'}" stroke-width="5"/><path d="M-11 59L-15 89M5 59l5 33M15 62l3 26" fill="none" stroke="#977c59" stroke-width="1.2" opacity=".55"/><path d="M-9 30v6q10 8 18 0l-1-8" fill="#c29a76" stroke="#76573e" stroke-width="1"/><path d="M-13 18Q-15 3 0 1Q14 2 13 15l5 9-6 2-2 7q-8 4-15-2l-6-5Z" fill="#c7a17c" stroke="#73563e" stroke-width="1.4"/><path d="M-13 16Q-16 3-3-2Q12-2 14 12L6 9 -8 15" fill="${priest?'#f0e4c8':'#654934'}" stroke="#76573e" stroke-width="1.3"/><path d="M6 18h4m-4 9 6-1" stroke="#6f503b" stroke-width="1" stroke-linecap="round"/></g>`;
 const nearCow=`<g class="near-cow"><ellipse cx="247" cy="128" rx="62" ry="7" fill="#766a55" opacity=".18"/><path d="M220 94l-6 29h8l9-27m43-5 8 32h8l-3-40" fill="#9d704d" stroke="#6c4c36" stroke-width="2" stroke-linejoin="round"/><path d="M284 54q19 10 18 35" fill="none" stroke="#79553b" stroke-width="4" stroke-linecap="round"/><path d="M300 87l5 7-3 5" fill="#79553b"/><path d="M189 54Q211 34 252 41q42 2 49 32 0 33-47 35l-44-3-19-19Z" fill="url(#near-cow-body)" stroke="#6f4b33" stroke-width="2"/><path d="M213 79q-10 16-23 19m60-41q12 8 13 22" fill="none" stroke="#8e6041" stroke-width="1.5" opacity=".65"/><path d="M191 61q-5-10-14-9l-4-8-7 9q-14 4-17 17l-5 11q1 10 14 10l20-2 16-17Z" fill="#b58458" stroke="#6f4b33" stroke-width="2"/><path d="M167 54q-11-11-13-19 11 2 19 13m8 5q8-15 16-15-2 10-9 18" fill="#dcc4a0" stroke="#795a3e" stroke-width="1.5"/><path d="M153 79q-7 0-7 7 1 7 12 6l7-3" fill="#b99b83" stroke="#73563e" stroke-width="1.3"/><circle cx="171" cy="67" r="2.7" fill="#44372b"/><path d="M179 55q6-2 12 3" fill="none" stroke="#7b5235" stroke-width="1.3"/></g>`;
-const nearAltar=`<g class="near-altar"><ellipse cx="239" cy="129" rx="74" ry="10" fill="#6f624d" opacity=".2"/><path d="M169 72l58-26 78 24-59 28Z" fill="#c39062" stroke="#73513c" stroke-width="2"/><path d="M169 72l77 26v28l-77-27Z" fill="url(#near-bronze-face)" stroke="#73513c" stroke-width="2"/><path d="M246 98l59-28v29l-59 27Z" fill="#81563d" stroke="#6f4933" stroke-width="2"/><path d="M170 71l77 26m-69-32 76 25m-61-33 75 25" stroke="#976646" stroke-width="1.4" fill="none" opacity=".6"/><path d="M168 69v-9l9-4 2 15m49-26v-8l9 1 0 9m63 18 8-1 1 9-7 2m-58 21v-9l10-5v9" fill="#c28e62" stroke="#77563c" stroke-width="1.6" stroke-linejoin="round"/><path d="M185 91l46 16m27-1 31-15m-104 13 47 17" stroke="#ddb07d" stroke-width="1.25" opacity=".7"/></g>`;
+const nearAltar=`<g class="near-altar"><ellipse cx="239" cy="129" rx="74" ry="10" fill="#6f624d" opacity=".2"/><path d="M169 72l58-26 78 24-59 28Z" fill="#c39062" stroke="#73513c" stroke-width="2"/><path d="M169 72l77 26v28l-77-27Z" fill="url(#near-bronze-face)" stroke="#73513c" stroke-width="2"/><path d="M246 98l59-28v29l-59 27Z" fill="#81563d" stroke="#6f4933" stroke-width="2"/><path d="M170 71l77 26m-69-32 76 25m-61-33 75 25" stroke="#976646" stroke-width="1.4" fill="none" opacity=".6"/><g id="near-altar-horns" fill="#c99a6b" stroke="#77563c" stroke-width="1.8" stroke-linejoin="round"><path d="M168 72V57l9-4 2 15-3 4Z"/><path d="M228 46V34l9 1 0 12Z"/><path d="M300 69V56l8-2 1 15-7 5Z"/><path d="M242 98V85l11-5v13l-6 5Z"/></g><path d="M185 91l46 16m27-1 31-15m-104 13 47 17" stroke="#ddb07d" stroke-width="1.25" opacity=".7"/></g>`;
 const nearLogs=`<g class="near-logs" transform="translate(-10 0)" stroke="#72523b" stroke-width="1.6"><path d="M202 69l40-12 25 12-40 13Z" fill="#99704c"/><path d="M208 76l38-12 21 11-39 12Z" fill="#b08254"/><path d="M222 65l32 14 18-6-31-14Z" fill="#ab7e50"/><ellipse cx="228" cy="83" rx="4" ry="3" fill="#dcb98a"/><ellipse cx="267" cy="70" rx="4" ry="3" fill="#dcb98a"/></g>`;
 const nearFire=`<g class="near-fire" transform="translate(240 75)"><path d="M-27 2Q-34-15-19-25q-3 12 6 12Q-6-35 1-43q-1 17 10 25 0-8 5-14 17 17 10 31-26 13-53 3Z" fill="#c37837" stroke="#9d592b" stroke-width="1.3"/><path d="M-11 3Q-17-9-6-20q2 10 9 7Q8-22 13-14q9 17-8 21Z" fill="#f4ce76" opacity=".95"/></g>`;
 const nearBase=`<defs><linearGradient id="near-cow-body" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c49162"/><stop offset="1" stop-color="#956541"/></linearGradient><linearGradient id="near-bronze-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bc8d61"/><stop offset="1" stop-color="#9b6846"/></linearGradient><linearGradient id="near-ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5eddb"/><stop offset="1" stop-color="#e6d5b8"/></linearGradient></defs><rect width="360" height="156" fill="url(#near-ground)"/><path d="M12 137H348" stroke="#c7b38d" stroke-width="1"/>`;
@@ -179,6 +183,8 @@ function prepareNear(){
 const nearSmoke='<g id="near-smoke" fill="none" stroke="#8b8276" stroke-width="1.7" stroke-linecap="round" opacity=".55"><path d="M298 70q-4-8 1-14t1-12"/><path d="M312 72q-3-7 2-13t0-12"/><path d="M325 74q-3-6 1-10t1-10"/></g>';
 function installNearArt(art){
  const geo=q('#sac-near-geometry');geo.innerHTML=art;
+ if(q('#near-four-sides')){const cap=q('#sac-near-caption');cap.textContent+=' 四側輪流亮起僅是閱讀提示，不表示實際先後或走法。';}
+ if(q('#near-material-token')){const cap=q('#sac-near-caption');cap.textContent+=' 壇面小圖只標材料類別，不表示實際分量。';}
  if(q('.near-fire')){
   geo.insertAdjacentHTML('beforeend',nearSmoke);
   const cap=q('#sac-near-caption');cap.textContent+=' 手勢只在壇緣外示意，不伸進火焰。';
@@ -190,7 +196,7 @@ function renderNear(){
  box.hidden=!d;pair.classList.toggle('has-near',!!d);if(!d)return;
  q('#sac-near-title').textContent=d[0];q('#sac-near-caption').textContent=d[1];q('#sac-near-svg-title').textContent='動作特寫：'+d[0];
  if(materialNearFacts[active]){
-  const x=132,y=12,whole=active==='priestgrain',art=nearBase+nearMaterialLegend(active)+nearAltar+nearHuman(x,y,true)+nearArms(x,y,true)+nearFire+nearMaterialPortion(whole);
+  const x=132,y=12,whole=active==='priestgrain',art=nearBase+nearMaterialLegend(active)+nearAltar+nearMaterialToken(active)+nearHuman(x,y,true)+nearArms(x,y,true)+nearFire+nearMaterialPortion(whole);
   installNearArt(art);return;
  }
  if(trespassNearFacts[active]){
@@ -228,7 +234,7 @@ function renderNear(){
   installNearArt(birdArt);return;
  }
  const sheepNorth=active==='sheep'&&i===1,personX=sheepNorth?49:i===1?115:i===0?102:132,personY=12,priest=i>=2;
- let art=nearBase+(i===0?nearGate:'')+(sheepNorth?nearAltar+nearSheepChoices+nearNorth:i<=1?nearCow:nearAltar)+nearHuman(personX,personY,priest)+nearArms(personX,personY,priest);
+ let art=nearBase+(i===0?nearGate:'')+(sheepNorth?nearAltar+nearSheepChoices+nearNorth:i===0?'<g id="near-cow-entry" transform="translate(0 15.36) scale(1 .88)">'+nearCow+'</g>':i===1?nearCow:nearAltar)+nearHuman(personX,personY,priest)+nearArms(personX,personY,priest);
  if(i===1&&!sheepNorth)art+='<circle id="near-contact" cx="170" cy="54" r="10" fill="none" stroke="#367759" stroke-width="3" stroke-dasharray="3 3" opacity="0"/>';
  if(i===2)art+='<g id="near-four-sides" stroke="#477959" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M178 69l47-22"/><path d="M236 47l61 20"/><path d="M298 75l-48 23"/><path d="M238 95l-61-21"/></g>';
  if(i===4)art+=nearLogs+nearFire;
@@ -239,6 +245,7 @@ function nearMotion(u){
  if(!detailFor()[i]||q('#sac-action-near').hidden||q('#sac-action-near').dataset.nearPhase!=='ready')return;
  const k=Math.min(1,Math.max(0,u)),h=Math.min(1,k*2.6),s=Math.sin(Math.PI*.72*k),x=materialNearFacts[active]?132:sinPrimaryDetail[active]?(i<=1?115:132):active==='bird'?(i===1?42:132):active==='sheep'&&i===1?49:i===1?115:i===0?102:132,y=12;
  const fire=q('.near-fire'),smoke=q('#near-smoke');if(smoke)smoke.setAttribute('opacity',String(.33+.25*h));
+ const sides=q('#near-four-sides');if(sides){const paths=[...sides.querySelectorAll('path')],focus=Math.min(3,Math.floor(k*4));paths.forEach((path,j)=>path.setAttribute('opacity',String(k>=.98?1:j===focus?1:.35)));}
  function arm(side,end,elbow){
   // Keep palms and the entire indicated arm outside the altar in every fire-related close-up.
   if(fire){end=[Math.min(end[0],157),end[1]];elbow=[Math.min(elbow[0],153),elbow[1]];}
@@ -330,7 +337,7 @@ const travelFraction=u=>hasGesture()?u*u*(3-2*u):u;
 function loadStepVerse(ch,v){
  const box=q('#sac-verse'),request=++verseRequest;box.hidden=true;box.textContent='';
  let p=chapterVerseCache.get(ch);if(!p){p=fetch('./bible-chapters/Lev/'+ch+'.json',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('verse');return r.json()}).then(a=>{if(!Array.isArray(a))throw Error('chapter');return a});chapterVerseCache.set(ch,p);p.catch(()=>chapterVerseCache.delete(ch))}
- p.then(a=>{if(request!==verseRequest)return;const t=a[v-1];if(typeof t!=='string'||!t.trim())return;box.textContent=t;box.hidden=false}).catch(()=>{if(request!==verseRequest)return;box.textContent='本節經文暫未載入，可點節號讀原文。';box.hidden=false});
+ p.then(a=>{if(request!==verseRequest)return;const t=a[v-1];if(typeof t!=='string'||!t.trim())return;box.textContent=t;box.hidden=false;renderTermHelp(steps[i],t)}).catch(()=>{if(request!==verseRequest)return;box.textContent='本節經文暫未載入，可點節號讀原文。';box.hidden=false});
 }
 function showCow(walk=false,t=0){const kind=visibleAnimal(),a=walk?Math.sin(t*.021)*1.7:0;for(const key of ['cow','lamb','goat','calf'])q('#sac-'+key).toggleAttribute('hidden',key!==kind);q('#sac-cow-legs').setAttribute('d','M-5-3l'+a+' 5M1-3l'+(-a)+' 5M10-3l'+(-a)+' 5M14-3l'+a+' 5');q('#sac-lamb-legs').setAttribute('d','M-5-2l'+a+' 4M1-2l'+(-a)+' 4M10-2l'+(-a)+' 4M14-2l'+a+' 4');q('#sac-goat-legs').setAttribute('d','M-4-3l'+a+' 5M2-3l'+(-a)+' 5M10-3l'+(-a)+' 5M14-3l'+a+' 5');q('#sac-calf-legs').setAttribute('d','M-4-3l'+a+' 4M1-3l'+(-a)+' 4M9-3l'+(-a)+' 4M12-3l'+a+' 4')}
 function focusObject(model,pulse=1){const g=q('#sac-action-focus'),d=model==='door'?'M225.5 95.6L210.5 104.4L210.5 146.4L225.5 137.6Z':model==='altar'?'M287.9 141.9L301.4 144.9L301.4 157.5L293.9 161.9L280.4 158.9L280.4 146.3Z':'';g.toggleAttribute('hidden',!d);q('#sac-focus-halo').setAttribute('d',d);q('#sac-focus-line').setAttribute('d',d);g.setAttribute('opacity',String(.56+.44*pulse))}
@@ -407,13 +414,28 @@ const termDefinitions={
  holy:['聖所','帳幕內、幔子外的部分。','Exod',26,33,'出26:33'],
  mostHoly:['至聖所','帳幕內、幔子後放見證之櫃的部分。','Exod',26,33,'出26:33–34'],
  anointed:['受膏祭司','用膏油膏過、分別出來事奉神的祭司。','Exod',29,7,'出29:7、44；利4:3'],
- trespass:['贖愆','為具體罪過所獻的祭；部分差錯須償還另加五分之一，不是每一類都另加。','Lev',5,15,'利5:15–19；6:4–7']
+ trespass:['贖愆','為具體罪過所獻的祭；部分差錯須償還另加五分之一，不是每一類都另加。','Lev',5,15,'利5:15–19；6:4–7'],
+ crop:['嗉囊、羽毛','嗉囊是鳥類暫存食物的部位；羽毛就是鳥身上的羽。這裏只說明名稱。','Lev',1,16,'利1:16'],
+ shekel:['捨客勒（舍客勒）','古代計量重量、估銀價的單位；本段按聖所的標準估值，這裏不換算現代金額。','Lev',5,15,'利5:15'],
+ fat:['脂油','祭物中經文明列的脂肪部分；本段的指定部分不等同整隻祭物。','Lev',3,3,'利3:3–5'],
+ fireoffer:['火祭','本段經文用於獻在壇上的供物的稱呼；所獻的範圍仍依各祭條例。','Lev',1,9,'利1:9'],
+ aroma:['怡爽香氣','經文形容獻給耶和華的供物為怡爽的香氣；不是現代測量氣味的數值。','Lev',1,9,'利1:9'],
+ atone:['遮罪（遮蓋）','祭司照這段條例為人的過錯事奉，經文接著記他蒙赦免；例如利4:31。','Lev',4,31,'利4:31']
 };
-function renderTermHelp(s){const box=q('#sac-term-help'),keys=new Set(),t=[s.title,s.role,s.zone,s.copy].join(' ');
- if(i===0){keys.add('altar');keys.add('basin');keys.add('tent');}
- if(t.includes('壇'))keys.add('altar');if(t.includes('洗濯盆'))keys.add('basin');if(t.includes('會幕'))keys.add('tent');
- if(t.includes('聖所')||t.includes('幔')){keys.add('holy');keys.add('mostHoly');}
- if(t.includes('受膏祭司'))keys.add('anointed');if(branches[active].kind==='trespass')keys.add('trespass');
+function renderTermHelp(s,verse=''){const box=q('#sac-term-help'),keys=new Set(),location=[s.title,s.zone].join(' '),role=s.role||'',t=[verse,s.title,s.copy].join(' ');
+ // Include only an actually named object or concept; a note that it is not specified is not a map position.
+ if(location.includes('壇')||verse.includes('燔祭壇'))keys.add('altar');
+ if(location.includes('洗濯盆'))keys.add('basin');
+ if(location.includes('會幕')||verse.includes('會幕'))keys.add('tent');
+ if(location.includes('至聖所'))keys.add('mostHoly');else if(location.includes('聖所')||location.includes('幔前')||location.includes('香壇'))keys.add('holy');
+ if(role.includes('受膏祭司')||t.includes('受膏祭司'))keys.add('anointed');
+ if(branches[active].kind==='trespass')keys.add('trespass');
+ if(t.includes('嗉囊')||t.includes('羽毛')||t.includes('翎毛'))keys.add('crop');
+ if(t.includes('捨客勒')||t.includes('舍客勒'))keys.add('shekel');
+ if(t.includes('脂油'))keys.add('fat');
+ if(t.includes('火祭'))keys.add('fireoffer');
+ if(t.includes('怡爽'))keys.add('aroma');
+ if(t.includes('遮罪')||t.includes('遮蓋'))keys.add('atone');
  box.replaceChildren();box.hidden=!keys.size;
  for(const k of keys){const [term,plain,book,ch,v,ref]=termDefinitions[k],row=document.createElement('p'),name=document.createElement('strong'),a=document.createElement('a');name.textContent=term+'：';a.textContent=ref;a.href='./bible.html?book='+book+'&chapter='+ch+'&highlight='+v+'#v-'+v;row.append(name,document.createTextNode(plain+' '),a);box.append(row)}
 }
