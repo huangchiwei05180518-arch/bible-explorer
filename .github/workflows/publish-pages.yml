@@ -1,65 +1,186 @@
-name: Publish Bible Explorer
+name: Private continuous burnt offering sample acceptance
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - bible-pages-v179.zip
-      - bible-site.zip
-      - bible-site.sha256
-      - scripture-login-test.html
-      - .github/workflows/publish-pages.yml
-      - scripts/apply-pages-overlay.py
-      - scripts/verify-ot-index-browser.py
-      - 'pages-overlay/**'
+    branches: [qa/bible-deep-smoke-seat2-20261224]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and unpack the public site
+          fetch-depth: 4
+      - name: Verify exact baseline and candidate
         run: |
-          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
-            test -f bible-site.zip && test -f bible-site.sha256
-            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
-            test "$(wc -l <bible-site.sha256)" -eq 1
-            sha256sum --check --strict bible-site.sha256
-            unzip -q bible-site.zip -d _site
-          else
-            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-            unzip -q bible-pages-v179.zip -d _site
-          fi
-          test -s _site/index.html
-          test -s _site/bible.html
-          test -s _site/study.html
-          test -s _site/song-hymn/index.html
-          for language in bible-chapters bible-chapters-en; do
-            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
-          done
-      - name: Apply verified Pages overlay and new genealogy page
-        run: python3 scripts/apply-pages-overlay.py
-      - name: Verify Old and New Testament directories at desktop and 390px
-        run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
+          sha256sum --check --strict bible-site.sha256
+          unzip -q bible-site.zip -d _site
+          python3 scripts/apply-pages-overlay.py
+          test "$(sha256sum _site/offerings.html | cut -d' ' -f1)" = '0b4cd13dfe4e15415d99f1fd31c36b17188a09bffe1a4ee3901b565aa08faad7'
+          test "$(sha256sum _site/camp.html | cut -d' ' -f1)" = 'd62b483d5357b891511aaac3a88fef26c1fabc6106767f91fc5591d944c06ecc'
+          test "$(sha256sum _site/priest-garments.html | cut -d' ' -f1)" = 'aa4dc0e77aeb29afc0e74d719ff32bc045b750648006839e09ef752ff9a8a072'
+      - name: Real browser verification
         run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
-      - uses: actions/upload-pages-artifact@v4
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin='https://huangchiwei05180518-arch.github.io/bible-explorer'
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64,math
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome:opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              cmd("POST","/goog/cdp/execute",{"cmd":"Network.enable","params":{}})
+              cmd("POST","/goog/cdp/execute",{"cmd":"Network.setBlockedURLs","params":{"urls":["*.mp3*","*.wav*","*.m4a*","*.ogg*","*.flac*","*.mp4*","*.webm*","*audio/*","*music/*","*scores/*","*hymns/*","*sheet*music*"]}})
+              from concurrent.futures import ThreadPoolExecutor
+              def click(sel):
+                  obj=element(sel);cmd("POST",obj+"/click",{})
+              def openAnc(sel):
+                  js("const a=document.querySelector(arguments[0]);if(!a)return false;for(let p=a.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;a.scrollIntoView({block:'center'});return true",sel)
+              def go(path):
+                  cmd("POST","/url",{"url":origin+"/"+path})
+                  wait(lambda:js("return document.readyState==='complete'"),"page ready "+path)
+              def follow(sel,expect):
+                  openAnc(sel);click(sel);wait(lambda:js("return location.href.includes(arguments[0])",expect),"navigation "+expect)
+                  require(js("return document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"),"overflow "+expect)
+              def verse(book,chapter,verse):
+                  wait(lambda:js("const v=document.querySelector('#v-'+arguments[0]);return !!v && v.getBoundingClientRect().height>0",verse),"verse loaded")
+                  require(js("const q=new URLSearchParams(location.search);return q.get('book')===arguments[0]&&q.get('chapter')===String(arguments[1])&&location.hash==='#v-'+arguments[2]",book,chapter,verse),"verse correct location")
+              def back():
+                  cmd("POST","/back",{});wait(lambda:js("return document.readyState==='complete'"),"back")
+              oldurls=[]
+              for w in (1363,390):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
+                  go("index.html#people")
+                  follow('a[href="./new-testament-index.html"]',"new-testament-index.html")
+                  require(js("return document.querySelectorAll('[data-book=Matt].nt-record').length===41 && document.querySelectorAll('[data-book=Luke].nt-record').length===76"),"NT inventory")
+                  follow('a[href="#matthew"]',"#matthew")
+                  follow('#matthew [data-verse="16"] a.nt-verse',"book=Matt&chapter=1&highlight=16#v-16");verse("Matt",1,16);back()
+                  wait(lambda:js("return location.pathname.endsWith('/new-testament-index.html')"),"Matt back")
+                  follow('a[href="#luke"]',"#luke")
+                  follow('#luke [data-verse="38"] a.nt-verse',"book=Luke&chapter=3&highlight=38#v-38");verse("Luke",3,38);back()
+                  wait(lambda:js("return location.pathname.endsWith('/new-testament-index.html')"),"Luke back")
+                  follow('a[href="./old-testament-index.html"]',"old-testament-index.html")
+                  wait(lambda:js("return document.querySelectorAll('.ot-book-list>li[id]').length===39"),"39 old anchors")
+                  rows=js("return [...document.querySelectorAll('.ot-book-list>li[id]')].map(x=>[x.id,x.querySelector('a').href])")
+                  require(len(set(x[0] for x in rows))==39 and len(set(x[1] for x in rows))==39,"old inventory unique")
+                  if not oldurls:oldurls=rows
+                  for name,path in [('出埃及記','old-testament-exod-overview.html'),('路得記','old-testament-ruth-overview.html'),('何西阿書','old-testament-hos-overview.html')]:
+                      go("old-testament-index.html#卷-"+name)
+                      follow('li[id="卷-'+name+'"] a',path)
+                      wait(lambda:js("return document.querySelector('main h1')?.textContent.includes(arguments[0])",name),"correct destination title "+name)
+                      back();wait(lambda:js("return location.pathname.endsWith('/old-testament-index.html')"),"index back")
+                  go("old-testament-index.html")
+                  follow('li[id="卷-耶利米哀歌"] a',"book=Lam&chapter=1")
+                  wait(lambda:js("return !!document.querySelector('#v-1')"),"Lam verse loaded")
+                  back();go("old-testament-index.html")
+                  follow('li[id="卷-創世記"] a',"genealogy.html")
+                  wait(lambda:js("return document.querySelector('#map-viewport')?.getBoundingClientRect().height>0 && document.querySelector('#map-world')?.children.length>0"),"Genesis map loaded")
+                  openAnc('#family-search')
+                  js("const i=document.querySelector('#family-search');i.value='拿鶴';i.dispatchEvent(new Event('input',{bubbles:true}))")
+                  wait(lambda:js("return document.querySelector('#family-results')?.children.length>0 && document.querySelector('#family-results')?.textContent.includes('拿鶴')"),"Genesis search")
+                  follow('.tree-shortcuts a[href="#tree-jacob"]',"#tree-jacob")
+                  wait(lambda:js("return document.querySelector('#tree-jacob')?.getBoundingClientRect().height>0"),"Genesis Jacob target")
+                  follow('a[href="./old-testament-index.html"]',"old-testament-index.html")
+                  go("index.html")
+                  follow('a[href="./study.html#diagrams"]',"study.html#diagrams")
+                  follow('a[href="#tabernacle"]',"#tabernacle")
+                  wait(lambda:js("return document.querySelector('#tm-item')?.options.length===11 && !!document.querySelector('.tm-art polygon')"),"11 implements loaded")
+                  openAnc("#tm-item")
+                  for item in ("altar","basin","ark"):
+                      js("const s=document.querySelector('#tm-item');s.value=arguments[0];s.dispatchEvent(new Event('change',{bubbles:true}))",item)
+                      wait(lambda:js("return location.hash.includes('#tabernacle.'+arguments[0]) && !!document.querySelector('#tm-evidence-heading')",item),"item "+item)
+                      require(js("return document.querySelectorAll('[data-tm-verse]').length>0"),"evidence "+item)
+                  go("study.html#tabernacle.table.26-35")
+                  wait(lambda:js("return document.querySelector('[data-tm-guide=\"Exod.26.35\"]')?.getAttribute('aria-pressed')==='true' && document.querySelector('[data-tm-verse=\"Exod.26.35\"]')?.getAttribute('aria-current')==='true'"),"verse guide exact")
+                  go("study.html#tabernacle.veil")
+                  wait(lambda:js("return document.querySelector('#tm-evidence-heading')?.textContent.includes('幔')"),"veil deep link")
+                  link=js("const a=[...document.querySelectorAll('#tabernacle-evidence a[href]')].find(a=>a.getAttribute('href').includes('#ref.Exod.26.'));return a?.getAttribute('href')")
+                  require(bool(link),"veil verse link")
+                  go(link.removeprefix("./"));wait(lambda:js("return location.hash.startsWith('#ref.Exod.26.') && !!document.querySelector('.verse-block')"),"verse detail loaded")
+                  follow('a[href="#tabernacle.veil"]',"#tabernacle.veil")
+                  wait(lambda:js("return document.querySelector('#tm-evidence-heading')?.textContent.includes('幔')"),"verse returns veil")
+                  print(f"PASS {w} actual public Matt 1:16/Luke3:38/old 39 anchors, Exod Ruth Hosea Lam/Genesis search+Jacob and tabernacle guide+3 implements+verse/back")
+              def head(row):
+                  name,url=row
+                  try:
+                      with urlopen(Request(url,method="HEAD",headers={"Cache-Control":"no-cache"}),timeout=15) as res:return (name,res.status)
+                  except Exception as ex:return (name,str(ex))
+              with ThreadPoolExecutor(max_workers=8) as pool:
+                  results=list(pool.map(head,oldurls))
+              require(len(results)==39 and all(status==200 for _,status in results),"39 old route status "+repr(results))
+              print("PASS all 39 old-index URL HEAD200 without requesting media")
+          finally:
+              if session:
+                  try:cmd("DELETE","")
+                  except Exception:pass
+              http.shutdown()
+              process.terminate()
+              try:process.wait(timeout=5)
+              except subprocess.TimeoutExpired:process.kill()
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: publish
+          name: bible-deep-smoke-seat2
+          path: _qa/
