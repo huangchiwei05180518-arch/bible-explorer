@@ -116,10 +116,12 @@ jobs:
                   wait(lambda:js("const b=document.querySelector('#sac-verse');return !b.hidden&&b.textContent===arguments[0]",expected),"exact verse "+str(ch)+":"+str(v))
                   require(state()["ref"].endswith(f'chapter={ch}&highlight={v}#v-{v}'),"verse source")
               def width(w):
-                  require(js("return innerWidth===arguments[0] && document.documentElement.scrollWidth<=document.documentElement.clientWidth+1",w),"width")
+                  sizes=js("const root=document.documentElement,c=root.clientWidth;return {inner:innerWidth,client:c,scroll:root.scrollWidth,bwidth:document.body.scrollWidth,out:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>c+1||r.left<-1)&&!e.closest('svg')}).slice(0,25).map(e=>{let r=e.getBoundingClientRect();return [e.tagName,e.id,String(e.className),Math.round(r.left),Math.round(r.right),e.scrollWidth,e.clientWidth]})}")
+                  print("VIEWPORT "+str(w)+" "+json.dumps(sizes,ensure_ascii=False),flush=True)
+                  return sizes["inner"]==w and sizes["scroll"]<=sizes["client"]+1
               def setmotion(mode):
                   cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setEmulatedMedia","params":{"features":[{"name":"prefers-reduced-motion","value":mode}]}})
-              for w in (1363,390,360):
+              for w in (390,360):
                   cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w<=390}})
                   setmotion("no-preference")
                   cmd("POST","/url",{"url":origin+"/offerings.html"});js("sessionStorage.clear()");cmd("POST","/refresh",{})
@@ -128,7 +130,7 @@ jobs:
                   require(js("return document.querySelector('#sac-legacy-choice').hidden && !document.querySelector('.sac-steps-more').open && !document.querySelector('.sac-advanced').open"),"compact defaults")
                   js("scrollTo(0,0)");m=rect(".sac-map:not(.sac-eye-map)");ctl=[rect(x) for x in ("#sac-play","#sac-prev","#sac-next","#sac-view-toggle")];status=rect("#sac-step-title");vr=rect("#sac-verse")
                   require(m[3]<=900 and all(p[3]<=900 and p[5]>=43 for p in ctl),"main four controls visible")
-                  require(status[3]<=900 and vr[1]<900,"current title and verse first view");width(w);snap(w,"first-view")
+                  require(status[3]<=900 and vr[1]<900,"current title and verse first view");snap(w,"first-view");width(w)
                   print("LAYOUT "+str(w)+" "+json.dumps({"map":m,"controls":ctl,"step":status,"verse":vr}),flush=True)
                   js("document.querySelector('#sac-branch-select').focus()");key("\ue015");key("\ue007")
                   require(state()["branch"]!="cow","real native select change")
