@@ -1,65 +1,142 @@
-name: Publish Bible Explorer
+name: Private camp candidate acceptance
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - bible-pages-v179.zip
-      - bible-site.zip
-      - bible-site.sha256
-      - scripture-login-test.html
-      - .github/workflows/publish-pages.yml
-      - scripts/apply-pages-overlay.py
-      - scripts/verify-ot-index-browser.py
-      - 'pages-overlay/**'
+    branches: [qa/camp-seat2-20261224]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and unpack the public site
+      - name: Verify exact baseline and candidate
         run: |
-          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
-            test -f bible-site.zip && test -f bible-site.sha256
-            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
-            test "$(wc -l <bible-site.sha256)" -eq 1
-            sha256sum --check --strict bible-site.sha256
-            unzip -q bible-site.zip -d _site
-          else
-            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-            unzip -q bible-pages-v179.zip -d _site
-          fi
-          test -s _site/index.html
-          test -s _site/bible.html
-          test -s _site/study.html
-          test -s _site/song-hymn/index.html
-          for language in bible-chapters bible-chapters-en; do
-            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
-          done
-      - name: Apply verified Pages overlay and new genealogy page
-        run: python3 scripts/apply-pages-overlay.py
-      - name: Verify Old and New Testament directories at desktop and 390px
-        run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
+          sha256sum --check --strict bible-site.sha256
+          unzip -q bible-site.zip -d _site
+          python3 scripts/apply-pages-overlay.py
+          test "$(sha256sum _site/camp.html | cut -d' ' -f1)" = 'f7aa5d0aa3ca386474fa1f846b4cc8453ee36d9e8d0b13ead8f82a2ee0bbc144'
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          fc-match 'Noto Sans CJK TC'
+      - name: Real browser verification
         run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
-      - uses: actions/upload-pages-artifact@v4
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin = f"http://127.0.0.1:{http.server_port}"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome: opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              def click(sel):cmd("POST",element(sel)+"/click",{})
+              def screenshot(w,n):
+                  Path(f"_qa/camp-{n}-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+              def step(i):
+                  groups=['east','south','center','west','north']
+                  verses=['9','16','17','24','31']
+                  return js("return document.querySelector('[data-camp-group].camp-current')?.dataset.campGroup===arguments[0] && document.querySelector('[aria-current=step]')?.dataset.step===arguments[1] && document.querySelector('#camp-status-link').hash==='#v-'+arguments[2]",groups[i],str(i),verses[i])
+              for w in (1363,390):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setEmulatedMedia","params":{"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}})
+                  cmd("POST","/url",{"url":origin+"/index.html"})
+                  wait(lambda:js("return !!document.querySelector('a[href*=camp]')"),"home camp link")
+                  require(js("return document.querySelectorAll('.catalog-card').length===13"),"card count")
+                  click("a[href*=camp]")
+                  wait(lambda:js("return location.pathname.endsWith('/camp.html')"),"home→camp")
+                  require(js("return innerWidth===arguments[0] && document.documentElement.scrollWidth<=document.documentElement.clientWidth+1 && document.querySelectorAll('.camp-list li').length===8 && document.querySelectorAll('.camp-map [data-camp-group]').length===5 && document.querySelectorAll('.camp-map .camp-inner').length===4 && document.querySelectorAll('[data-step]').length===5",w),"inventory or overflow")
+                  require(js("return matchMedia('(prefers-reduced-motion: reduce)').matches && getComputedStyle(document.querySelector('.camp-token')).transitionDuration==='0s'"),"reduced motion")
+                  screenshot(w,"entry")
+                  js("document.querySelector('#layout').scrollIntoView()");screenshot(w,"map")
+                  js("document.querySelector('#departure').scrollIntoView()");click("#camp-play");require(step(0),"play starts east")
+                  wait(lambda:step(1),"autoplay south");click("#camp-play");time.sleep(2.6);require(step(1),"pause stops")
+                  click("#camp-next");require(step(2),"next center");click("#camp-prev");require(step(1),"prev south")
+                  for i in range(5):
+                      click(f'[data-step="{i}"]');require(step(i),"manual step "+str(i))
+                  require(js("return document.querySelector('#camp-next').disabled && document.querySelector('#camp-play').textContent==='重新播放'"),"last stop")
+                  click("#camp-reset");require(js("return document.querySelector('.camp-token').hidden && !document.querySelector('[aria-current=step]')"),"reset")
+                  click("#camp-play");wait(lambda:step(0),"restart")
+                  for i in range(1,5):wait(lambda:step(i),"autoplay step "+str(i))
+                  require(js("return document.querySelector('#camp-play').textContent==='重新播放'"),"auto ended")
+                  screenshot(w,"sequence")
+                  click("#camp-status-link");wait(lambda:js("return location.pathname.endsWith('bible.html')&&location.hash==='#v-31'&&!!document.querySelector('#v-31.bible-verse.active')"),"source link")
+                  cmd("POST","/back",{});wait(lambda:js("return location.pathname.endsWith('camp.html')"),"return source")
+                  click(".camp-entry a");wait(lambda:js("return location.hash.startsWith('#tabernacle')&&!!document.querySelector('.tm-art')"),"camp→tabernacle")
+                  click("a[href*=camp]");wait(lambda:js("return location.pathname.endsWith('camp.html')"),"tabernacle→camp")
+                  click("header .brand");wait(lambda:js("return !location.pathname.endsWith('camp.html')&&!!document.querySelector('a[href*=camp]')"),"return home")
+                  print(f"PASS {w}: 13 original cards, eight directional groups, 5 steps manual/auto, pause/next/prev/reset/end, reduced motion, real verse and home/camp/tabernacle roundtrip, no overflow")
+          finally:
+              if session:
+                  try: cmd("DELETE","")
+                  except Exception: pass
+              http.shutdown()
+              process.terminate()
+              try: process.wait(timeout=5)
+              except subprocess.TimeoutExpired: process.kill()
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: publish
+          name: camp-seat2-visual
+          path: _qa/
