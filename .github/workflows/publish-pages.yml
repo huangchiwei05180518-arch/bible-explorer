@@ -1,65 +1,131 @@
-name: Publish Bible Explorer
+name: Author grain motion and homepage QA (no deploy)
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - bible-pages-v179.zip
-      - bible-site.zip
-      - bible-site.sha256
-      - scripture-login-test.html
-      - .github/workflows/publish-pages.yml
-      - scripts/apply-pages-overlay.py
-      - scripts/verify-ot-index-browser.py
-      - 'pages-overlay/**'
+    branches: [qa/author-grain-motion-20261224]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and unpack the public site
+      - name: Fetch exact candidate and current authorized static assets only
         run: |
-          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
-            test -f bible-site.zip && test -f bible-site.sha256
-            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
-            test "$(wc -l <bible-site.sha256)" -eq 1
-            sha256sum --check --strict bible-site.sha256
-            unzip -q bible-site.zip -d _site
-          else
-            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-            unzip -q bible-pages-v179.zip -d _site
+          set -eu
+          mkdir -p _site/bible-chapters/Lev _qa
+          raw=https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/bcc3cbd0976c9c61a30439d3d251959382b622ce/pages-overlay
+          pub=https://huangchiwei05180518-arch.github.io/bible-explorer
+          curl -fsSL "$raw/offerings.html" -o _site/offerings.html
+          curl -fsSL "$raw/index.html" -o _site/index.html
+          for f in style.css catalog.css app.js resume.js home-catalog-search.js catalog-art.svg song-spring.webp; do curl -fsSL "$pub/$f" -o "_site/$f"; done
+          for n in 1 2 3 4 5 6 7; do curl -fsSL "$pub/bible-chapters/Lev/$n.json" -o "_site/bible-chapters/Lev/$n.json"; done
+          printf '%s  %s\n' '425ffec08c82a4ce976d5e21589206766854b6b12b6d91c1aa2059d450a5a192' '_site/offerings.html' 'ec7e752024f677de486b9d8f75422cdb3c2ee9c838993f07e6b609eac7d284bf' '_site/index.html' | sha256sum -c
+      - name: Font
+        run: |
+          if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then
+            sudo timeout 90 apt-get install -y fonts-noto-cjk || { sudo timeout 90 apt-get update -qq; sudo timeout 90 apt-get install -y fonts-noto-cjk; }
           fi
-          test -s _site/index.html
-          test -s _site/bible.html
-          test -s _site/study.html
-          test -s _site/song-hymn/index.html
-          for language in bible-chapters bible-chapters-en; do
-            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
-          done
-      - name: Apply verified Pages overlay and new genealogy page
-        run: python3 scripts/apply-pages-overlay.py
-      - name: Verify Old and New Testament directories at desktop and 390px
-        run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
+      - name: True three-width motion and home checks
         run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
-      - uses: actions/upload-pages-artifact@v4
+          python3 - <<'PY'
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          import json,os,shutil,socket,subprocess,threading,time,base64,re
+          def require(ok,msg):
+              if not ok:raise RuntimeError(msg)
+          def api(b,m,p,v=None):
+              req=Request(b+p,data=None if v is None else json.dumps(v).encode(),headers={"Content-Type":"application/json"},method=m)
+              return json.load(urlopen(req,timeout=30))["value"]
+          def wait(f,msg):
+              for _ in range(125):
+                  try:
+                      if f():return
+                  except (OSError,KeyError):pass
+                  time.sleep(.08)
+              raise RuntimeError("timeout "+msg)
+          class Quiet(SimpleHTTPRequestHandler):
+              def log_message(self,*args):pass
+          http=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(Path("_site").resolve())))
+          threading.Thread(target=http.serve_forever,daemon=True).start()
+          origin=f"http://127.0.0.1:{http.server_port}"
+          with socket.socket() as s:s.bind(("127.0.0.1",0));port=s.getsockname()[1]
+          host=f"http://127.0.0.1:{port}"
+          driver=shutil.which("chromedriver") or str(Path(os.environ["CHROMEWEBDRIVER"])/"chromedriver")
+          proc=subprocess.Popen([driver,f"--port={port}","--allowed-ips=127.0.0.1"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          sid=None
+          def cmd(m,p,b=None):return api(host,m,"/session/"+sid+p,b)
+          def js(c,*a):return cmd("POST","/execute/sync",{"script":c,"args":list(a)})
+          def el(s):return "/element/"+cmd("POST","/element",{"using":"css selector","value":s})["element-6066-11e4-a52e-4f735466cecf"]
+          def click(s):cmd("POST",el(s)+"/click",{})
+          def key(v):
+              e=cmd("GET","/element/active")["element-6066-11e4-a52e-4f735466cecf"]
+              cmd("POST","/element/"+e+"/value",{"text":v})
+          def active():return js("const e=document.activeElement;return e===document.querySelector('.sac-map:not(.sac-eye-map)')?'scene':e.id||e.tagName")
+          def snap(w,name):
+              js("scrollTo(0,0)");time.sleep(.15)
+              Path(f"_qa/{name}-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+          def st():
+              return js("const q=s=>document.querySelector(s),a=q('#sac-actor'),g=q('#sac-grain-cues');return {i:Number(q('[aria-current=step]').dataset.sacStep),x:Number(a.dataset.worldX),z:Number(a.dataset.worldZ),actor:a.style.display,pose:a.dataset.gesture||'',progress:a.dataset.gestureProgress||'',cow:getComputedStyle(q('#sac-cow')).display!=='none',grain:!g.hasAttribute('hidden'),cue:g.dataset.cue||'',visibleCues:[...g.querySelectorAll('g[id^=sac-gcue-]')].filter(e=>!e.hasAttribute('hidden')).map(e=>e.id),unknown:q('#sac-unknown').style.display,unknownText:q('#sac-unknown-mode').textContent,route:q('.sac-map').dataset.routeState,ref:q('#sac-ref').getAttribute('href'),verse:q('#sac-verse')?.textContent||'',eye:q('#sac-eye-wrap').hidden,view:q('#sac-view-toggle').getAttribute('aria-pressed')}")
+          def select(k):js("const e=document.querySelector('#sac-branch-select');e.value=arguments[0];e.dispatchEvent(new Event('change',{bubbles:true}))",k)
+          def jump(i):
+              if not js("return document.querySelector('.sac-steps-more').open"):click(".sac-steps-more summary")
+              click(f'[data-sac-step="{i}"]');click(".sac-steps-more summary")
+          def verse(s):
+              ch,v=map(int,re.search(r'chapter=(\d+)&highlight=(\d+)',s["ref"]).groups())
+              expected=json.loads(Path(f"_site/bible-chapters/Lev/{ch}.json").read_text())[v-1]
+              wait(lambda:st()["verse"]==expected,f"verse {ch}:{v}")
+          try:
+              wait(lambda:api(host,"GET","/status").get("ready"),"driver")
+              opt={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome:opt["binary"]=chrome
+              sid=api(host,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opt}}})["sessionId"]
+              spec={"flour":[4,2],"oven":[4,2],"pan":[4,2],"pot":[4,2],"firstfruit":[2,1],"priestgrain":[3,2]}
+              for w in (1363,390,360):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w<500}})
+                  cmd("POST","/url",{"url":origin+"/index.html"});wait(lambda:js("return document.querySelectorAll('.catalog-card').length===13"),"13 home cards")
+                  home=js("const a=[...document.querySelectorAll('#diagrams .diagram-home-links a')];return {width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,links:a.map(x=>[x.textContent,x.getAttribute('href'),x.getBoundingClientRect().height]),primary:document.querySelector('#diagrams > a').getAttribute('href'),heading:document.querySelector('#diagrams h4').textContent}")
+                  print("HOME",w,home,flush=True)
+                  require(home["width"]==w and home["overflow"]<=1 and len(home["links"])==4 and all(x[2]>=43.5 for x in home["links"]) and home["primary"]=="./study.html#diagrams" and home["heading"]=="聖經圖解","home")
+                  js("document.querySelector('#diagrams').scrollIntoView({block:'center'})");Path(f"_qa/home-diagram-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+                  js("const e=document.querySelector('input[type=search]');e.value='祭司衣袍';e.dispatchEvent(new Event('input',{bubbles:true}))");wait(lambda:js("return document.querySelector('#diagrams').getClientRects().length>0"),"home search new term")
+                  js("const e=document.querySelector('input[type=search]');e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))");wait(lambda:js("return [...document.querySelectorAll('.catalog-card')].filter(e=>e.getClientRects().length).length===13"),"home clear 13")
+                  click('#diagrams .diagram-home-links a[href="./offerings.html"]');wait(lambda:js("return !!document.querySelector('#sac-branch-select')"),"home offerings shortcut")
+                  js("sessionStorage.clear()");cmd("POST","/refresh",{});wait(lambda:st()["i"]==0,"offerings")
+                  require(js("return innerWidth===arguments[0]&&document.documentElement.scrollWidth-innerWidth<=1&&document.querySelectorAll('#sac-branch-select option').length===23",w),"UI")
+                  select("flour");click("#sac-play");wait(lambda:st()["pose"]=="grain-offer" and 0<float(st()["progress"] or 0)<.85,"grain arrives gesture")
+                  click("#sac-play");p=st();time.sleep(.4);require(st()["progress"]==p["progress"] and (st()["x"],st()["z"])==(p["x"],p["z"]),"paused gesture")
+                  click("#sac-play");wait(lambda:st()["progress"]=="1.000","resume gesture");click("#sac-play")
+                  known=unknown=0
+                  for k,(count,idx) in spec.items():
+                      select(k)
+                      require(js("return document.querySelectorAll('[data-sac-step]').length===arguments[0]",count),"grain step count")
+                      for i in range(count):
+                          jump(i)
+                          if i==idx:
+                              expected="grain-whole" if k=="priestgrain" else "grain-offer"
+                              wait(lambda:st()["i"]==i and st()["pose"]==expected and st()["progress"]=="1.000","grain pose "+k)
+                              v=st();require(v["grain"] and v["cue"]==k and v["visibleCues"]==["sac-gcue-"+k] and not v["cow"] and v["actor"]!="none","grain cue "+repr(v));known+=1;snap(w,k)
+                              require(abs(v["x"]-27.018)<=.005 and abs(v["z"]-7.033)<=.005,"original altar coordinates")
+                          else:
+                              wait(lambda:st()["i"]==i and st()["actor"]=="none","unknown "+k)
+                              v=st();require(not v["grain"] and not v["cow"] and "位置未記" in v["unknownText"],"unknown invents object");unknown+=1
+                          verse(v)
+                  require((known,unknown)==(6,15),"grain denominator")
+                  select("flour");jump(2);wait(lambda:st()["progress"]=="1.000","focus grain");click("#sac-view-toggle");js("document.querySelector('#sac-branch-select').focus()");key("\ue004");require(active()=="sac-eye-map","Tab eye")
+                  key("\ue014");wait(lambda:st()["i"]==3 and active()=="scene","unknown scene focus");key("\ue012");wait(lambda:st()["i"]==2 and active()=="sac-eye-map","eye focus returns")
+                  click("#sac-view-toggle");select("cow");jump(1);wait(lambda:st()["pose"]=="touch" and st()["progress"]=="1.000","cow unchanged");require(st()["cow"] and not st()["grain"],"cow unchanged")
+                  select("peacecow");jump(2);wait(lambda:st()["i"]==2,"peace");require(not st()["cow"] and not st()["grain"] and st()["pose"]=="","peace unchanged")
+                  print("PASS",w,"known",known,"unknown",unknown,"one selector, original cow, scripture, focus, home",flush=True)
+          finally:
+              if sid:
+                  try:cmd("DELETE","")
+                  except Exception:pass
+              http.shutdown();proc.terminate()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: publish
+          name: author-grain-motion-home
+          path: _qa/
