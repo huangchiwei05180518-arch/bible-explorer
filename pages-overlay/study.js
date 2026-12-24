@@ -765,7 +765,7 @@ function parallel(slug){
  const all=h('ul');gospels.forEach(x=>{const li=h('li');li.append(link(bnames[x.b],'#compare.'+x.key),document.createTextNode('：'+x.detail));all.append(li);});view.append(details('四卷各自特別寫了甚麼？',all),e,actions('compare.'+r.key,'五餅二魚｜'+bnames[r.b],'./study.html#compare.'+r.key));
 }
 function tabernacle(slug){
- const campNav=()=>{const bar=h('div',null,'tm-guide'),a=link('回以色列營地總覽','./camp.html');a.className='tm-btn';bar.append(a);view.append(bar);};
+ const campNav=()=>{const bar=h('div',null,'tm-guide');for(const [label,url] of [['回以色列營地總覽','./camp.html'],['認識祭司衣袍','./priest-garments.html'],['看五祭與燔祭流程','./offerings.html']]){const a=link(label,url);a.className='tm-btn';bar.append(a);}view.append(bar);};
  if(window.TabernacleModel && data.tabernacleModel){
   section('會幕 3D','先選外院或帳幕內部，再點器具讀下面的經文。');campNav();
   const aliases={holy:'table',inner:'ark'}, rows=data.tabernacleModel;
