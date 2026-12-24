@@ -128,7 +128,7 @@ jobs:
                   return js("const el=document.querySelector('#sac-view-toggle'),wrap=document.querySelector('.sac-view-controls');return {disabled:el.disabled,hidden:wrap.hidden,pressed:el.getAttribute('aria-pressed'),label:el.innerText,eye:document.querySelector('#sac-eye-map').getBoundingClientRect().height,opts:document.querySelector('#sac-view-hint').textContent}")
               def selectstep(i):click(f'[data-sac-step="{i}"]')
               for w in (1363,886,390,360):
-                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":False}})
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w<=390}})
                   setmotion("reduce");cmd("POST","/url",{"url":origin+"/offerings.html"});js("sessionStorage.clear()");cmd("POST","/refresh",{})
                   wait(lambda:js("return !!document.querySelector('#sac-branch-select')"),"offering ready")
                   js("document.querySelector('.sac-steps-more').open=true;document.querySelector('.sac-advanced').open=true")
