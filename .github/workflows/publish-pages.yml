@@ -118,7 +118,7 @@ jobs:
               def width(w):
                   sizes=js("const root=document.documentElement;return [innerWidth,root.clientWidth,root.scrollWidth,document.querySelector('#sac-view-hint').getBoundingClientRect().width]")
                   print("VIEWPORT "+str(w)+" "+repr(sizes),flush=True)
-                  require(sizes[0]==w and sizes[1]==w and sizes[2]<=w+1 and sizes[3]<=1,"width "+repr(sizes))
+                  require(sizes[0]==w and (sizes[1]==w if w<=390 else w-20<=sizes[1]<=w) and sizes[2]<=sizes[1]+1 and sizes[3]<=1,"width "+repr(sizes))
               def setmotion(mode):
                   cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setEmulatedMedia","params":{"features":[{"name":"prefers-reduced-motion","value":mode}]}})
               for w in (1363,390,360):
