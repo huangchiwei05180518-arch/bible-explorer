@@ -82,9 +82,9 @@ jobs:
                   print("MEASURE",w,json.dumps({"old":old,"new":new},ensure_ascii=False),flush=True)
                   require(new["width"]==w and new["overflow"]<=1 and new["map"]["top"]<620 and new["map"]["bottom"]<=900 and new["play"]["bottom"]<=900 and new["next"]["bottom"]<=900 and new["minButton"]>=43.5,"first screen "+repr(new))
                   snap(w,"offer-first")
-                  click(".sac-more:last-of-type summary");require(js("return [...document.querySelectorAll('.sac-more')].some(e=>e.open&&e.textContent.includes('五類祭的經節入口'))"),"reference expands")
+                  click(".sac-main > .sac-more > summary");require(js("return [...document.querySelectorAll('.sac-more')].some(e=>e.open&&e.textContent.includes('五類祭的經節入口'))"),"reference expands")
                   require(js("return document.querySelectorAll('[data-sac-jump]').length===10"),"all 10 original jump links")
-                  click(".sac-more:last-of-type summary")
+                  click(".sac-main > .sac-more > summary")
                   click('[data-sac-step="2"]');wait(lambda:js("return document.querySelector('.sac-map').dataset.routeState?.includes('已抵達')"),"altar")
                   click("#sac-view-toggle");key("\ue004");require(active()=="sac-eye-map","Tab eye "+active())
                   for direction,idx,expected in [("\ue014",3,"scene"),("\ue014",4,"sac-eye-map"),("\ue012",3,"scene"),("\ue012",2,"sac-eye-map")]:
