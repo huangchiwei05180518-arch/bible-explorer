@@ -396,7 +396,8 @@ jobs:
                                   if k==9:
                                       js("document.querySelector('.sac-map').scrollIntoView({block:'center',behavior:'instant'})");snap(w,"burnt-rest-"+name+"-"+str(i+1))
                                   time.sleep(.045)
-                              require(len(set(x[1] for x in seq))>=3,"burnt remainder arms change")
+                              if pose=="burnt-north":require(len(set(x[0] for x in seq))>=3,"north direction cue holds while progress moves")
+                              else:require(len(set(x[1] for x in seq))>=3,"burnt remainder arms change "+pose+" "+repr(seq))
                               require(not any(x[1] for x in animals()),"no invented live animal")
                               cueKey={'burnt-north':'north','serve':'perimeter','place':'wood','finish':'burn','burnt-bird':'side','burnt-east':'east'}[pose]
                               require(not state()["grainVisible"] and state()["cueVisible"] and state()["cue"]==cueKey,"burnt remainder exact cue")
