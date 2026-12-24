@@ -1,65 +1,589 @@
-name: Publish Bible Explorer
+name: Private tabernacle candidate acceptance
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - bible-pages-v179.zip
-      - bible-site.zip
-      - bible-site.sha256
-      - scripture-login-test.html
-      - .github/workflows/publish-pages.yml
-      - scripts/apply-pages-overlay.py
-      - scripts/verify-ot-index-browser.py
-      - 'pages-overlay/**'
+    branches: [qa/bible-study-network-seat2-20261224]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and unpack the public site
+      - name: Verify exact baseline and candidate
         run: |
-          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
-            test -f bible-site.zip && test -f bible-site.sha256
-            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
-            test "$(wc -l <bible-site.sha256)" -eq 1
-            sha256sum --check --strict bible-site.sha256
-            unzip -q bible-site.zip -d _site
-          else
-            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-            unzip -q bible-pages-v179.zip -d _site
-          fi
-          test -s _site/index.html
-          test -s _site/bible.html
-          test -s _site/study.html
-          test -s _site/song-hymn/index.html
-          for language in bible-chapters bible-chapters-en; do
-            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
-          done
-      - name: Apply verified Pages overlay and new genealogy page
-        run: python3 scripts/apply-pages-overlay.py
-      - name: Verify Old and New Testament directories at desktop and 390px
-        run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
+          sha256sum --check --strict bible-site.sha256
+          unzip -q bible-site.zip -d _site
+          python3 scripts/apply-pages-overlay.py
+          test "$(sha256sum _site/tabernacle-model.js | cut -d' ' -f1)" = 'd02c39a2fd5b0e00ab1c440d5f6b9c7aefda6dc5a50d82a25dc46f9645139b0e'
+          test "$(sha256sum _site/camp.html | cut -d' ' -f1)" = '6549f358673af93021b58ae325897cd934a1f689bdfb04447861f63a4074af02'
+          test "$(sha256sum _site/priest-garments.html | cut -d' ' -f1)" = '5d1ea1a49e687ed9ae1124d1d9ee3bd8da24bd03f16405eb55df4ab0776dac91'
+          test "$(sha256sum _site/offerings.html | cut -d' ' -f1)" = '17113fa3ba5f70c1265730f4cfce98f25d8634a1345d54f32b22ed603f516aff'
+          test "$(sha256sum _site/study.js | cut -d' ' -f1)" = '962cdb4b9399295e24a85d2f9a8fe6ec65d587208e927f8c531e9fb187436ec9'
+          test "$(sha256sum _site/study.html | cut -d' ' -f1)" = '47df65483185618c25e5b259ddb14f8e13050b58889f1e94698c4667259f2460'
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          fc-match 'Noto Sans CJK TC'
+      - name: Real browser verification
         run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
-      - uses: actions/upload-pages-artifact@v4
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin = f"http://127.0.0.1:{http.server_port}"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900","--force-prefers-reduced-motion"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome: opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              def click_label(selector,label):
+                  require(js("const e=[...document.querySelectorAll(arguments[0])].find(e=>e.textContent.trim()===arguments[1]);if(!e)return false;e.click();return true",selector,label),"missing "+label)
+              def state(m):
+                  wait(lambda:js("return document.querySelector('.tm-panel')?.dataset.tmMode===arguments[0] && !document.querySelector('.tm-panel')?.dataset.tmTransition",m),m)
+              def screenshot(width,mode):
+                  js("document.querySelector('.tm-panel').scrollIntoView({block:'start'});")
+                  time.sleep(.25)
+                  Path(f"_qa/tab-{mode}-{width}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+              def points():
+                  return js("return [...document.querySelectorAll('.tm-art polygon')].map(x=>x.getAttribute('points')).join('|')")
+              for width in (1363,390):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":width,"height":900,"deviceScaleFactor":1,"mobile":width==390}})
+                  cmd("POST","/url",{"url":origin+"/study.html#tabernacle"})
+                  wait(lambda:js("return !!document.querySelector('.tm-art polygon')"),"tabernacle render")
+                  state("overview")
+                  info=js("return {w:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,options:document.querySelector('#tm-item').options.length,controls:[...document.querySelectorAll('.tm-controls button')].map(x=>x.textContent),shapes:document.querySelectorAll('.tm-art polygon').length,markers:document.querySelectorAll('[data-tm-marker]').length}")
+                  require(info["w"]==width and info["scroll"]<=info["client"]+1 and info["options"]==11 and info["shapes"]>50 and len(info["controls"])==4,"initial state "+repr(info))
+                  screenshot(width,"overview")
+                  p=points();click_label(".tm-direct-controls button","右轉");require(points()!=p,"rotate");click_label(".tm-direct-controls button","放大");require(points()!=p,"zoom");click_label(".tm-direct-controls button","回到預設");require(points()==p,"reset")
+                  click_label(".tm-controls button","看帳幕內部");state("cut");screenshot(width,"cut")
+                  click_label(".tm-controls button","俯視平面");state("plan");screenshot(width,"plan")
+                  click_label(".tm-controls button","頂蓋分層");state("layers");screenshot(width,"layers")
+                  click_label(".tm-layer-control button","掀掉最上層");require(js("return [...document.querySelectorAll('.tm-layer-control button')].some(x=>x.textContent==='染紅公羊皮蓋'&&x.getAttribute('aria-pressed')==='true')"),"peel")
+                  click_label(".tm-layer-control button","細麻幕幔");require(js("return location.hash.includes('26-1')"),"layer verse")
+                  ids=js("return [...document.querySelector('#tm-item').options].map(x=>x.value)")
+                  for id in ids:
+                      js("const e=document.querySelector('#tm-item');e.value=arguments[0];e.dispatchEvent(new Event('change',{bubbles:true}));",id)
+                      wait(lambda:js("return document.querySelector('#tm-item').value===arguments[0] && !document.querySelector('.tm-panel').dataset.tmTransition && location.hash.startsWith('#tabernacle.'+arguments[0])",id),"part "+id)
+                      require(js("return !!document.querySelector('#tm-evidence-heading')&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"),"part overflow "+id)
+                  js("for(const d of document.querySelectorAll('details'))d.open=true;")
+                  click_label(".tm-guide button","桌在北、燈臺在南");state("plan")
+                  require(js("return location.hash.includes('26-35')&&!!document.querySelector('.tm-verse-active')"),"verse reverse selection")
+                  screenshot(width,"verse")
+                  print(f"PASS {width}: {info}; overview/cut/plan/layers, peel/choose, rotate/zoom/reset, all 11 selectable parts, reverse verse; no horizontal overflow")
+          finally:
+              if session:
+                  try: cmd("DELETE","")
+                  except Exception: pass
+              http.shutdown()
+              process.terminate()
+              try: process.wait(timeout=5)
+              except subprocess.TimeoutExpired: process.kill()
+          
+          PY
+      - name: Real browser camp regression
+        run: |
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin = f"http://127.0.0.1:{http.server_port}"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome: opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              def click(sel):cmd("POST",element(sel)+"/click",{})
+              def screenshot(w,n):
+                  Path(f"_qa/camp-{n}-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+              def step(i):
+                  groups=['east','south','center','west','north']
+                  verses=['9','16','17','24','31']
+                  return js("return document.querySelector('[data-camp-group].camp-current')?.dataset.campGroup===arguments[0] && document.querySelector('[aria-current=step]')?.dataset.step===arguments[1] && document.querySelector('#camp-status-link').hash==='#v-'+arguments[2]",groups[i],str(i),verses[i])
+              for w in (1363,390):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setEmulatedMedia","params":{"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}})
+                  cmd("POST","/url",{"url":origin+"/index.html"})
+                  wait(lambda:js("return !!document.querySelector('a[href*=camp]')"),"home camp link")
+                  require(js("return document.querySelectorAll('.catalog-card').length===13"),"card count")
+                  click("a[href*=camp]")
+                  wait(lambda:js("return location.pathname.endsWith('/camp.html')"),"home→camp")
+                  require(js("return innerWidth===arguments[0] && document.documentElement.scrollWidth<=document.documentElement.clientWidth+1 && document.querySelectorAll('.camp-list li').length===8 && document.querySelectorAll('.camp-map [data-camp-group]').length===5 && document.querySelectorAll('.camp-map .camp-inner').length===4 && document.querySelectorAll('[data-step]').length===5",w),"inventory or overflow")
+                  require(js("return matchMedia('(prefers-reduced-motion: reduce)').matches && getComputedStyle(document.querySelector('.camp-token')).transitionDuration==='0s'"),"reduced motion")
+                  screenshot(w,"entry")
+                  js("document.querySelector('#layout').scrollIntoView()");screenshot(w,"map")
+                  js("document.querySelector('#departure').scrollIntoView()");click("#camp-play");require(step(0),"play starts east")
+                  wait(lambda:step(1),"autoplay south");click("#camp-play");time.sleep(2.6);require(step(1),"pause stops")
+                  click("#camp-next");require(step(2),"next center");click("#camp-prev");require(step(1),"prev south")
+                  for i in range(5):
+                      click(f'[data-step="{i}"]');require(step(i),"manual step "+str(i))
+                  require(js("return document.querySelector('#camp-next').disabled && document.querySelector('#camp-play').textContent==='重新播放'"),"last stop")
+                  click("#camp-reset");require(js("return document.querySelector('.camp-token').hidden && !document.querySelector('[aria-current=step]')"),"reset")
+                  click("#camp-play");wait(lambda:step(0),"restart")
+                  for i in range(1,5):wait(lambda:step(i),"autoplay step "+str(i))
+                  require(js("return document.querySelector('#camp-play').textContent==='重新播放'"),"auto ended")
+                  screenshot(w,"sequence")
+                  click("#camp-status-link");wait(lambda:js("return location.pathname.endsWith('bible.html')&&location.hash==='#v-31'&&!!document.querySelector('#v-31.bible-verse.active')"),"source link")
+                  cmd("POST","/back",{});wait(lambda:js("return location.pathname.endsWith('camp.html')"),"return source")
+                  click(".camp-entry a");wait(lambda:js("return location.hash.startsWith('#tabernacle')&&!!document.querySelector('.tm-art')"),"camp→tabernacle")
+                  click("a[href*=camp]");wait(lambda:js("return location.pathname.endsWith('camp.html')"),"tabernacle→camp")
+                  click("header .brand");wait(lambda:js("return !location.pathname.endsWith('camp.html')&&!!document.querySelector('a[href*=camp]')"),"return home")
+                  print(f"PASS {w}: 13 original cards, eight directional groups, 5 steps manual/auto, pause/next/prev/reset/end, reduced motion, real verse and home/camp/tabernacle roundtrip, no overflow")
+          finally:
+              if session:
+                  try: cmd("DELETE","")
+                  except Exception: pass
+              http.shutdown()
+              process.terminate()
+              try: process.wait(timeout=5)
+              except subprocess.TimeoutExpired: process.kill()
+          
+          PY
+      - name: Real browser garments regression
+        run: |
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin = f"http://127.0.0.1:{http.server_port}"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome: opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              def click(sel):cmd("POST",element(sel)+"/click",{})
+              def screenshot(w,n):
+                  js("document.querySelector('.garment-panel').scrollIntoView({block:'start'})")
+                  Path(f"_qa/garment-{n}-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+              for w in (1363,390):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
+                  cmd("POST","/url",{"url":origin+"/priest-garments.html"})
+                  wait(lambda:js("return !!document.querySelector('#g-title')"),"garments")
+                  require(js("return innerWidth===arguments[0]&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&document.querySelectorAll('[data-view=aaron] [data-show]').length===9&&document.querySelectorAll('[data-view=sons] [data-show]').length===4&&document.querySelectorAll('[data-part=breast] rect').length===14&&document.querySelectorAll('[data-part=shoulder] rect').length===2",w),"inventory/overflow")
+                  screenshot(w,"aaron")
+                  for role,num in [('aaron',9),('sons',4)]:
+                      click('[data-role="'+role+'"]')
+                      require(js("return [...document.querySelectorAll('[data-view='+arguments[0]+']')].every(x=>!x.hidden) && [...document.querySelectorAll('[data-view]:not([data-view='+arguments[0]+'])')].every(x=>x.hidden)",role),"role switching")
+                      ids=js("return [...document.querySelectorAll('[data-view='+arguments[0]+'] [data-show]')].map(x=>x.dataset.show)",role)
+                      require(len(ids)==num,"role item count")
+                      for id in ids:
+                          click('[data-show="'+id+'"]')
+                          require(js("const b=document.querySelector('[data-show='+arguments[0]+']');return b.getAttribute('aria-pressed')==='true'&&b.textContent===document.querySelector('#g-title').textContent&&document.querySelector('#g-ref').href.includes('book=Exod&chapter=28&highlight=')&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1",id),"part "+id)
+                          require(js("return arguments[0].startsWith('pants') || document.querySelector('[data-part='+arguments[0]+']').classList.contains('garment-selected')",id),"illustration highlight "+id)
+                      screenshot(w,role+"-last")
+                  require(js("return [...document.querySelectorAll('[data-view=sons] [data-part]')].map(x=>x.dataset.part).join(',')==='tunic-son,belt-son,head-son'"),"sons without Aaron special parts")
+                  click('[data-role="aaron"]')
+                  keys(element('[data-part="shoulder"]'),"\ue007")
+                  require(js("return document.querySelector('#g-title').textContent==='肩石'"),"figure keyboard")
+                  click('#g-ref');wait(lambda:js("return location.hash==='#v-9' && !!document.querySelector('#v-9.bible-verse.active')"),"Exod28 link")
+                  cmd("POST","/back",{});wait(lambda:js("return location.pathname.endsWith('priest-garments.html')"),"back")
+                  click('a[href*="chapter=39"]');wait(lambda:js("return location.hash==='#v-1' && !!document.querySelector('#v-1.bible-verse.active')"),"Exod39 link")
+                  cmd("POST","/back",{});wait(lambda:js("return location.pathname.endsWith('priest-garments.html')"),"back2")
+                  click('a[href="./study.html#tabernacle"]');wait(lambda:js("return location.hash.startsWith('#tabernacle')&&!!document.querySelector('.tm-art')"),"return tabernacle")
+                  print(f"PASS {w}: 9/4 role parts, 12 stones + 2 shoulders, all selections/figure keyboard, Exod28 and39 actual verses, no overflow; camp not included on standalone branch")
+          finally:
+              if session:
+                  try: cmd("DELETE","")
+                  except Exception: pass
+              http.shutdown()
+              process.terminate()
+              try: process.wait(timeout=5)
+              except subprocess.TimeoutExpired: process.kill()
+          
+          PY
+      - name: Real browser offerings regression
+        run: |
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin = f"http://127.0.0.1:{http.server_port}"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome: opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              def click(sel):cmd("POST",element(sel)+"/click",{})
+              def screenshot(w,n):
+                  js("document.querySelector('#burnt').scrollIntoView({block:'start'})")
+                  time.sleep(.2)
+                  Path(f"_qa/offering-{n}-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+              def step(i):
+                  refs=[3,4,5,6,7,9,9]
+                  roles=['獻祭的人','獻祭的人','祭司','獻祭的人','祭司','獻祭的人','祭司']
+                  positions=['218.9px, 145.8px','218.9px, 145.8px','280.4px, 164.4px','114px, 245px','280.4px, 164.4px','114px, 245px','280.4px, 164.4px']
+                  return js("return document.querySelector('[aria-current=step]')?.dataset.sacStep===arguments[0] && document.querySelector('#sac-ref').hash==='#v-'+arguments[1] && document.querySelector('#sac-actor-label').textContent===arguments[2] && document.querySelector('#sac-actor').style.transform.includes(arguments[3])",str(i),str(refs[i]),roles[i],positions[i])
+              for w in (1363,390):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setEmulatedMedia","params":{"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}})
+                  cmd("POST","/url",{"url":origin+"/offerings.html"})
+                  wait(lambda:js("return !!document.querySelector('#sac-step-title')"),"offering")
+                  require(js("return innerWidth===arguments[0]&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&document.querySelectorAll('[data-sac-step]').length===7&&document.querySelectorAll('.sac-types li').length===5&&[...document.querySelectorAll('.sac-types li span')].filter(x=>x.textContent.includes('未完成')).length===4",w),"inventory/overflow")
+                  click("#sac-reset");require(step(0),"reset")
+                  screenshot(w,"gate")
+                  require(js("return matchMedia('(prefers-reduced-motion: reduce)').matches && getComputedStyle(document.querySelector('.sac-actor')).transitionDuration==='0s'"),"reduced motion")
+                  camera=js("return document.querySelector('#sac-camera').style.transform")
+                  click("#sac-follow");require(js("return document.querySelector('#sac-camera').style.transform!==arguments[0]&&document.querySelector('#sac-follow').getAttribute('aria-pressed')==='false'",camera),"camera full view")
+                  screenshot(w,"full")
+                  click("#sac-follow")
+                  click("#sac-play");wait(lambda:step(1),"autoplay next");click("#sac-play");time.sleep(3.3);require(step(1),"pause")
+                  click("#sac-next");require(step(2),"next altar")
+                  screenshot(w,"altar")
+                  click("#sac-prev");require(step(1),"prev")
+                  keys(element(".sac-map"),"\ue014");require(step(2),"keyboard right")
+                  for i in range(7):
+                      click(f'[data-sac-step="{i}"]');require(step(i),"manual "+str(i))
+                      if i in (3,5):require(js("return document.querySelector('#sac-role').textContent.includes('未指明') && document.querySelector('#sac-camera').style.transform.includes('scale(1)')"),"unknown location")
+                      if i==3:screenshot(w,"unknown")
+                  require(js("return document.querySelector('#sac-next').disabled&&document.querySelector('#sac-play').textContent==='重新播放'"),"last stop")
+                  click('[data-sac-step="4"]');cmd("POST","/refresh",{});wait(lambda:step(4),"session restore")
+                  click("#sac-reset");click("#sac-play")
+                  for i in range(1,7):wait(lambda:step(i),"complete auto "+str(i))
+                  require(js("return document.querySelector('#sac-play').textContent==='重新播放'&&document.querySelector('#sac-next').disabled"),"auto stops")
+                  screenshot(w,"last")
+                  click("#sac-ref");wait(lambda:js("return location.hash==='#v-9' && !!document.querySelector('#v-9.bible-verse.active')"),"current verse")
+                  cmd("POST","/back",{});wait(lambda:step(6),"return to preserved step")
+                  for i,chapter in enumerate([1,2,3,4,5]):
+                      click(f'.sac-types li:nth-child({i+1}) a');wait(lambda:js("return location.pathname.endsWith('bible.html') && new URLSearchParams(location.search).get('chapter')===arguments[0] && !!document.querySelector(location.hash+'.bible-verse.active')",str(chapter)),"type source "+str(chapter))
+                      cmd("POST","/back",{});wait(lambda:js("return location.pathname.endsWith('offerings.html')"),"back from source")
+                  print(f"PASS {w}: 7 steps, 5 sources, 4 unimplemented index labels, actor and camera transform, reduced motion, auto/pause/end/manual/reset/keyboard, session step retention, no overflow")
+          finally:
+              if session:
+                  try: cmd("DELETE","")
+                  except Exception: pass
+              http.shutdown()
+              process.terminate()
+              try: process.wait(timeout=5)
+              except subprocess.TimeoutExpired: process.kill()
+          
+          PY
+      - name: Native linked learning-route roundtrip
+        run: |
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin = f"http://127.0.0.1:{http.server_port}"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome: opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              def click(sel):cmd("POST",element(sel)+"/click",{})
+              def route(sel,path,anchor=None):
+                  click(sel);wait(lambda:js("return location.pathname.endsWith(arguments[0]) && (!arguments[1] || location.hash.startsWith(arguments[1]))",path,anchor),"route "+path)
+                  require(js("return document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"),"route overflow "+path)
+              for w in (1363,390):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
+                  cmd("POST","/url",{"url":origin+"/index.html"})
+                  wait(lambda:js("return document.querySelectorAll('.catalog-card').length===13"),"13 home cards")
+                  # Native clicks across exact user-facing routes, no synthetic navigation-only check.
+                  route('a[href="./camp.html"]','camp.html')
+                  route('.camp-entry a','study.html','#tabernacle')
+                  wait(lambda:js("return !!document.querySelector('.tm-art')"),"tabernacle UI")
+                  route('a[href="./priest-garments.html"]','priest-garments.html')
+                  route('a[href="./offerings.html"]','offerings.html')
+                  route('a[href="./priest-garments.html"]','priest-garments.html')
+                  route('a[href="./camp.html"]','camp.html')
+                  route('.camp-entry a','study.html','#tabernacle')
+                  route('a[href="./camp.html"]','camp.html')
+                  click('header .brand');wait(lambda:js("return document.querySelectorAll('.catalog-card').length===13"),"home return")
+                  print(f"PASS {w}: homepage→camp→tabernacle→garments→offerings→garments→camp→tabernacle→camp→homepage; exact user-visible links")
+          finally:
+              if session:
+                  try: cmd("DELETE","")
+                  except Exception: pass
+              http.shutdown()
+              process.terminate()
+              try: process.wait(timeout=5)
+              except subprocess.TimeoutExpired: process.kill()
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: publish
+          name: bible-network-seat2-visual
+          path: _qa/
