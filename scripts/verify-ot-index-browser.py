@@ -148,9 +148,10 @@ nodes:nodes.length,visibleNodes:nodes.filter(inside).length,uniqueIds:new Set(no
 groupNodes:[...document.querySelectorAll('.nt-group')].map(g=>g.querySelectorAll('.nt-node').length),
 edgeOK:edges.every(e=>{const a=document.getElementById(e.dataset.sourceId),b=document.getElementById(e.dataset.targetId);return a&&b&&norm(a.textContent.trim())===norm(e.dataset.from)&&norm(b.textContent.trim())===norm(e.dataset.to)}),
 maryAligned:!!mary&&!!stem&&Math.abs(center(mary)-center(stem))<2,
+spouseClear:client>480||couple.querySelector('.nt-spouse-meta').getBoundingClientRect().right+8<center(mary),
 layout:getComputedStyle(document.querySelector('.nt-records')).display};
 """)
-        require(full["scroll"]<=full["client"]+1 and full["visible"]==117 and full["visibleNodes"]==full["nodes"]==full["uniqueIds"]==119 and full["groupNodes"]==[14,14,14,43,13,21] and full["edgeOK"] and full["maryAligned"] and full["layout"]=="block","New Testament expanded genealogy graph or clipping")
+        require(full["scroll"]<=full["client"]+1 and full["visible"]==117 and full["visibleNodes"]==full["nodes"]==full["uniqueIds"]==119 and full["groupNodes"]==[14,14,14,43,13,21] and full["edgeOK"] and full["maryAligned"] and full["spouseClear"] and full["layout"]=="block","New Testament expanded genealogy graph or clipping")
         # Keep actual browser evidence outside the published _site directory.
         from base64 import b64decode
         evidence=Path("_qa")
