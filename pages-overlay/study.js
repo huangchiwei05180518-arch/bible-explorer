@@ -764,10 +764,37 @@ function parallel(slug){
  const e=card();e.append(pill(gospels.map(x=>[bnames[x.b],'#compare.'+x.key,x.key]),r.key),h('p',r.detail),h('h2',bnames[r.b]+' '+r.ch+':'+r.a+'–'+r.z),verses(Array.from({length:r.z-r.a+1},(_,i)=>r.b+'.'+r.ch+'.'+(r.a+i))));
  const all=h('ul');gospels.forEach(x=>{const li=h('li');li.append(link(bnames[x.b],'#compare.'+x.key),document.createTextNode('：'+x.detail));all.append(li);});view.append(details('四卷各自特別寫了甚麼？',all),e,actions('compare.'+r.key,'五餅二魚｜'+bnames[r.b],'./study.html#compare.'+r.key));
 }
+function diagramBack(){const nav=h('nav',null,'study-diagram-back');nav.setAttribute('aria-label','圖解導覽');const a=link('‹ 全部圖解','#diagrams');nav.append(a);view.append(nav);}
+function diagramList(rows){const list=h('ul',null,'study-diagram-list');for(const [title,copy,url] of rows){const li=h('li'),a=link('',url);a.className='study-diagram-entry';const label=h('span',null,'study-diagram-copy');label.append(h('strong',title),h('small',copy));const arrow=h('span','›','study-diagram-arrow');arrow.setAttribute('aria-hidden','true');a.append(label,arrow);li.append(a);list.append(li);}return list;}
+function diagramHub(){
+ section('聖經圖解','選一個主題，進入圖解與相關經文。');
+ const topics=[['會幕與敬拜',[
+  ['會幕','外院、帳幕內部、平面與頂蓋','#tabernacle'],
+  ['以色列營地','十二支派的方位與起行順序','./camp.html'],
+  ['祭司衣袍','亞倫與兒子們的衣袍部件','./priest-garments.html'],
+  ['五祭','各祭分支與人物位置流程','./offerings.html']
+ ]],['人物與旅程',[
+  ['亞伯拉罕的旅程','地圖上的地點與經文','#journey'],
+  ['雅各的旅程','從別是巴到哈蘭、再回迦南','#journey.jacob'],
+  ['保羅的旅程','沿地圖讀各段行程','#journey.paul'],
+  ['舊約家譜','書卷索引與人物關係','./old-testament-index.html'],
+  ['新約家譜','馬太福音與路加福音的家譜','./new-testament-index.html']
+ ]]];
+ for(const [title,rows] of topics){const panel=h('section',null,'study-diagram-group');panel.append(h('h2',title),diagramList(rows));view.append(panel);}
+ view.append(details('更多研讀工具',diagramList([['詞卡','詞義、經文與註解','#words'],['跨章對讀','比較不同章節的經文','#cross'],['主題導讀','書報與經文的閱讀線索','#theme'],['四福音對照','五餅二魚的四卷記載','#compare'],['找經節','搜尋經節與詞語','#find'],['收藏','目前瀏覽器收藏','#saved']])));
+}
+function simplifyModel(stage){
+ const panel=stage.querySelector('.tm-panel');if(!panel)return;
+ const content=h('div',null,'study-model-options-body');
+ for(const selector of ['.tm-direct-controls','.tm-caption','.tm-part-legend','.tm-items']){const node=panel.querySelector(selector);if(node)content.append(node);}
+ if(!content.children.length)return;
+ const box=details('操作與器具｜旋轉、縮放、選取',content);box.className='study-model-options';const notice=panel.querySelector('.tm-note');if(notice)panel.insertBefore(box,notice);else panel.append(box);
+}
 function tabernacle(slug){
- const campNav=()=>{const bar=h('div',null,'tm-guide');for(const [label,url] of [['回以色列營地總覽','./camp.html'],['認識祭司衣袍','./priest-garments.html'],['看五祭與燔祭流程','./offerings.html']]){const a=link(label,url);a.className='tm-btn';bar.append(a);}view.append(bar);};
+ diagramBack();
+ const campNav=()=>view.append(details('其他圖解｜營地、衣袍、五祭',diagramList([['以色列營地總覽','先看四方安營與起行','./camp.html'],['祭司衣袍','認識衣袍構造與選取部件','./priest-garments.html'],['五祭流程','分支經節與人物位置','./offerings.html']])));
  if(window.TabernacleModel && data.tabernacleModel){
-  section('會幕 3D','先選外院或帳幕內部，再點器具讀下面的經文。');campNav();
+  section('會幕 3D','選一種視角，再點器具讀經文。');
   const aliases={holy:'table',inner:'ark'}, rows=data.tabernacleModel;
   const [raw,requestedGuide]=(slug||'').split('.'),key=rows.some(row=>row[0]===(aliases[raw]||raw))?(aliases[raw]||raw):'court';
   const topics={
@@ -834,18 +861,18 @@ function tabernacle(slug){
    for(const bt of shortcuts.children)bt.setAttribute('aria-pressed',String(bt.dataset.tmGuide===ref));
    const now=ref||id;if(update&&now!==previous)$('study-status').textContent=ref?('已標示 '+refTitle(ref)):(label+' 的經節已顯示');previous=now;
   }
-  api=window.TabernacleModel.mount(stage,rows,(id,ref)=>show(id,true,ref),key);show(key);
+  api=window.TabernacleModel.mount(stage,rows,(id,ref)=>show(id,true,ref),key);simplifyModel(stage);show(key);
   if(requestedGuide&&topics['Exod.'+requestedGuide.replace('-','.')])focusVerse('Exod.'+requestedGuide.replace('-','.'),null,false);
   const qa=h('div');qa.append(h('p','幔子在帳幕內，把聖所和至聖所隔開；外院的院門簾和帳幕入口的門簾是另外兩道。見出埃及記 26:33、36；27:16。'));
-  qa.prepend(shortcuts);view.append(details('進一步探索：三個讀經提示',qa));
+  qa.prepend(shortcuts);view.append(details('進一步探索：三個讀經提示',qa));campNav();
   return;
  }
- section('會幕：哪一道簾才是幔子？','從東側院門到帳幕裡面，點圖走四站；不用操作人物。');campNav();
+ section('會幕：哪一道簾才是幔子？','從東側院門到帳幕裡面，點圖走四站。');
  const rows=data.tabernacle,r=rows.find(x=>x.id===slug)||rows[0];if(!r)return;
  const pic=h('div',null,'study-map tabernacle-map');const im=h('img',null,'stage-image');im.src='./tabernacle.svg';im.alt='會幕示意，右至左是東側院門、外院、帳幕門簾、聖所、幔子、至聖所。';pic.append(im);
  const ptab={court:[73,35],holy:[44,55],veil:[30.4,29],inner:[21,55]};rows.forEach((s,i)=>{const p=link(String(i+1),'#tabernacle.'+s.id);p.className='map-pin';p.setAttribute('aria-label',s.title);p.style.left=ptab[s.id][0]+'%';p.style.top=ptab[s.id][1]+'%';if(s.id===r.id)p.setAttribute('aria-current','true');pic.append(p);});
  view.append(pic,pill(rows.map((s,i)=>[String(i+1)+' '+({court:'外院',holy:'聖所',veil:'幔子',inner:'至聖所'}[s.id]),'#tabernacle.'+s.id,s.id]),r.id));
- const e=card(),d=h('div',null,'look-diff');for(const [name,value] of [['經文明寫',r.explicit],['插圖示意',r.inferred]]){const a=h('div');a.append(h('strong',name),h('p',value,'muted'));d.append(a);}e.append(h('h2',r.title),h('p',r.detail),verses(r.verses.map(v=>numKey(r,v))),details('哪些是經文，哪些是示意？',d),actions('tabernacle.'+r.id,r.title,'./study.html#tabernacle.'+r.id));view.append(e);
+ const e=card(),d=h('div',null,'look-diff');for(const [name,value] of [['經文明寫',r.explicit],['插圖示意',r.inferred]]){const a=h('div');a.append(h('strong',name),h('p',value,'muted'));d.append(a);}e.append(h('h2',r.title),h('p',r.detail),verses(r.verses.map(v=>numKey(r,v))),details('哪些是經文，哪些是示意？',d),actions('tabernacle.'+r.id,r.title,'./study.html#tabernacle.'+r.id));view.append(e);campNav();
 }
 function passage(key){
  const raw=txt(key);if(!raw){section('這個位置還沒收錄','到找問題或詞卡，試試網站已收錄的材料。');view.append(link('找問題','#find'));return;}
@@ -989,7 +1016,7 @@ function render(scroll=true){
  document.body.dataset.journeyPerson=person;
  view.replaceChildren();T.status('');document.body.dataset.studyMode=mode;document.querySelector('[data-study-find]').hidden=mode==='find';
  const from=new URLSearchParams(location.search).get('from')||'';if(from==='song7-4-text'&&arg==='spiritual-discernment'){const a=link('‹ 回到雅歌 7:4 經文','./bible.html?book=Song&chapter=7#v-4');a.className='back-verse';view.append(a);}const m=/^c([1-8])v([1-9]|1[0-7])$/.exec(from);if(m&&C[+m[1]-1]?.[+m[2]-1]){const a=link('‹ 回到雅歌 '+m[1]+':'+m[2],'./song.html#'+from);a.className='back-verse';view.append(a);}document.querySelectorAll('.tool-nav a').forEach(a=>a.getAttribute('href')==='#'+mode?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- switch(mode){case 'cross':cross(arg);break;case 'journey':journey(arg,stayedOnMap);break;case 'words':words(arg);break;case 'theme':theme(arg);break;case 'compare':parallel(arg);break;case 'ref':passage(arg);break;case 'tabernacle':tabernacle(arg);break;case 'saved':saved();break;default:search(arg);}
+ switch(mode){case 'diagrams':diagramHub();break;case 'cross':cross(arg);break;case 'journey':diagramBack();journey(arg,stayedOnMap);break;case 'words':words(arg);break;case 'theme':theme(arg);break;case 'compare':parallel(arg);break;case 'ref':passage(arg);break;case 'tabernacle':tabernacle(arg);break;case 'saved':saved();break;default:search(arg);}
  if(stayedOnMap&&top>0){
   // A shorter station must not clamp the viewport as the old content is rebuilt.
   const shortfall=top+window.innerHeight-document.documentElement.scrollHeight;
