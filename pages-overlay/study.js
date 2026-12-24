@@ -532,7 +532,7 @@ const wordExtraTopics={
  raisin:{cross:['find'],other:[]},
  cleft:{cross:['call'],other:['lattice']},
  mandrake:{cross:['scent'],other:['myrrh']},
- seal:{other:['covenant'],topic:['主題｜印記、火與眾水','#theme.seal']},
+ seal:{other:['covenant'],topic:['主題｜第九篇｜盼望被提','#theme.seal']},
  covenant:{other:['seal'],topic:['主題｜米非波設','#theme.mephibosheth']},
  altar:{topic:['旅程｜示劍築壇','#journey.shechem']},
  veil:{topic:['從圖看幔子的位置','#tabernacle.veil']}
