@@ -58,7 +58,8 @@ function mount(host,rows,display,initial){
    }
   }
  }
- artFrame.append(svg,compass);
+ const roofStack=E('div',{className:'tm-roof-stack'});roofStack.hidden=true;roofStack.setAttribute('aria-label','由外而內的四層頂蓋示意');
+ artFrame.append(svg,compass,roofStack);
  panel.append(tools,artFrame,manipulate,layers,legendHeading,legend,items,notice,advanced);host.append(panel);
  const mk=(text,action,group)=>{const b=E('button',{type:'button',className:'tm-btn',textContent:text});b.addEventListener('click',action);group.append(b);return b};
  const views={};
@@ -104,6 +105,7 @@ function mount(host,rows,display,initial){
  views.layers=mk('頂蓋分層',()=>{active='frame';top=3;view('layers');display('frame');},tools);
  const layerBtns=roof.map(([label],i)=>mk(label,()=>{top=i;draw();display('frame',i===0?'Exod.26.1':i===1?'Exod.26.7':'Exod.26.14');},layers));
  const peel=mk('掀掉最上層',()=>{if(top>0)layerBtns[top-1].click()},layers);
+ const restoreRoof=mk('恢復四層',()=>layerBtns[3].click(),layers);
  const closeup=mk('近看選取的器具',()=>{
   if(mode==='detail'){view(stageBefore);return}
   if(!furniture.has(active))return;
@@ -291,7 +293,36 @@ function mount(host,rows,display,initial){
   }
   if(detail&&!modelSizes[active])txt('尺寸未記載，近看比例僅示意',360,55,23);
   if(detail&&modelSizes[active])txt(modelSizes[active].join(' × ')+' 肘',360,52,22);
-  if(layered)txt(roof[top][0],360,45,23);
+  // The roof-only view is a separated material diagram; world geometry is untouched.
+  svg.hidden=layered;compass.style.display=layered?'none':'';roofStack.hidden=!layered;
+  if(layered){
+   roofStack.replaceChildren();
+   const heading=E('div',{className:'tm-roof-heading'});
+   heading.append(E('strong',{textContent:'四層頂蓋｜由外而內'}),E('span',{textContent:'同一視角分開展示；間距與厚度僅示意。'}));roofStack.append(heading);
+   const materialNames=['內層｜細麻與彩線','第二層｜山羊毛','第三層｜染紅公羊皮','最外層｜海狗皮'];
+   const world=scene('layers').filter(p=>p.c!=='sand');
+   // scene() only emits layers up to top; each emitted roof slab has a distinct max y.
+   const slabs=Array.from({length:top+1},(_,k)=>world.filter(p=>Math.round((Math.max(...p.ps.map(a=>a[1]))-2)/3.5)===k));
+   const a2=yaw,phi2=pitch;
+   const projectRoof=([x,y,z],k)=>{const dx=x+15;return [Math.cos(a2)*dx-Math.sin(a2)*z,Math.sin(phi2)*(Math.sin(a2)*dx+Math.cos(a2)*z)-Math.cos(phi2)*(y-2-k*3.5),Math.cos(phi2)*(Math.sin(a2)*dx+Math.cos(a2)*z)+Math.sin(phi2)*(y-2-k*3.5)]};
+   const bound=slabs.flatMap((ps,k)=>ps.flatMap(p=>p.ps.map(q=>projectRoof(q,k))));
+   const maxX=Math.max(1,...bound.map(p=>Math.abs(p[0]))),maxY=Math.max(1,...bound.map(p=>Math.abs(p[1])));
+   const size=Math.min(150/maxX,45/maxY)*Math.min(1,zoom)*Math.min(1.12,Math.max(1,zoom));
+   for(let k=top;k>=0;k--){
+    const row=E('button',{type:'button',className:'tm-roof-row'+(k===top?' tm-roof-selected':'')});
+    row.setAttribute('aria-label','查看第'+(k+1)+'層 '+roof[k][0]);row.setAttribute('data-tm-roof-layer',String(k));row.addEventListener('click',()=>layerBtns[k].click());
+    const drawing=S('svg',{viewBox:'0 0 340 110','aria-hidden':'true',class:'tm-roof-slab'});
+    const pts=p=>projectRoof(p,k);
+    [...slabs[k]].sort((p,q)=>p.ps.reduce((s,v)=>s+pts(v)[2],0)/p.ps.length-q.ps.reduce((s,v)=>s+pts(v)[2],0)/q.ps.length).forEach(({ps,c,alpha})=>{
+     const points=ps.map(p=>{const [x,y]=pts(p);return (170+x*size).toFixed(1)+','+(55+y*size).toFixed(1)}).join(' ');
+     drawing.append(S('polygon',{points,fill:surfaceColor(c,ps),stroke:'#665746','stroke-opacity':'.4','stroke-width':'.75',opacity:alpha,'data-tm-material':c}));
+    });
+    const detail=E('span',{className:'tm-roof-label'}),badge=E('span',{className:'tm-roof-number',textContent:String(k+1)});
+    detail.append(badge,E('strong',{textContent:roof[k][0]}),E('small',{textContent:materialNames[k]}));
+    row.append(drawing,detail);roofStack.append(row);
+   }
+   const hint=E('p',{className:'tm-roof-foot',textContent:top===3?'點任一層，移開其上方的頂蓋。':'上方頂蓋已移開；可恢復四層。'});roofStack.append(hint,E('p',{className:'tm-roof-foot',textContent:roof[top][1]}));
+  }
   if(!flight&&!layered&&(!detail||modelSizes[active])){
    const units=detail?1:all&&!tightPlan?10:5;
    const ruler=S('line',{x1:25,x2:25+sc*units,y1:371,y2:371,stroke:'#382f26','stroke-width':4});svg.append(ruler);
@@ -303,9 +334,9 @@ function mount(host,rows,display,initial){
   itemSelect.value=active; panel.dataset.tmMode=mode;
   closeup.hidden=!furniture.has(active)&&mode!=='detail';
   closeup.textContent=detail?'回到原位':'近看選取的器具';
-  layers.hidden=!layered;peel.disabled=top===0;
+  layers.hidden=!layered;peel.disabled=top===0;restoreRoof.disabled=top===3;
   layerBtns.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===top)));
-  notice.textContent=detail?'只保留這件器具。已知尺寸按肘標在圖上；可旋轉，再按回到原位。':layered?'分層拉開距離是為了看清順序，不表示實際厚度。選任一層，或從最外層逐層掀開。':pl?'固定北向平面，不必拖曳。選下方名稱可查本頁經文。':mode==='cut'?'剖視移開頂蓋並以半透明板與幔子示意，讓器具不被擋住；這不是帳幕實際高度。':'外觀先看院門、外院和罩棚。可橫拖旋轉；器具可用下方按鈕近看。';
+  notice.textContent=detail?'只保留這件器具。已知尺寸按肘標在圖上；可旋轉，再按回到原位。':layered?'四幅依外至內排列，各層用同一視角完整展示。分解距離及厚度僅示意；可逐層掀開或還原。':pl?'固定北向平面，不必拖曳。選下方名稱可查本頁經文。':mode==='cut'?'剖視移開頂蓋並以半透明板與幔子示意，讓器具不被擋住；這不是帳幕實際高度。':'外觀先看院門、外院和罩棚。可橫拖旋轉；器具可用下方按鈕近看。';
   meter.textContent=layered?roof[top][1]:approximate.has(active)?'目前器具的大小僅示意。':'比例尺用「肘」。畫面光影與顏色只為區分材料和位置，不代表真實外觀。';
  }
  svg.addEventListener('pointerdown',e=>{if(mode==='plan'||e.button!==0&&e.pointerType==='mouse')return;if(flight){stopFlight();draw();}pointer={id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY};dragged=false;});
