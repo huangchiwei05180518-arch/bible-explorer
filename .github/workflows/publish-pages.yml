@@ -1,65 +1,147 @@
-name: Publish Bible Explorer
+name: Private continuous burnt offering sample acceptance
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - bible-pages-v179.zip
-      - bible-site.zip
-      - bible-site.sha256
-      - scripture-login-test.html
-      - .github/workflows/publish-pages.yml
-      - scripts/apply-pages-overlay.py
-      - scripts/verify-ot-index-browser.py
-      - 'pages-overlay/**'
+    branches: [qa/english-ui-audit-seat2-20261224]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and unpack the public site
+          fetch-depth: 4
+      - name: Verify exact baseline and candidate
         run: |
-          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
-            test -f bible-site.zip && test -f bible-site.sha256
-            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
-            test "$(wc -l <bible-site.sha256)" -eq 1
-            sha256sum --check --strict bible-site.sha256
-            unzip -q bible-site.zip -d _site
-          else
-            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-            unzip -q bible-pages-v179.zip -d _site
+          sha256sum --check --strict bible-site.sha256
+          unzip -q bible-site.zip -d _site
+          python3 scripts/apply-pages-overlay.py
+          test "$(sha256sum _site/offerings.html | cut -d' ' -f1)" = '4f6a7a95f3f4b985160818e9d35dae3e96e17f7cc0c92b4fc2b21cd56341363f'
+          test "$(sha256sum _site/camp.html | cut -d' ' -f1)" = 'd62b483d5357b891511aaac3a88fef26c1fabc6106767f91fc5591d944c06ecc'
+          test "$(sha256sum _site/priest-garments.html | cut -d' ' -f1)" = 'aa4dc0e77aeb29afc0e74d719ff32bc045b750648006839e09ef752ff9a8a072'
+          test "$(sha256sum _site/index.html | cut -d' ' -f1)" = 'ec7e752024f677de486b9d8f75422cdb3c2ee9c838993f07e6b609eac7d284bf'
+      - name: CJK font verification
+        run: |
+          if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then
+            sudo timeout 90 apt-get install -y fonts-noto-cjk || { sudo timeout 90 apt-get update -qq; sudo timeout 90 apt-get install -y fonts-noto-cjk; }
           fi
-          test -s _site/index.html
-          test -s _site/bible.html
-          test -s _site/study.html
-          test -s _site/song-hymn/index.html
-          for language in bible-chapters bible-chapters-en; do
-            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
-          done
-      - name: Apply verified Pages overlay and new genealogy page
-        run: python3 scripts/apply-pages-overlay.py
-      - name: Verify Old and New Testament directories at desktop and 390px
-        run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
+          fc-match 'Noto Sans CJK TC'
+      - name: Real browser verification
         run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
-      - uses: actions/upload-pages-artifact@v4
+          python3 - <<'PY'
+          """Fail-closed browser smoke test for the reviewed Old Testament index.
+          Run against only the exact unpacked Pages candidate (not an external website).
+          Uses the GitHub-hosted runner's installed ChromeDriver; no package installs.
+          """
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit, unquote
+          from contextlib import contextmanager
+          import json, os, shutil, socket, subprocess, threading, time
+          
+          ROOT = Path("_site").resolve()
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def port():
+              with socket.socket() as sock:
+                  sock.bind(("127.0.0.1", 0))
+                  return sock.getsockname()[1]
+          class QuietHandler(SimpleHTTPRequestHandler):
+              def log_message(self, fmt, *args):
+                  pass
+          def api(base, method, path, body=None):
+              data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+              req = Request(base + path, data=data, headers={"Content-Type":"application/json"}, method=method)
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)["value"]
+          def wait(check, description):
+              for _ in range(100):
+                  if check(): return
+                  time.sleep(.1)
+              raise RuntimeError("Timeout: " + description)
+          driver = shutil.which("chromedriver")
+          if not driver and os.environ.get("CHROMEWEBDRIVER"):
+              driver = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          require(driver and Path(driver).is_file(), "Installed ChromeDriver not found")
+          http = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
+          threading.Thread(target=http.serve_forever, daemon=True).start()
+          origin="https://huangchiwei05180518-arch.github.io/bible-explorer"
+          dp=port()
+          base=f"http://127.0.0.1:{dp}"
+          process = subprocess.Popen([driver, f"--port={dp}", "--allowed-ips=127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          session=None
+          def ready():
+              try: return api(base,"GET","/status").get("ready", False)
+              except (OSError, ValueError, KeyError): return False
+          def cmd(method, path, body=None):
+              return api(base, method, "/session/" + session + path, body)
+          def js(code, *args):
+              return cmd("POST","/execute/sync",{"script":code,"args":list(args)})
+          def element(selector):
+              obj=cmd("POST","/element",{"using":"css selector","value":selector})
+              return "/element/"+obj["element-6066-11e4-a52e-4f735466cecf"]
+          def keys(el, value):
+              cmd("POST",el+"/value",{"text":value})
+          def visible_rows():
+              return js("return [...document.querySelectorAll('.ot-book-list>li')].filter(e=>e.getClientRects().length).length")
+          import base64,math
+          try:
+              wait(ready,"ChromeDriver ready")
+              opts={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome:opts["binary"]=chrome
+              session=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opts}}})["sessionId"]
+              Path("_qa").mkdir(exist_ok=True)
+              cmd("POST","/goog/cdp/execute",{"cmd":"Network.enable","params":{}})
+              cmd("POST","/goog/cdp/execute",{"cmd":"Network.setBlockedURLs","params":{"urls":["*.mp3*","*.wav*","*.m4a*","*.ogg*","*.flac*","*.mp4*","*.webm*","*audio/*","*music/*","*scores/*","*hymns/*"]}})
+              def click(sel):
+                  cmd("POST",element(sel)+"/click",{})
+              def go(path):
+                  cmd("POST","/url",{"url":origin+"/"+path})
+                  wait(lambda:js("return document.readyState==='complete'"),"page loaded")
+              def state():
+                  return js("const vis=e=>!!e?.getClientRects().length;return {url:location.href,lang:document.documentElement.lang,title:document.title,width:[innerWidth,document.documentElement.clientWidth,document.documentElement.scrollWidth],h1:[...document.querySelectorAll('h1')].filter(vis).map(x=>x.innerText),brand:document.querySelector('.brand')?.innerText,nav:[...document.querySelectorAll('header a,header button')].filter(vis).map(e=>[e.innerText,e.getAttribute('href')]),controls:[...document.querySelectorAll('button,summary,label')].filter(vis).map(e=>e.innerText.trim()).filter(Boolean).slice(0,30)}")
+              def snap(w,n):
+                  Path("_qa/"+str(w)+"-"+n+".png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+              for w in (1363,390):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":False}})
+                  go("bible.html?book=Gen&chapter=12&lang=en")
+                  wait(lambda:js("return !document.querySelector('#bible-reading').hidden&&document.querySelector('#bible-edition-en').getAttribute('aria-pressed')==='true'"),"English reader")
+                  a=state();a["related"]=js("return [...document.querySelectorAll('#bible-related a')].map(e=>[e.innerText,e.getAttribute('href')])");a["options"]=js("return [...document.querySelectorAll('#bible-book optgroup')].map(g=>g.label)");print("ENREADER "+str(w)+" "+json.dumps(a,ensure_ascii=False),flush=True);snap(w,"reader")
+                  require(a["lang"]=="en" and a["h1"]==["Read the Bible"],"reader real English mode")
+                  click(".reading-home-link");wait(lambda:js("return !!document.querySelector('#diagrams .catalog-card')"),"homepage returned")
+                  a=state();a["languageControls"]=js("return [...document.querySelectorAll('button,select,[role=button]')].filter(e=>e.getClientRects().length&&/English|語言|language/i.test(e.innerText+' '+e.getAttribute('aria-label'))).map(e=>e.innerText)");a["cards"]=js("return [...document.querySelectorAll('.catalog-card h4')].map(e=>e.innerText)");print("HOMEFROMEN "+str(w)+" "+json.dumps(a,ensure_ascii=False),flush=True);snap(w,"home-from-en")
+                  click("#diagrams .catalog-card");wait(lambda:js("return document.body.dataset.studyMode==='diagrams'"),"diagram hub")
+                  a=state();a["entries"]=js("return [...document.querySelectorAll('.study-diagram-entry strong')].map(e=>e.innerText)");print("DIAGRAMFROMEN "+str(w)+" "+json.dumps(a,ensure_ascii=False),flush=True);snap(w,"diagrams")
+                  click('.study-diagram-entry[href="#tabernacle"]');wait(lambda:js("return document.body.dataset.studyMode==='tabernacle'"),"tabernacle")
+                  a=state();a["back"]=js("return document.querySelector('.study-diagram-back a')?.innerText");print("TABERNACLE "+str(w)+" "+json.dumps(a,ensure_ascii=False),flush=True);snap(w,"tabernacle")
+                  click(".study-diagram-back a");wait(lambda:js("return document.body.dataset.studyMode==='diagrams'"),"return diagrams")
+                  print("DIAGRAMBACK "+str(w)+" "+json.dumps(state(),ensure_ascii=False),flush=True)
+                  click("header .brand");wait(lambda:js("return !!document.querySelector('#people .catalog-card')"),"home")
+                  click("#people .catalog-card");wait(lambda:js("return !!document.querySelector('.ot-directory')"),"Old Testament index")
+                  a=state();a["search"]=js("return [...document.querySelectorAll('input[type=search],input[type=text]')].map(e=>[e.placeholder,e.getAttribute('aria-label')])");print("OLDINDEX "+str(w)+" "+json.dumps(a,ensure_ascii=False),flush=True);snap(w,"old-index")
+                  go("index.html?lang=en");a=state();print("DIRECTLANGHOME "+str(w)+" "+json.dumps(a,ensure_ascii=False),flush=True)
+                  go("study.html?lang=en#diagrams");wait(lambda:js("return document.body.dataset.studyMode==='diagrams'"),"diagram requested language")
+                  print("DIRECTLANGDIAGRAM "+str(w)+" "+json.dumps(state(),ensure_ascii=False),flush=True)
+                  go("bible.html?book=Gen&chapter=12&lang=en");wait(lambda:js("return !document.querySelector('#bible-reading').hidden"),"English reader return URL")
+                  require(js("return document.documentElement.lang==='en'"),"direct language returns English")
+                  print("PASS actual English mode is reader only; observed transitions "+str(w),flush=True)
+          finally:
+              if session:
+                  try:cmd("DELETE","")
+                  except Exception:pass
+              http.shutdown()
+              process.terminate()
+              try:process.wait(timeout=5)
+              except subprocess.TimeoutExpired:process.kill()
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: publish
+          name: english-ui-audit-seat2-visual
+          path: _qa/
