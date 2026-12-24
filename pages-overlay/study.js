@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=x=>document.getElementById(x),view=$('studyView'),data=window.BIBLE_STUDY,T=window.StudyTools,C=window.SONG_SCENES;
-const bnames={Gen:'創世記',Lev:'利未記',Rom:'羅馬書',Phil:'腓立比書',Heb:'希伯來書',Hos:'何西阿書',Exod:'出埃及記','1Sam':'撒母耳記上','2Sam':'撒母耳記下',Matt:'馬太福音',Mark:'馬可福音',Luke:'路加福音',John:'約翰福音',Song:'雅歌'};
+const bnames={Zech:'撒迦利亞書','1Cor':'哥林多前書','1Thess':'帖撒羅尼迦前書',Gen:'創世記',Lev:'利未記',Rom:'羅馬書',Phil:'腓立比書',Heb:'希伯來書',Hos:'何西阿書',Exod:'出埃及記','1Sam':'撒母耳記上','2Sam':'撒母耳記下',Matt:'馬太福音',Mark:'馬可福音',Luke:'路加福音',John:'約翰福音',Song:'雅歌'};
 const cardSet=[
 ['lattice','窗欞','窗戶上格子狀的構件。雅歌 2:9 同時提到牆後、窗戶和窗欞：良人已經到了屋外，仍從窗的開口向裡看。',2,9,'窗櫺 窗格 窗户 窗戶 怎麼探視'],
 ['myrrh','沒藥','帶香氣的樹脂，可用作香料。看看它在不同書卷裡，是香袋與香氣、敬拜的禮物，還是安葬用的香料。',5,5,'沒藥 香料 門閂 没药'],
@@ -727,9 +727,42 @@ function songSixTheme(){
  const legacy=h('ul',null,'six-legacy-list');for(const slug of songLegacySlugs){const m=motifs.find(x=>x.slug===slug),li=h('li');li.append(link(m.title,'#theme.'+slug));legacy.append(li);}const old=details('延伸讀經｜三篇原導讀',legacy);old.className='six-disclosure';e.append(old,actions('theme.'+songSixSlug,songSixTitle,'./study.html#theme.'+songSixSlug),link('看全部主題','#theme'));view.append(e);
 }
 
+
+const callLordSlug='call-on-the-lord',callLordTitle='調和的靈與呼求主名';
+const callLordWeek="https://www.twgbr.org.tw/products/4204-1-%E6%99%A8%E8%88%88%E8%81%96%E8%A8%80-%E5%88%9D%E4%BF%A1%E9%A4%A7%E9%A4%8A%E4%B8%80",callLordRelated='https://www.lsmchinese.org/books/07-047-003-04.html',callLordSpirit='https://www.lsmchinese.org/lifestudy/1cor39.html';
+const callLordScenes=[
+ ['早晨醒來','還沒開始忙碌時，簡單把心轉向主。','主耶穌，我願向你敞開，與你開始今天。'],
+ ['通勤出門前','出門前在安全、合適的地方停一下，將接下來的一天交託主。','主耶穌，求你引導我今天所走的路。'],
+ ['遇到困難時','先向主敞開自己的難處，再把需要化成簡單的禱告。','主耶穌，我需要你，求你供應我。']
+];
+function callLordTheme(){
+ const e=card();e.classList.add('call-lord-theme');
+ e.append(h('p','初信生活 · 第一週主題','cl-tag'),h('h2',callLordTitle),h('p','認識主如何與我們的靈聯結，再把這件事帶進每天的生活。呼求不是背一套公式，而是向活的主敞開、與祂交通。','cl-lead'));
+ const cite=h('p','主題取自《晨興聖言－初信餧養（一）》第一週。下列為編者按經文及相關書報整理的探索內容，不是原書每日綱要。','cl-citation');cite.append(link('出版方目錄',callLordWeek));e.append(cite);
+ const toc=h('nav',null,'cl-toc');toc.setAttribute('aria-label','四個主題探索區');
+ const parts=[],partTitles=['為甚麼能接觸主','呼求誰、有何應許','在生活中操練','繼續讀書報'];
+ const headings=['為甚麼我們能接觸主？','呼求的對象是誰？有甚麼應許？','把呼求帶進今天的生活','繼續讀原書與相關信息'];
+ for(let i=0;i<4;i++){const p=h('section',null,'cl-part');p.dataset.part=i+1;const head=h('div',null,'cl-part-head'),title=h('h3',headings[i]);title.tabIndex=-1;head.append(h('span','0'+(i+1),'cl-part-no'),title);p.append(head);parts.push(p);const b=h('button',null,'cl-section-link');b.type='button';b.append(h('span','0'+(i+1)),h('strong',partTitles[i]));b.addEventListener('click',()=>{title.focus({preventScroll:true});p.scrollIntoView({block:'start',behavior:'instant'});});toc.append(b);}
+ e.append(toc);
+ function verses(rows){const grid=h('div',null,'cl-verse-grid');for(const [key,label] of rows){const item=h('article',null,'cl-verse');item.append(h('span',label,'cl-verse-label'),themePassages([key]));grid.append(item);}return grid;}
+ function sourceLine(text,label,href,tail=''){const row=h('p',text,'cl-mini-source');row.append(link(label,href));if(tail)row.append(h('span',tail));return row;}
+ const first=parts[0];first.append(h('p','先分清人的靈與賜生命的靈，再看聖經所說「與主成為一靈」。','cl-hint'));
+ const diagram=h('div',null,'cl-spirit-diagram');diagram.setAttribute('role','img');diagram.setAttribute('aria-label','神所造人的靈，與復活的主作賜生命的靈，在信徒與主聯合時成為一靈的概念示意');
+ const left=h('div',null,'cl-spirit'),right=h('div',null,'cl-spirit'),join=h('div',null,'cl-spirit-link');left.append(h('strong','人的靈'),h('small','神所創造 · 亞12:1'));right.append(h('strong','賜生命的靈'),h('small','復活的基督 · 林前15:45'));join.append(h('b','↔'),h('span','聯合'));diagram.append(left,join,right);first.append(diagram,h('div','與主成為一靈 · 林前6:17','cl-union'),verses([['Zech.12.1','人的靈由神創造'],['1Cor.15.45','復活的主作賜生命的靈'],['1Cor.6.17','信徒與主聯合']]),h('p','依《哥林多前書生命讀經》第三十九篇〈對付濫用自由（二）〉「一靈」段的解說：復活的主作賜生命的靈，信徒的靈可與祂聯結，這就是這裏所說調和的靈。不是人的靈變成神格，也不是靠外面的感覺來確認主是否同在。','cl-explain'),sourceLine('相關研讀：','林前生命讀經第三十九篇〈對付濫用自由（二）〉（一靈段）',callLordSpirit,' · 亞12:1、林前6:17為本頁編者串讀。'));
+ const second=parts[1];second.append(h('p','口認主耶穌，心裏相信祂的復活。','cl-keyline'),verses([['Rom.10.9','信而承認主'],['Rom.10.12','主對呼求的人是豐富的'],['Rom.10.13','救恩的應許'],['1Cor.12.3','在聖靈裏承認主']]),h('p','羅馬書十章把口裏承認、心裏相信、主的豐富與呼求連在一起；林前十二章指出稱耶穌為主與聖靈有關。李常受在《基督在信徒裏面長大使神的定旨得完成》第四章，以此說明呼求主名是享受基督的一條路。','cl-explain'),sourceLine('書報依據：','第四章：藉著呼求主的名享受基督',callLordRelated));
+ const third=parts[2];third.append(h('p','在合適的時間和環境裏，先把心轉向主，再自然、簡單地呼求祂的名。','cl-hint'));
+ const practice=h('div',null,'cl-practice'),tabs=h('div',null,'cl-scenarios'),body=h('div',null,'cl-practice-body');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','日常操練情境');body.setAttribute('aria-live','polite');
+ const btns=callLordScenes.map((scene,i)=>{const b=h('button',scene[0],'cl-scenario');b.type='button';b.addEventListener('click',()=>selectScene(i));tabs.append(b);return b;});
+ function selectScene(i){btns.forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'));const [title,lead,prayer]=callLordScenes[i];body.replaceChildren(h('h4',title),h('p',lead),h('p','哦，主耶穌。','cl-call'),h('p',prayer));const steps=h('ol',null,'cl-steps');['轉向主','自然呼求祂的名','按當下需要繼續禱告或讀經'].forEach((step,j)=>{const li=h('li');li.append(h('b',String(j+1)),h('span',step));steps.append(li);});body.append(steps,h('p','可用合適音量或自己可聽見的方式；不必追求某種感覺。','cl-practice-note'));}
+ practice.append(tabs,body);selectScene(0);third.append(practice,h('p','延伸禱告提醒（編者）：','cl-mini-source'),verses([['1Thess.5.17','延伸：禱告的生活']]),h('p','生活操練依相關書報第四章整理；上面三個情境是本頁示例，不是原書規定的次數、聲量、時長或必然感受。通勤中以安全、不影響他人為先。','cl-mini-source'));
+ const fourth=parts[3],sourceList=h('div',null,'cl-source-list');for(const [title,description,url] of [['晨興聖言－初信餧養（一）｜第一週','出版方書目與六週目錄（不是第一週逐日原文）',callLordWeek],['基督在信徒裏面長大使神的定旨得完成｜第四章','李常受：藉著呼求主的名享受基督',callLordRelated],['哥林多前書生命讀經｜第三十九篇〈對付濫用自由（二）〉','補充：一靈段的解說',callLordSpirit]]){const a=link('',url);a.className='cl-source-card';a.append(h('strong',title),h('small',description));sourceList.append(a);}fourth.append(sourceList);
+ e.append(...parts,actions('theme.'+callLordSlug,callLordTitle,'./study.html#theme.'+callLordSlug),link('看全部主題','#theme'));view.append(e);
+}
+
 function theme(slug){
  section('主題導讀','按聖經真理與生命經歷探索主題，從關鍵經文讀到相關書報。');
- if(!slug){const s=card();s.append(h('h2',songSixTitle),h('p','整卷雅歌的變化路線：六階段、經文意象與延伸讀經。'),link('開始研讀','#theme.'+songSixSlug));view.append(s);for(const m of motifs.filter(m=>!songLegacySlugs.includes(m.slug))){const e=card();e.append(h('h2',m.title),h('p',m.intro),link('開始研讀','#theme.'+m.slug));view.append(e);}return;}
+ if(!slug){const c=card();c.append(h('h2','初信生活'),h('p','從基本真理到每日操練。第一週：'+callLordTitle),link('開始研讀','#theme.'+callLordSlug));view.append(c);const s=card();s.append(h('h2',songSixTitle),h('p','整卷雅歌的變化路線：六階段、經文意象與延伸讀經。'),link('開始研讀','#theme.'+songSixSlug));view.append(s);for(const m of motifs.filter(m=>!songLegacySlugs.includes(m.slug))){const e=card();e.append(h('h2',m.title),h('p',m.intro),link('開始研讀','#theme.'+m.slug));view.append(e);}return;}
+ if(slug===callLordSlug){callLordTheme();return;}
  if(slug===songSixSlug){songSixTheme();return;}
  const m=motifs.find(x=>x.slug===slug);if(!m){view.replaceChildren();theme('');return;}
  textFirstTheme(m);
@@ -1401,6 +1434,7 @@ function searchRows(q){
  for(const {jacob,rows} of studyRoads)for(const r of rows){const k=numKey(r,r.verses[0]);add({title:refTitle(k)+'｜'+r.title,href:hrefRef(k),copy:r.detail,extra:[jacob?'到雅各旅程':'到亞伯拉罕旅程',journeyHash(r.id,jacob)]},[r.title,...r.aliases,r.ref]);}
  for(const w of cardSet){if(wordOccurrences[w[0]]){add({title:'詞卡｜'+w[1],href:wordRoute(w[0]),copy:w[2]},[w[1],...w[5].split(' ')]);continue;}const k=typeof w[3]==='number'?'Song.'+w[3]+'.'+w[4]:w[3];add({title:refTitle(k)+'｜'+w[1],href:hrefRef(k),copy:w[2],extra:['看詞卡','#words.'+w[0]]},[w[1],...w[5].split(' ')]);}
  for(const r of window.SongCross){const k='Song.'+r.notes[0][0].replace(':','.');add({title:refTitle(k)+'｜'+r.title,href:hrefRef(k),copy:r.notes[0][1],extra:['查看跨章對讀','#cross.'+r.id]},[r.title,...r.notes.map(n=>n[1])]);}
+ add({title:'初信生活｜'+callLordTitle,href:'#theme.'+callLordSlug,copy:'人的靈與主聯結，讀經認識呼求主名及每日操練。'},[callLordTitle,'初信 調和的靈 呼求主名 呼求主耶穌 操練禱告']);
  add({title:'雅歌｜'+songSixTitle,href:'#theme.'+songSixSlug,copy:'整卷雅歌的六階段、生命變化與相關書報。'},[songSixTitle,'雅歌 六階段 佳偶 變化 書拉密女 華轎 園子 幔內 同工 被提']);
  for(const m of motifs){const k=m.readings[0].refs[0],target='#theme.'+m.slug;add({title:refTitle(k)+'｜'+m.title,href:target,copy:m.intro},[m.title,...m.aliases.split(' ')]);}
  add({title:'約翰福音 6:9｜五餅二魚',href:hrefRef('John.6.9'),copy:'誰帶來餅和魚？四卷福音書記了哪些不同細節？',extra:['看四卷對照','#compare.john']},['五餅二魚','五饼二鱼','誰帶來五餅二魚','分餅']);
@@ -1444,7 +1478,7 @@ function render(scroll=true){
  let arg=dot<0?'':hash.slice(dot+1);try{arg=decodeURIComponent(arg);}catch{arg='';}
  if(mode==='group'){
   // Old bookmarks and saved cards still open the regular topic with the same slug.
-  mode='theme';if(arg!==songSixSlug&&!motifs.some(m=>m.slug===arg))arg='';
+  mode='theme';if(arg!==songSixSlug&&arg!==callLordSlug&&!motifs.some(m=>m.slug===arg))arg='';
   const target='#theme'+(arg?'.'+encodeURIComponent(arg):'');
   history.replaceState(history.state,'',location.pathname+location.search+target);
  }
