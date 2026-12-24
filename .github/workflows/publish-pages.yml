@@ -49,9 +49,9 @@ jobs:
           for language in bible-chapters bible-chapters-en; do
             test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
           done
-      - name: Apply six verified Pages files
+      - name: Apply verified Pages overlay and new genealogy page
         run: python3 scripts/apply-pages-overlay.py
-      - name: Verify redesigned directory at desktop and 390px
+      - name: Verify Old and New Testament directories at desktop and 390px
         run: python3 scripts/verify-ot-index-browser.py
       - name: Add the approved standalone login test
         run: |
