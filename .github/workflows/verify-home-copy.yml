@@ -1,0 +1,64 @@
+name: Verify homepage captions privately
+on:
+  push:
+    branches: [dot/home-copy-20261224-1015]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and unpack the public site
+        run: |
+          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
+            test -f bible-site.zip && test -f bible-site.sha256
+            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
+            test "$(wc -l <bible-site.sha256)" -eq 1
+            sha256sum --check --strict bible-site.sha256
+            unzip -q bible-site.zip -d _site
+          else
+            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
+            unzip -q bible-pages-v179.zip -d _site
+          fi
+          test -s _site/index.html
+          test -s _site/bible.html
+          test -s _site/study.html
+          test -s _site/song-hymn/index.html
+          for language in bible-chapters bible-chapters-en; do
+            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
+          done
+      - name: Apply verified Pages overlay and new genealogy page
+        run: python3 scripts/apply-pages-overlay.py
+      - name: Install Traditional Chinese font for visual QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-match 'sans-serif:lang=zh-tw'
+          test -n "$(fc-list :lang=zh-tw | head -1)"
+      - name: Add temporary independent homepage caption checks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("scripts/verify-ot-index-browser.py")
+          s=p.read_text()
+          marker='        require(js("return document.querySelectorAll(\'.catalog-card\').length===13"),"home catalog inventory")'
+          assert s.count(marker)==1
+          extra = '''
+                  verify = js("""const cards=[...document.querySelectorAll('.catalog-card')]; const keys={'信息':'召會生活・福音・讀經信息','平行對照':'五餅二魚｜四福音對照','聖經研讀室':'原站｜逐詞研讀與讀經進度','福音傳講':'福音故事・福音小冊'}; return {count:cards.length,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,results:cards.filter(a=>keys[a.querySelector('h4')?.textContent.trim()]).map(a=>{const label=a.querySelector('.catalog-card-copy span'); const x=a.getBoundingClientRect(),r=label.getBoundingClientRect();return {title:a.querySelector('h4').textContent.trim(),text:label.textContent.trim(),pass:label.textContent.trim()===keys[a.querySelector('h4').textContent.trim()]&&r.left>=x.left-1&&r.right<=x.right+1&&label.scrollWidth<=label.clientWidth+1}})};""")
+                  require(verify["count"]==13 and not verify["overflow"] and len(verify["results"])==4 and all(x["pass"] for x in verify["results"]),"four home captions clipped or inaccurate")
+                  print("PASS home captions",width,verify)
+          '''
+          import textwrap
+          p.write_text(s.replace(marker,marker+'\n'+textwrap.indent(textwrap.dedent(extra).strip(),'        ')))
+          PY
+      - name: Verify Old and New Testament directories at desktop and 390px
+        run: python3 scripts/verify-ot-index-browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bible-home-copy-visual
+          path: _qa
+          if-no-files-found: error
+          retention-days: 3
