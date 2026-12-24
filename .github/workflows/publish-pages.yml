@@ -210,14 +210,15 @@ jobs:
                       for i,(ch,v,known,mode) in enumerate(steps):
                           click(f'[data-sac-step="{i}"]');verse(ch,v)
                           if known:
-                              wait(lambda:state()["gesture"] in ("grain-offer","grain-whole") and state()["progress"]>.2,"grain action starts "+name)
+                              wait(lambda:state()["gesture"] in ("grain-offer","grain-whole") and state()["progress"]>.03,"grain action starts "+name)
                               a=state();require(a["grainCue"]==name and a["grainVisible"] and not a["cowVisible"] and not a["cueVisible"],"scoped exact grain cue")
-                              seq=[]
-                              for k in range(7):
-                                  time.sleep(.08);a=state();seq.append((a["progress"],a["arms"]))
-                                  if k==2:
+                              seq=[(a["progress"],a["arms"])]
+                              for k in range(10):
+                                  time.sleep(.045);a=state();seq.append((a["progress"],a["arms"]))
+                                  if k==6:
                                       js("document.querySelector('.sac-map').scrollIntoView({block:'center',behavior:'instant'})");snap(w,"grain-"+name)
-                              require(len(set(x[1] for x in seq))>=3,"grain gesture changes "+name)
+                              print("GRAIN-SAMPLES "+str(w)+" "+name+" "+repr(seq),flush=True)
+                              require(len(set(x[1] for x in seq))>=3,"grain gesture changes "+name+" "+repr(seq))
                               if name=="flour":
                                   click(f'[data-sac-step="{i}"]');wait(lambda:state()["progress"]>.22 and state()["gesture"]=="grain-offer","flour pause ready")
                                   click("#sac-play");time.sleep(.1);click("#sac-play");p=state();time.sleep(.3);p2=state()
