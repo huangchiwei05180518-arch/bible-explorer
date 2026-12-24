@@ -118,11 +118,11 @@ jobs:
                   cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
                   cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setEmulatedMedia","params":{"features":[{"name":"prefers-reduced-motion","value":"no-preference"}]}})
                   cmd("POST","/url",{"url":origin+"/index.html"})
-                  route=['camp.html','study.html#tabernacle','priest-garments.html','offerings.html','priest-garments.html','camp.html','study.html#tabernacle','camp.html','index.html']
+                  route=['camp.html','study.html#tabernacle','priest-garments.html','offerings.html','priest-garments.html','camp.html','study.html#tabernacle','camp.html','./']
                   for dest in route:
                       wait(lambda:js("return [...document.querySelectorAll('a[href]')].some(a=>a.href===new URL(arguments[0],location.href).href)",dest),"route missing "+dest)
                       require(js("const a=[...document.querySelectorAll('a[href]')].find(a=>a.href===new URL(arguments[0],location.href).href);a.click();return true",dest),"route click "+dest)
-                      wait(lambda:js("return location.pathname.endsWith('/'+arguments[0].split('#')[0]) && (!arguments[0].includes('#')||location.hash===('#'+arguments[0].split('#')[1]))",dest),"route navigation "+dest)
+                      wait(lambda:js("return arguments[0]==='./'?location.pathname.endsWith('/'):location.pathname.endsWith('/'+arguments[0].split('#')[0]) && (!arguments[0].includes('#')||location.hash===('#'+arguments[0].split('#')[1]))",dest),"route navigation "+dest)
                       require(js("return document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"),"route overflow "+dest)
                       if dest=='study.html#tabernacle':
                           wait(lambda:js("return !!document.querySelector('.tm-art polygon') && document.querySelector('#tm-item').options.length===11"),"roof baseline")
