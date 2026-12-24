@@ -136,10 +136,29 @@ old:document.querySelector('.nt-nav a[href="./old-testament-index.html"]')?.href
         full=js("""
 const client=document.documentElement.clientWidth;
 const links=[...document.querySelectorAll('.nt-record a.nt-verse')];
-return {scroll:document.documentElement.scrollWidth,client,visible:links.filter(a=>{const r=a.getBoundingClientRect();return r.height>=44&&r.width>0&&r.left>=-1&&r.right<=client+1}).length,
-columns:getComputedStyle(document.querySelector('.nt-records')).gridTemplateColumns};
+const nodes=[...document.querySelectorAll('.nt-node')],edges=[...document.querySelectorAll('.nt-record')];
+const inside=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=client+1};
+const norm=s=>s==='大衞王'?'大衞':s;
+const center=e=>{const r=e.getBoundingClientRect();return r.left+r.width/2};
+const couple=document.querySelector('.nt-couple');
+const mary=couple?.querySelector('.nt-node:nth-child(2)');
+const stem=document.querySelector('.nt-from-mary .nt-stem');
+return {scroll:document.documentElement.scrollWidth,client,visible:links.filter(a=>inside(a)&&a.getBoundingClientRect().height>=44).length,
+nodes:nodes.length,visibleNodes:nodes.filter(inside).length,uniqueIds:new Set(nodes.map(a=>a.id)).size,
+groupNodes:[...document.querySelectorAll('.nt-group')].map(g=>g.querySelectorAll('.nt-node').length),
+edgeOK:edges.every(e=>{const a=document.getElementById(e.dataset.sourceId),b=document.getElementById(e.dataset.targetId);return a&&b&&norm(a.textContent.trim())===norm(e.dataset.from)&&norm(b.textContent.trim())===norm(e.dataset.to)}),
+maryAligned:!!mary&&!!stem&&Math.abs(center(mary)-center(stem))<2,
+layout:getComputedStyle(document.querySelector('.nt-records')).display};
 """)
-        require(full["scroll"]<=full["client"]+1 and full["visible"]==117 and len(full["columns"].split())==(2 if width>=860 else 1),"New Testament expanded layout clipping")
+        require(full["scroll"]<=full["client"]+1 and full["visible"]==117 and full["visibleNodes"]==full["nodes"]==full["uniqueIds"]==119 and full["groupNodes"]==[14,14,14,43,13,21] and full["edgeOK"] and full["maryAligned"] and full["layout"]=="block","New Testament expanded genealogy graph or clipping")
+        # Keep actual browser evidence outside the published _site directory.
+        from base64 import b64decode
+        evidence=Path("_qa")
+        evidence.mkdir(exist_ok=True)
+        for selector,label in [("#matthew .nt-group","matthew"),(".nt-couple","couple"),("#luke .nt-group","luke")]:
+            js("document.querySelector(arguments[0]).scrollIntoView({block:'start',behavior:'instant'})",selector)
+            time.sleep(.15)
+            (evidence/f"nt-{label}-{width}.png").write_bytes(b64decode(cmd("GET","/screenshot")))
         # A real verse-link keyboard navigation in each Gospel, then return to index.
         for book,chapter,versenum in [("Matt",1,2),("Luke",3,23)]:
             keys(element(f'.nt-record[data-book="{book}"][data-verse="{versenum}"] a'),"\ue007")
