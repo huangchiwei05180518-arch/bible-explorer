@@ -88,7 +88,7 @@ jobs:
                   require(js("return [...document.querySelectorAll('.theme-reading-section')].find(x=>x.querySelector('h3').textContent==='人的悔改').querySelector('[data-theme-verse]').dataset.themeVerse==='Rom.2.4' && [...document.querySelectorAll('.theme-reading-section')].find(x=>x.querySelector('h3').textContent==='桌下的雙足').querySelector('a[href*=%s]')!==null" % json.dumps('v-13')),"Rom and table foot cross-reference")
                   require(js("return [...document.querySelectorAll('.theme-study-notes')].some(d=>!d.open&&d.textContent.includes('編者補充背景（非原篇讀經清單）'))"),"background separate default closed")
                   js("document.querySelectorAll('.theme-study-notes')[0].open=true");require(js("return [...document.querySelectorAll('.theme-study-notes')[0].querySelectorAll('[data-theme-verse]')].map(x=>x.dataset.themeVerse).join(',')==='1Sam.20.14,1Sam.20.15,1Sam.20.16,1Sam.20.17'"),"editor background four refs")
-                  js("document.querySelectorAll('.theme-study-notes')[1].open=true");wait(lambda:js("return document.querySelector('.relation-figure')?.naturalWidth>0"),"relation figure")
+                  js("document.querySelectorAll('.theme-study-notes')[1].open=true;document.querySelector('.relation-figure').scrollIntoView({block:'center'})");wait(lambda:js("return document.querySelector('.relation-figure')?.naturalWidth>0"),"relation figure")
                   require(js("return innerWidth===arguments[0] && document.documentElement.scrollWidth-innerWidth<=1",w),"width")
                   js("window.scrollTo(0,0)");snap(w,"source")
                   js("document.querySelectorAll('.theme-reading-section')[3].scrollIntoView({block:'start'})");snap(w,"repentance-table")
