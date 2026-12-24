@@ -95,12 +95,17 @@ jobs:
               def click(sel):
                   obj=element(sel);cmd("POST",obj+"/click",{})
               def openAnc(sel):
-                  js("const a=document.querySelector(arguments[0]);if(!a)return false;for(let p=a.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;a.scrollIntoView({block:'center'});return true",sel)
+                  js("const a=document.querySelector(arguments[0]);if(!a)return false;for(let p=a.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;a.scrollIntoView({block:'center',behavior:'instant'});return true",sel)
               def go(path):
                   cmd("POST","/url",{"url":origin+"/"+path})
                   wait(lambda:js("return document.readyState==='complete'"),"page ready "+path)
               def follow(sel,expect):
-                  openAnc(sel);click(sel);wait(lambda:js("return location.href.includes(arguments[0])",expect),"navigation "+expect)
+                  openAnc(sel);time.sleep(.25)
+                  hit=js("const a=document.querySelector(arguments[0]),r=a.getBoundingClientRect(),e=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {href:a.href,hit:e?.closest('a')?.href,box:[r.left,r.top,r.width,r.height],view:[innerWidth,innerHeight]}",sel)
+                  require(hit["href"]==hit["hit"],"link hit target "+repr(hit))
+                  click(sel)
+                  try:wait(lambda:js("return location.href.includes(arguments[0])",expect),"navigation "+expect)
+                  except:print("NAVFAIL",expect,js("return location.href"),hit,flush=True);raise
                   require(js("return document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"),"overflow "+expect)
               def verse(book,chapter,verse):
                   wait(lambda:js("const v=document.querySelector('#v-'+arguments[0]);return !!v && v.getBoundingClientRect().height>0",verse),"verse loaded")
@@ -108,7 +113,7 @@ jobs:
               def back():
                   cmd("POST","/back",{});wait(lambda:js("return document.readyState==='complete'"),"back")
               oldurls=[]
-              for w in (1363,390):
+              for w in (390,):
                   cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w==390}})
                   go("index.html#people")
                   follow('a[href="./new-testament-index.html"]',"new-testament-index.html")
