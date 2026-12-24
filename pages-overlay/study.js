@@ -15,15 +15,123 @@ const cardSet=[
 ];
 const motifs=[
 {
- slug:'mephibosheth',title:'米非波設｜王先施恩，人纔回應',aliases:'大衛 約拿單 掃羅 米非波設 米非波设 王的桌上 恩典 恩待 神的恩慈 悔改',
- intro:'跟著倪柝聲〈大衛與米非波設〉讀：王先施恩，人不是先證明自己配得。',
- readings:[
-  {group:'施恩不是因米非波設作了甚麼',refs:['2Sam.4.4'],context:'先認識米非波設：他是約拿單的兒子，幼年逃難時跌傷了雙腿。'},
-  {group:'施恩不是因米非波設作了甚麼',refs:['1Sam.20.14','1Sam.20.15','1Sam.20.16','1Sam.20.17','2Sam.9.1','2Sam.9.2','2Sam.9.3','2Sam.9.4','2Sam.9.5','2Sam.9.6'],context:'約拿單早已和大衛立約。後來是大衛先找米非波設，理由是約拿單，不是米非波設來向王求恩。'},
-  {group:'先聽見王的應許，才有回應',refs:['2Sam.9.7','2Sam.9.8','2Sam.9.9','2Sam.9.10','2Sam.9.11','2Sam.9.12','2Sam.9.13'],context:'大衛先叫他不要怕，又白白歸還田地，讓他常與王同席。倪柝聲特別指出：這裡先有王的應許，才有米非波設受恩後的回應。'},
-  {group:'神的恩慈領人悔改',refs:['Rom.2.4'],context:'倪柝聲用羅馬書說明同一個次序：不是人先改好，神才施恩；是神的恩慈先臨到人，領人悔改。'}
+ "slug": "mephibosheth",
+ "title": "大衛與米非波設",
+ "aliases": "大衛 約拿單 掃羅 米非波設 米非波设 王的桌上 恩典 恩待 神的恩慈 悔改 王先施恩 人纔回應",
+ "intro": "依倪柝聲原篇的六個標題，從受傷、蒙恩，讀到回應王及蒙保守。",
+ "source": {
+  "name": "〈大衛與米非波設〉",
+  "credit": "倪柝聲｜《倪柝聲文集》第一輯第十八冊｜講經記錄第三十二期",
+  "href": "https://ministrydigest.twgbr.org/8026-0205/webpg/4-2-1.html",
+  "scope": "按原篇六個標題順序閱讀；下列段落為編者短白話導讀，非書報逐字全文。保留原篇開頭五組讀經，以及悔改與保守小節的兩處新約引經；其餘原篇引經、例證請讀出版方全文。"
+ },
+ "readings": [
+  {
+   "group": "米非波設瘸腿",
+   "refs": [
+    "2Sam.4.4"
+   ],
+   "context": "倪柝聲從孩子因逃難而受傷的故事談人對神的誤解：因祖父與王有仇，他可能預期王也會敵對他。這是作者由故事引出的屬靈讀法。"
+  },
+  {
+   "group": "大衛恩待米非波設",
+   "refs": [
+    "2Sam.9.1",
+    "2Sam.9.2",
+    "2Sam.9.3",
+    "2Sam.9.4",
+    "2Sam.9.5",
+    "2Sam.9.6",
+    "2Sam.9.7"
+   ],
+   "context": "王因約拿單的緣故召來米非波設，並不要求他先證明自己。作者藉此說明神的恩惠在人的功勞之前。"
+  },
+  {
+   "group": "大衛恩待米非波設",
+   "refs": [
+    "2Sam.9.8",
+    "2Sam.9.9",
+    "2Sam.9.10",
+    "2Sam.9.11",
+    "2Sam.9.12",
+    "2Sam.9.13"
+   ],
+   "context": "王給他田地，也讓他與自己同席。作者以這些應許說明恩典是王所賜的，不是米非波設以行為交換來的。"
+  },
+  {
+   "group": "人的悔改",
+   "refs": [
+    "Rom.2.4"
+   ],
+   "relatedRefs": [
+    "2Sam.9.8"
+   ],
+   "context": "作者把蒙恩後米非波設的反應與羅馬書相連，指出認識神的愛與恩慈，才帶來人的悔改。"
+  },
+  {
+   "group": "桌下的雙足",
+   "refs": [],
+   "relatedRefs": [
+    "2Sam.9.13"
+   ],
+   "context": "在作者的讀法中，米非波設的腿仍舊有缺損，卻仍被准許坐在王席。他用這個圖像說明得救後仍然倚靠恩典，而不是把注意力全放在自身的光景。"
+  },
+  {
+   "group": "米非波設對於大衛",
+   "refs": [
+    "2Sam.16.1",
+    "2Sam.16.2",
+    "2Sam.16.3",
+    "2Sam.16.4"
+   ],
+   "context": "大衛離開耶路撒冷時，洗巴前來並指控主人，大衛把產業判給他。原篇接著讀王回城的記載，不在這一場就下結論。"
+  },
+  {
+   "group": "米非波設對於大衛",
+   "refs": [
+    "2Sam.19.24",
+    "2Sam.19.25",
+    "2Sam.19.26",
+    "2Sam.19.27",
+    "2Sam.19.28",
+    "2Sam.19.29",
+    "2Sam.19.30"
+   ],
+   "context": "王回來後，米非波設說明受欺的情形，且願讓洗巴取得田地。倪柝聲指出大衛的處置並不公允；他藉這反應看見米非波設所重的是王本身，不是王給的財物。"
+  },
+  {
+   "group": "大衛保守米非波設",
+   "refs": [
+    "2Sam.21.7"
+   ],
+   "context": "因先前的盟約，大衛沒有把米非波設交出去；作者從這件事引到神保守蒙恩者到底的觀點。"
+  },
+  {
+   "group": "大衛保守米非波設",
+   "refs": [
+    "John.10.28",
+    "John.10.29"
+   ],
+   "context": "原篇在最後引用約翰福音，以主與父的手保守羊群來說明救恩的可靠。"
+  }
  ],
- notes:[{label:'主讀書報',sources:[['倪柝聲〈大衛與米非波設〉，《倪柝聲文集》第一輯第十八冊','https://ministrydigest.twgbr.org/8026-0205/webpg/4-2-1.html']]},{label:'人物關係',picture:'./relation.svg',alt:'掃羅是約拿單的父親；約拿單是米非波設的父親；大衛為約拿單恩待米非波設。'}]
+ "background": {
+  "title": "編者補充背景（非原篇讀經清單）",
+  "refs": [
+   "1Sam.20.14",
+   "1Sam.20.15",
+   "1Sam.20.16",
+   "1Sam.20.17"
+  ],
+  "context": "這幾節補充大衛與約拿單的約，幫助理解撒下九章及二十一章。原篇開頭沒有把這四節列入讀經，故獨立在六個原標題之外。"
+ },
+ "notes": [
+  {
+   "label": "人物關係",
+   "picture": "./relation.svg",
+   "alt": "掃羅是約拿單的父親；約拿單是米非波設的父親；大衛為約拿單恩待米非波設。"
+  }
+ ]
 },
 {
  slug:'invitation',title:'「起來，與我同去」｜基督呼召佳偶脫離自己',aliases:'雅歌 邀請 春天 春景 起來與我同去 良人 兩次 呼喚 復活 十字架 磐石穴',
@@ -271,10 +379,26 @@ function themePassages(refs){
 function textFirstTheme(m){
  const e=card();e.classList.add('text-first-theme');
  e.append(h('h2',m.title));
+ if(m.source){
+  const source=h('div',null,'theme-note-row theme-source-front');
+  source.append(h('p',m.source.credit),link('出版方原篇：'+m.source.name,m.source.href),h('p',m.source.scope,'word-index-source'));
+  e.append(source);
+ }
  let last=null,section=null;
  for(const r of m.readings){
   if(r.group!==last){section=h('section',null,'theme-reading-section');section.append(h('h3',r.group));e.append(section);last=r.group;}
-  const row=h('div',null,'theme-reading-row');row.append(themePassages(r.refs),h('p',r.context));section.append(row);
+  const row=h('div',null,'theme-reading-row');
+  if(m.source){
+   if(r.refs.length)row.append(themePassages(r.refs));
+   if(r.relatedRefs?.length){const line=h('p','對照前文：','word-index-source');for(const key of r.relatedRefs)line.append(link(refTitle(key),bibleVerseHref(key)));row.append(line);}
+   row.append(h('p','書報白話導讀：'+r.context));
+  }else row.append(themePassages(r.refs),h('p',r.context));
+  section.append(row);
+ }
+ if(m.background){
+  const body=h('div',null,'theme-reading-notes');
+  body.append(h('p',m.background.context),themePassages(m.background.refs));
+  const extra=details(m.background.title,body);extra.className='theme-study-notes';e.append(extra);
  }
  if(m.notes?.length){
   const body=h('div',null,'theme-reading-notes');
