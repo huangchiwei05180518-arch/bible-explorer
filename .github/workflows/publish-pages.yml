@@ -108,7 +108,7 @@ jobs:
                           else:require(not s["focus"] and "Z" in s["obj"],"altar highlight "+pose)
                       else:
                           wait(lambda:st()["i"]==i and st()["actor"]=="none" and st()["unknown"]!="none","unknown")
-                          s=st();require(!s["cow"] and s["focus"] and "位置未記" in s["unknownText"],"unknown invents scene")
+                          s=st();require(not s["cow"] and s["focus"] and "位置未記" in s["unknownText"],"unknown invents scene")
                       verse(s);snap(w,"cow"+str(i+1));print("STEP",w,i+1,{k:v for k,v in st().items() if k not in ("verse","ref","obj")},flush=True)
                       if i==1:
                           new=measure();print("MEASURE",w,json.dumps({"old":old,"new":new},ensure_ascii=False),flush=True)
