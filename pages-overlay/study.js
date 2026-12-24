@@ -1016,6 +1016,7 @@ function render(scroll=true){
  document.body.dataset.journeyPerson=person;
  view.replaceChildren();T.status('');document.body.dataset.studyMode=mode;document.querySelector('[data-study-find]').hidden=mode==='find';
  const from=new URLSearchParams(location.search).get('from')||'';if(from==='song7-4-text'&&arg==='spiritual-discernment'){const a=link('‹ 回到雅歌 7:4 經文','./bible.html?book=Song&chapter=7#v-4');a.className='back-verse';view.append(a);}const m=/^c([1-8])v([1-9]|1[0-7])$/.exec(from);if(m&&C[+m[1]-1]?.[+m[2]-1]){const a=link('‹ 回到雅歌 '+m[1]+':'+m[2],'./song.html#'+from);a.className='back-verse';view.append(a);}document.querySelectorAll('.tool-nav a').forEach(a=>a.getAttribute('href')==='#'+mode?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(['cross','words','theme','compare','find','saved'].includes(mode))diagramBack();
  switch(mode){case 'diagrams':diagramHub();break;case 'cross':cross(arg);break;case 'journey':diagramBack();journey(arg,stayedOnMap);break;case 'words':words(arg);break;case 'theme':theme(arg);break;case 'compare':parallel(arg);break;case 'ref':passage(arg);break;case 'tabernacle':tabernacle(arg);break;case 'saved':saved();break;default:search(arg);}
  if(stayedOnMap&&top>0){
   // A shorter station must not clamp the viewport as the old content is rebuilt.
