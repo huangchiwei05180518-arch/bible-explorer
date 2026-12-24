@@ -20,7 +20,8 @@ jobs:
           test "$(sha256sum _site/offerings.html | cut -d' ' -f1)" = '0b4cd13dfe4e15415d99f1fd31c36b17188a09bffe1a4ee3901b565aa08faad7'
           test "$(sha256sum _site/camp.html | cut -d' ' -f1)" = 'd62b483d5357b891511aaac3a88fef26c1fabc6106767f91fc5591d944c06ecc'
           test "$(sha256sum _site/priest-garments.html | cut -d' ' -f1)" = 'aa4dc0e77aeb29afc0e74d719ff32bc045b750648006839e09ef752ff9a8a072'
-          git show 835d98f6e6622ac6804011fe4a4352877c85439c:pages-overlay/offerings.html > _site/offerings-baseline.html
+          test "$(sha256sum .qa/offerings-baseline.html | cut -d' ' -f1)" = '753e7a45c55743cf88718952edd91c71b24cd555b4730a66a651f8514c16daac'
+          cp .qa/offerings-baseline.html _site/offerings-baseline.html
       - name: CJK font verification
         run: |
           if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then
