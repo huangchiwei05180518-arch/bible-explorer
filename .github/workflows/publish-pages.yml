@@ -332,8 +332,8 @@ jobs:
                                   require(js("return [...document.querySelectorAll('#sac-gcue-sin-flour use')].map(x=>x.getAttribute('href')).join(',')==='#sac-grain-pale,#sac-grain-flame'"),"flour no oil or incense")
                                   require(js("return document.querySelector('#sac-motion-state').textContent.includes('不加油') && document.querySelector('#sac-motion-state').textContent.includes('不加乳香')"),"flour caption")
                               else:
-                                  key={'sin-side':'side','sin-corners':'corners','sin-offer':'peace'}[pose]
-                                  require(not state()["grainVisible"] and state()["cueVisible"] and state()["cue"]==key,"sin rest exact cue")
+                                  cueKey={'sin-side':'side','sin-corners':'corners','sin-offer':'peace'}[pose]
+                                  require(not state()["grainVisible"] and state()["cueVisible"] and state()["cue"]==cueKey,"sin rest exact cue")
                                   require(js("return document.querySelector('#sac-cue-burn').hasAttribute('hidden')"),"not whole burn")
                                   if pose=='sin-corners':require(js("return document.querySelectorAll('#sac-cue-corners circle').length===4"),"four corners")
                                   if pose=='sin-side':require(js("return !document.querySelector('#sac-cue-side').hasAttribute('hidden') && document.querySelector('#sac-cue-corners').hasAttribute('hidden') && !document.querySelector('#sac-motion-state').textContent.includes('壇東')"),"side not east nor corner")
