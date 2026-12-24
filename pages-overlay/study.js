@@ -760,7 +760,7 @@ function callLordTheme(){
 
 function theme(slug){
  section('主題導讀','按聖經真理與生命經歷探索主題，從關鍵經文讀到相關書報。');
- if(!slug){const c=card();c.append(h('h2','初信生活'),h('p','從基本真理到每日操練。第一週：'+callLordTitle),link('開始研讀','#theme.'+callLordSlug));view.append(c);const s=card();s.append(h('h2',songSixTitle),h('p','整卷雅歌的變化路線：六階段、經文意象與書報依據。'),link('開始研讀','#theme.'+songSixSlug));view.append(s);for(const m of motifs.filter(m=>!songLegacySlugs.includes(m.slug))){const e=card();e.append(h('h2',m.title),h('p',m.intro),link('開始研讀','#theme.'+m.slug));view.append(e);}return;}
+ if(!slug){const c=card();c.append(h('h2',callLordTitle),h('p','認識人的靈，從呼求主名開始實際操練。'),link('開始研讀','#theme.'+callLordSlug));view.append(c);const s=card();s.append(h('h2',songSixTitle),h('p','整卷雅歌的變化路線：六階段、經文意象與書報依據。'),link('開始研讀','#theme.'+songSixSlug));view.append(s);for(const m of motifs.filter(m=>!songLegacySlugs.includes(m.slug))){const e=card();e.append(h('h2',m.title),h('p',m.intro),link('開始研讀','#theme.'+m.slug));view.append(e);}return;}
  if(slug===callLordSlug){callLordTheme();return;}
  if(slug===songSixSlug){songSixTheme();return;}
  const m=motifs.find(x=>x.slug===slug);if(!m){view.replaceChildren();theme('');return;}
@@ -1433,7 +1433,7 @@ function searchRows(q){
  for(const {jacob,rows} of studyRoads)for(const r of rows){const k=numKey(r,r.verses[0]);add({title:refTitle(k)+'｜'+r.title,href:hrefRef(k),copy:r.detail,extra:[jacob?'到雅各旅程':'到亞伯拉罕旅程',journeyHash(r.id,jacob)]},[r.title,...r.aliases,r.ref]);}
  for(const w of cardSet){if(wordOccurrences[w[0]]){add({title:'詞卡｜'+w[1],href:wordRoute(w[0]),copy:w[2]},[w[1],...w[5].split(' ')]);continue;}const k=typeof w[3]==='number'?'Song.'+w[3]+'.'+w[4]:w[3];add({title:refTitle(k)+'｜'+w[1],href:hrefRef(k),copy:w[2],extra:['看詞卡','#words.'+w[0]]},[w[1],...w[5].split(' ')]);}
  for(const r of window.SongCross){const k='Song.'+r.notes[0][0].replace(':','.');add({title:refTitle(k)+'｜'+r.title,href:hrefRef(k),copy:r.notes[0][1],extra:['查看跨章對讀','#cross.'+r.id]},[r.title,...r.notes.map(n=>n[1])]);}
- add({title:'初信生活｜'+callLordTitle,href:'#theme.'+callLordSlug,copy:'人的靈與主聯結，讀經認識呼求主名及每日操練。'},[callLordTitle,'初信 調和的靈 呼求主名 呼求主耶穌 操練禱告']);
+ add({title:callLordTitle,href:'#theme.'+callLordSlug,copy:'人的靈與主聯結，讀經認識呼求主名及每日操練。'},[callLordTitle,'初信 調和的靈 呼求主名 呼求主耶穌 操練禱告']);
  add({title:'雅歌｜'+songSixTitle,href:'#theme.'+songSixSlug,copy:'整卷雅歌的六階段、生命變化與相關書報。'},[songSixTitle,'雅歌 六階段 佳偶 變化 書拉密女 華轎 園子 幔內 同工 被提']);
  for(const m of motifs){const k=m.readings[0].refs[0],target='#theme.'+m.slug;add({title:refTitle(k)+'｜'+m.title,href:target,copy:m.intro},[m.title,...m.aliases.split(' ')]);}
  add({title:'約翰福音 6:9｜五餅二魚',href:hrefRef('John.6.9'),copy:'誰帶來餅和魚？四卷福音書記了哪些不同細節？',extra:['看四卷對照','#compare.john']},['五餅二魚','五饼二鱼','誰帶來五餅二魚','分餅']);
