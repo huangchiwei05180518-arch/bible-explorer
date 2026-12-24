@@ -408,7 +408,8 @@ function frame(now){raf=0;if(paused)return;if(flight){if(flight.last===null)flig
 function kick(){if(!raf&&!paused)raf=requestAnimationFrame(frame)}
 function ghost(){if(actor.style.display==='none'||!visual)return;const g=actor.cloneNode(true);g.removeAttribute('id');g.removeAttribute('data-world-x');g.removeAttribute('data-world-z');g.classList.add('sac-ghost');g.setAttribute('aria-hidden','true');g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));actor.before(g);g.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>g.remove()}
 const termDefinitions={
- altar:['燔祭壇','院中用來獻祭的壇。','Exod',27,1,'出27:1；利1:3–9'],
+ altar:['燔祭壇','院中用來獻祭的壇，與帳幕內的香壇不同。','Exod',27,1,'出27:1；利1:3–9'],
+ incense:['香壇','帳幕內用來燒香的壇，與院中的燔祭壇不同。','Exod',30,1,'出30:1、6；利4:7、18'],
  basin:['洗濯盆','會幕與祭壇之間，祭司用其中的水洗手洗腳的銅盆。','Exod',30,18,'出30:18–21'],
  tent:['會幕','以色列人照神指示所造、讓神住在他們中間的帳幕。','Exod',25,8,'出25:8–9；29:44–46'],
  holy:['聖所','帳幕內、幔子外的部分。','Exod',26,33,'出26:33'],
@@ -424,7 +425,8 @@ const termDefinitions={
 };
 function renderTermHelp(s,verse=''){const box=q('#sac-term-help'),keys=new Set(),location=[s.title,s.zone].join(' '),role=s.role||'',t=[verse,s.title,s.copy].join(' ');
  // Include only an actually named object or concept; a note that it is not specified is not a map position.
- if(location.includes('壇')||verse.includes('燔祭壇'))keys.add('altar');
+ if(location.includes('香壇')||verse.includes('香壇'))keys.add('incense');
+ if(location.includes('燔祭壇')||s.zone.startsWith('壇東')||verse.includes('燔祭壇'))keys.add('altar');
  if(location.includes('洗濯盆'))keys.add('basin');
  if(location.includes('會幕')||verse.includes('會幕'))keys.add('tent');
  if(location.includes('至聖所'))keys.add('mostHoly');else if(location.includes('聖所')||location.includes('幔前')||location.includes('香壇'))keys.add('holy');
