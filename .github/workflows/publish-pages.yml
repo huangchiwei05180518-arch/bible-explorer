@@ -139,7 +139,7 @@ jobs:
                   js("const i=document.querySelector('#family-search');i.value='拿鶴';i.dispatchEvent(new Event('input',{bubbles:true}))")
                   wait(lambda:js("return document.querySelector('#family-results')?.children.length>0 && document.querySelector('#family-results')?.textContent.includes('拿鶴')"),"Genesis search")
                   follow('.tree-shortcuts a[href="#tree-jacob"]',"#tree-jacob")
-                  wait(lambda:js("return document.querySelector('#tree-jacob')?.getBoundingClientRect().height>0"),"Genesis Jacob target")
+                  wait(lambda:js("return document.querySelector('#map-viewport')?.dataset.target==='jacob' && document.querySelector('#map-world')?.getBoundingClientRect().height>0"),"Genesis Jacob target")
                   follow('a[href="./old-testament-index.html"]',"old-testament-index.html")
                   go("index.html")
                   follow('a[href="./study.html#diagrams"]',"study.html#diagrams")
