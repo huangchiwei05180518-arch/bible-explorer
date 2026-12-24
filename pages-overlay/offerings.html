@@ -151,26 +151,46 @@ const nearFire=`<g class="near-fire" transform="translate(240 75)"><path d="M-27
 const nearBase=`<defs><linearGradient id="near-cow-body" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c49162"/><stop offset="1" stop-color="#956541"/></linearGradient><linearGradient id="near-bronze-face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bc8d61"/><stop offset="1" stop-color="#9b6846"/></linearGradient><linearGradient id="near-ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5eddb"/><stop offset="1" stop-color="#e6d5b8"/></linearGradient></defs><rect width="360" height="156" fill="url(#near-ground)"/><path d="M12 137H348" stroke="#c7b38d" stroke-width="1"/>`;
 const nearGate=`<g transform="translate(297 14)" opacity=".9"><path d="M-19 122V14h8v108m59 0V14h8v108M-20 14H57" stroke="#ac9270" stroke-width="4" fill="none"/><path d="M-12 16V120M47 16v104" stroke="#684e67" stroke-width="7"/><path d="M-9 18H47V47Q20 54-9 47Z" fill="#85657f" stroke="#b9a082" stroke-width="1.2"/><path d="M-4 25h46m-46 7h46m-49 8h50" stroke="#bd9c83" opacity=".55" stroke-width="2"/></g>`;
 function nearArms(x,y,priest){const fill=priest?'#eee0c3':'#b2865c';return `<g id="near-arm-group" fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="near-left-arm" d="M${x-10} ${y+35}Q${x-23} ${y+58} ${x-18} ${y+72}" stroke="#6c513c" stroke-width="10"/><path id="near-left-sleeve" d="M${x-10} ${y+35}Q${x-23} ${y+58} ${x-18} ${y+72}" stroke="${fill}" stroke-width="7"/><path id="near-right-arm" d="M${x+10} ${y+35}Q${x+25} ${y+55} ${x+20} ${y+72}" stroke="#6c513c" stroke-width="10"/><path id="near-right-sleeve" d="M${x+10} ${y+35}Q${x+25} ${y+55} ${x+20} ${y+72}" stroke="${fill}" stroke-width="7"/><circle id="near-left-palm" cx="${x-18}" cy="${y+72}" r="5" fill="#c7a17c" stroke="#76573e" stroke-width="1.3"/><circle id="near-right-palm" cx="${x+20}" cy="${y+72}" r="5" fill="#c7a17c" stroke="#76573e" stroke-width="1.3"/></g>`;}
+function nearWaitingText(paused){if(q('#sac-action-near').dataset.nearPhase!=='moving')return;q('#sac-near-title').textContent=paused?'全景移動已暫停':'等待全景人物抵達';q('#sac-near-caption').textContent=paused?'已暫停在目前全景位置；繼續並抵達後才顯示近看。':'全景正在移動；抵達後才顯示本步的動作近看。';}
+function prepareNear(){
+ const box=q('#sac-action-near'),pair=q('#sac-visual-pair'),known=!!steps[i]?.known,detail=known&&detailFor()[i];
+ box.hidden=!detail;pair.classList.toggle('has-near',!!detail);box.dataset.nearPhase=detail?'moving':'hidden';
+ const geo=q('#sac-near-geometry');geo.replaceChildren();
+ if(!detail)return;
+ q('#sac-near-title').textContent='等待全景人物抵達';
+ q('#sac-near-caption').textContent='全景正在移動；抵達後才顯示本步的動作近看。';
+ q('#sac-near-svg-title').textContent='全景人物移動中，近看等待抵達';
+ geo.innerHTML='<rect width="360" height="156" fill="#f4ecdc"/><circle cx="180" cy="56" r="17" fill="none" stroke="#9b896d" stroke-width="2" stroke-dasharray="4 5"/><text x="180" y="98" text-anchor="middle" font-size="14" fill="#6e5b43">抵達後顯示近看</text>';
+}
+const nearSmoke='<g id="near-smoke" fill="none" stroke="#8b8276" stroke-width="1.7" stroke-linecap="round" opacity=".55"><path d="M298 70q-4-8 1-14t1-12"/><path d="M312 72q-3-7 2-13t0-12"/><path d="M325 74q-3-6 1-10t1-10"/></g>';
+function installNearArt(art){
+ const geo=q('#sac-near-geometry');geo.innerHTML=art;
+ if(q('.near-fire')){
+  geo.insertAdjacentHTML('beforeend',nearSmoke);
+  const cap=q('#sac-near-caption');cap.textContent+=' 手勢只在壇緣外示意，不伸進火焰。';
+ }
+ q('#sac-action-near').dataset.nearPhase='ready';nearMotion(0);
+}
 function renderNear(){
  const box=q('#sac-action-near'),pair=q('#sac-visual-pair'),d=steps[i]?.known?detailFor()[i]:null;
  box.hidden=!d;pair.classList.toggle('has-near',!!d);if(!d)return;
  q('#sac-near-title').textContent=d[0];q('#sac-near-caption').textContent=d[1];q('#sac-near-svg-title').textContent='動作特寫：'+d[0];
  if(materialNearFacts[active]){
   const x=132,y=12,whole=active==='priestgrain',art=nearBase+nearMaterialLegend(active)+nearAltar+nearHuman(x,y,true)+nearArms(x,y,true)+nearFire+nearMaterialPortion(whole);
-  q('#sac-near-geometry').innerHTML=art;nearMotion(0);return;
+  installNearArt(art);return;
  }
  if(trespassNearFacts[active]){
   const x=132,y=12,at=trespassNearFacts[active].at;
   let art=nearBase+nearAltar+nearHuman(x,y,true)+nearArms(x,y,true);
   if(i===at)art+='<g id="near-four-sides" stroke="#477959" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M178 69l47-22"/><path d="M236 47l61 20"/><path d="M298 75l-48 23"/><path d="M238 95l-61-21"/></g>';
   if(i===at+1)art+=nearFire+nearPeacePortion;
-  q('#sac-near-geometry').innerHTML=art;nearMotion(0);return;
+  installNearArt(art);return;
  }
  if(sinLaterFacts[active]||active==='sinabilityBird'){
   const x=132,y=12;let art=nearBase+nearAltar+nearHuman(x,y,true)+nearArms(x,y,true);
   if(i===2)art+=active==='sinabilityBird'?nearSinSideBase:nearSinCornerBase;
   if(i===3)art+=nearFire+nearPeacePortion;
-  q('#sac-near-geometry').innerHTML=art;nearMotion(0);return;
+  installNearArt(art);return;
  }
  if(sinPrimaryDetail[active]){
   const entry=i===0||i===1,x=entry?115:132,y=12,priest=active==='sinhighPriest'||i>=4;
@@ -178,7 +198,7 @@ function renderNear(){
   if(i===1)art+='<circle id="near-contact" cx="170" cy="54" r="10" fill="none" stroke="#367759" stroke-width="3" stroke-dasharray="3 3" opacity="0"/>';
   if(i===4)art+=nearAltarBase;
   if(i===5)art+=nearFire+nearPeacePortion;
-  q('#sac-near-geometry').innerHTML=art;nearMotion(0);return;
+  installNearArt(art);return;
  }
  if(nearPeaceFacts[active]){
   const x=i===1?115:132,y=12,animal=active==='peacecow'?nearCow:active==='peacelamb'?nearLamb:nearGoat;
@@ -186,12 +206,12 @@ function renderNear(){
   if(i===1)art+='<circle id="near-contact" cx="170" cy="54" r="10" fill="none" stroke="#367759" stroke-width="3" stroke-dasharray="3 3" opacity="0"/>';
   if(i===2)art+='<g id="near-four-sides" stroke="#477959" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M178 69l47-22"/><path d="M236 47l61 20"/><path d="M298 75l-48 23"/><path d="M238 95l-61-21"/></g>';
   if(i===4)art+=nearFire+nearPeacePortion;
-  q('#sac-near-geometry').innerHTML=art;nearMotion(0);return;
+  installNearArt(art);return;
  }
  if(active==='bird'){
   const x=i===1?42:132,y=12;
   const birdArt=nearBase+nearAltar+(i===1?nearBirdChoice:'')+nearHuman(x,y,true)+nearArms(x,y,true)+(i===2?nearEast:'')+(i===3?nearFire:'');
-  q('#sac-near-geometry').innerHTML=birdArt;nearMotion(0);return;
+  installNearArt(birdArt);return;
  }
  const sheepNorth=active==='sheep'&&i===1,personX=sheepNorth?49:i===1?115:i===0?102:132,personY=12,priest=i>=2;
  let art=nearBase+(i===0?nearGate:'')+(sheepNorth?nearAltar+nearSheepChoices+nearNorth:i<=1?nearCow:nearAltar)+nearHuman(personX,personY,priest)+nearArms(personX,personY,priest);
@@ -199,12 +219,16 @@ function renderNear(){
  if(i===2)art+='<g id="near-four-sides" stroke="#477959" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M178 69l47-22"/><path d="M236 47l61 20"/><path d="M298 75l-48 23"/><path d="M238 95l-61-21"/></g>';
  if(i===4)art+=nearLogs+nearFire;
  if(i===6)art+=nearFire;
- q('#sac-near-geometry').innerHTML=art;nearMotion(0);
+ installNearArt(art);
 }
 function nearMotion(u){
- if(!detailFor()[i]||q('#sac-action-near').hidden)return;
+ if(!detailFor()[i]||q('#sac-action-near').hidden||q('#sac-action-near').dataset.nearPhase!=='ready')return;
  const k=Math.min(1,Math.max(0,u)),h=Math.min(1,k*2.6),s=Math.sin(Math.PI*.72*k),x=materialNearFacts[active]?132:sinPrimaryDetail[active]?(i<=1?115:132):active==='bird'?(i===1?42:132):active==='sheep'&&i===1?49:i===1?115:i===0?102:132,y=12;
- function arm(side,end,elbow){const d='M '+(x+(side==='left'?-10:10))+' '+(y+35)+' Q '+elbow[0]+' '+elbow[1]+' '+end[0]+' '+end[1];q('#near-'+side+'-arm').setAttribute('d',d);q('#near-'+side+'-sleeve').setAttribute('d',d);q('#near-'+side+'-palm').setAttribute('cx',end[0]);q('#near-'+side+'-palm').setAttribute('cy',end[1]);}
+ const fire=q('.near-fire'),smoke=q('#near-smoke');if(smoke)smoke.setAttribute('opacity',String(.33+.25*h));
+ function arm(side,end,elbow){
+  // Keep palms and the entire indicated arm outside the altar in every fire-related close-up.
+  if(fire){end=[Math.min(end[0],157),end[1]];elbow=[Math.min(elbow[0],153),elbow[1]];}
+  const d='M '+(x+(side==='left'?-10:10))+' '+(y+35)+' Q '+elbow[0]+' '+elbow[1]+' '+end[0]+' '+end[1];q('#near-'+side+'-arm').setAttribute('d',d);q('#near-'+side+'-sleeve').setAttribute('d',d);q('#near-'+side+'-palm').setAttribute('cx',end[0]);q('#near-'+side+'-palm').setAttribute('cy',end[1]);}
  if(materialNearFacts[active]){
   const whole=active==='priestgrain';
   arm('right',[x+20+35*h,y+72-12*h],[x+40,65-6*h]);arm('left',[x-18+44*h,y+72-10*h],[x+15,67-7*h]);
@@ -347,7 +371,7 @@ function updateButtons(){prev.disabled=i===0;next.disabled=i===steps.length-1;pl
 function clearTimer(){if(timer){clearTimeout(timer);timer=0}if(due){dwellLeft=Math.max(0,due-performance.now());due=0}}
 function cancelFlight(){if(raf)cancelAnimationFrame(raf);raf=0;flight=null;track.setAttribute('points','');clearGesture();legs()}
 function schedule(ms=i===0?6500:5000){clearTimer();dwellLeft=ms;if(!playing)return;if(i===steps.length-1){playing=false;paused=false;updateButtons();return}due=performance.now()+ms;timer=setTimeout(()=>{timer=0;due=0;go(i+1,true)},ms)}
-function finish(){const s=steps[i];flight=null;lastEye=0;track.setAttribute('points','');legs();if(s.known){rolePositions[s.role]=visual.slice();if(beginGesture()){updateButtons();return}state('已抵達｜'+s.zone+'，停留查看本步說明。')}else state('位置未記｜只顯示角色說明，不補畫路線。');updateButtons();schedule()}
+function finish(){const s=steps[i];flight=null;lastEye=0;track.setAttribute('points','');legs();if(s.known){rolePositions[s.role]=visual.slice();renderNear();if(beginGesture()){updateButtons();return}state('已抵達｜'+s.zone+'，停留查看本步說明。')}else state('位置未記｜只顯示角色說明，不補畫路線。');updateButtons();schedule()}
 function frame(now){raf=0;if(paused)return;if(flight){if(flight.last===null)flight.last=now;else {flight.elapsed+=Math.min(50,now-flight.last);flight.last=now}let u=Math.min(1,flight.elapsed/flight.duration),left=travelFraction(u)*flight.length,p=flight.path[flight.path.length-1],heading=null;for(let j=1;j<flight.path.length;j++){const a=flight.path[j-1],b=flight.path[j],d=dist(a,b);if(left<=d){const v=d?left/d:0;p=[a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v];heading=[a,b];break}left-=d}put(p);legs(flight.elapsed,true);if(hasGesture()){showCow(true,flight.elapsed);if(heading){const a=project(heading[0]),b=project(heading[1]);faceDirection(b[0]-a[0],b[1]-a[1],true)}}drawCamera(p);if(u>=1){put(flight.path[flight.path.length-1]);finish()}else{raf=requestAnimationFrame(frame);return}}if(action){if(action.last===null)action.last=now;else{action.elapsed+=Math.min(50,now-action.last);action.last=now}const u=Math.min(1,action.elapsed/action.duration);gesturePose(action.model,u);if(u>=1){action=null;state('已抵達｜'+steps[i].zone+' · '+actionModel().text);schedule(i===0?6500:4200)}}const moving=drawCamera(steps[i]?.known?visual:null);if(moving||action)raf=requestAnimationFrame(frame)}
 function kick(){if(!raf&&!paused)raf=requestAnimationFrame(frame)}
 function ghost(){if(actor.style.display==='none'||!visual)return;const g=actor.cloneNode(true);g.removeAttribute('id');g.removeAttribute('data-world-x');g.removeAttribute('data-world-z');g.classList.add('sac-ghost');g.setAttribute('aria-hidden','true');g.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));actor.before(g);g.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>g.remove()}
@@ -368,7 +392,7 @@ function renderTermHelp(s){const box=q('#sac-term-help'),keys=new Set(),t=[s.tit
  box.replaceChildren();box.hidden=!keys.size;
  for(const k of keys){const [term,plain,book,ch,v,ref]=termDefinitions[k],row=document.createElement('p'),name=document.createElement('strong'),a=document.createElement('a');name.textContent=term+'：';a.textContent=ref;a.href='./bible.html?book='+book+'&chapter='+ch+'&highlight='+v+'#v-'+v;row.append(name,document.createTextNode(plain+' '),a);box.append(row)}
 }
-function content(n){i=n;const s=steps[i];updateRitualDirection();q('#sac-role').textContent=s.role+'｜'+s.zone+(isSinRemainder()?' · '+sinRemainderMaterials[active]:isTrespass()?' · '+trespassMaterials[active]:isBurntOther()?' · '+burntOtherMaterials[active]:'');q('#sac-step-title').textContent=(i+1)+'／'+steps.length+' · '+s.title;q('#sac-copy').textContent=active==='cow'&&i===1?'經文接著記按手；全景示意位置，動作近看只放大手與公牛頭的接觸，不推定精確站位。':s.copy;const chapter=s.chapter||branches[active].chapter;q('#sac-ref').textContent='利 '+chapter+':'+s.ref;q('#sac-ref').setAttribute('href','./bible.html?book=Lev&chapter='+chapter+'&highlight='+s.ref+'#v-'+s.ref);loadStepVerse(chapter,s.ref);renderTermHelp(s);renderNear();try{sessionStorage.setItem(key(),String(i))}catch(e){}updateButtons()}
+function content(n){i=n;const s=steps[i];updateRitualDirection();q('#sac-role').textContent=s.role+'｜'+s.zone+(isSinRemainder()?' · '+sinRemainderMaterials[active]:isTrespass()?' · '+trespassMaterials[active]:isBurntOther()?' · '+burntOtherMaterials[active]:'');q('#sac-step-title').textContent=(i+1)+'／'+steps.length+' · '+s.title;q('#sac-copy').textContent=active==='cow'&&i===1?'經文接著記按手；全景示意位置，動作近看只放大手與公牛頭的接觸，不推定精確站位。':s.copy;const chapter=s.chapter||branches[active].chapter;q('#sac-ref').textContent='利 '+chapter+':'+s.ref;q('#sac-ref').setAttribute('href','./bible.html?book=Lev&chapter='+chapter+'&highlight='+s.ref+'#v-'+s.ref);loadStepVerse(chapter,s.ref);renderTermHelp(s);prepareNear();try{sessionStorage.setItem(key(),String(i))}catch(e){}updateButtons()}
 function go(n,animate=true,entry=false){clearTimer();const oldRole=role,old=visual?.slice();if(old&&oldRole)rolePositions[oldRole]=old;cancelFlight();paused=false;content(n);const s=steps[n];if(!s.known){if(!reduced)ghost();actor.style.display='none';q('#sac-unknown').style.display='';for(const key of ['cow','lamb','goat','calf'])q('#sac-'+key).toggleAttribute('hidden',true);q('#sac-unknown-role').textContent=s.role;const outside=s.locationMode==='outside-view';q('#sac-unknown-mode').textContent=outside?'本圖外｜已記位置':'位置未記';visual=null;role=null;renderViews();state(outside?'本圖外｜經文已記 '+s.zone+'，不補畫外院路線。':(hasGesture()?'位置未記｜'+s.title+'；只讀說明，不補畫站位。':'位置未記｜只顯示角色說明，不補畫路線。'));if(reduced)drawCamera(null,true);else kick();schedule();return}
 q('#sac-unknown').style.display='none';const end=unproject(s.pos),same=oldRole===s.role&&old,source=entry?gate:(same?old:rolePositions[s.role]||gate);if(!same&&!reduced)ghost();actor.style.display='';actor.style.transition='none';paintRole(s.role,s.roleType);resetPose();
 const path=animate&&!reduced?route(source,end):null;
@@ -377,5 +401,5 @@ put(source);const length=path.slice(1).reduce((v,p,j)=>v+dist(path[j],p),0);flig
 track.setAttribute('points',path.map(p=>project(p).map(x=>x.toFixed(2)).join(',')).join(' '));scene.dataset.routeVertices=JSON.stringify(path);state('行走中｜'+s.role+'前往'+s.zone+'（教學示意動線）');kick()}
 function manual(n){playing=false;paused=false;go(Math.max(0,Math.min(steps.length-1,n)),true)}
 function selectBranch(name){if(!Object.hasOwn(branches,name))return;playing=false;paused=false;clearTimer();cancelFlight();rolePositions={};visual=null;role=null;labelOffset=labelOffsets[0];active=name;q('#sac-branch-select').value=name;eyePrev=null;eyeYaw=null;steps=branches[name].steps;i=0;try{const v=Number(sessionStorage.getItem(key()));if(Number.isInteger(v)&&v>=0&&v<steps.length)i=v;sessionStorage.setItem('sac-burnt-branch-v1',name)}catch(e){}const branch=branches[name];q('#sac-branch-title').textContent=({burnt:'燔祭',grain:'素祭',peace:'平安祭',sin:'贖罪祭',trespass:'贖愆祭'}[branch.kind])+'｜'+branch.title+'（利 '+branch.chapter+':'+branch.span+'）';kindButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sacKind===branch.kind)));kindGroups.forEach(g=>g.hidden=g.dataset.sacKindGroup!==branch.kind);q('#sac-grain-note').hidden=branch.kind!=='grain';q('#sac-peace-note').hidden=branch.kind!=='peace';q('#sac-sin-note').hidden=branch.kind!=='sin';q('#sac-trespass-note').hidden=branch.kind!=='trespass';branchButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sacBranch===name)));stepList.replaceChildren();buttons=steps.map((s,k)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.sacStep=String(k);b.textContent=(k+1)+' '+s.title;b.addEventListener('click',()=>manual(k));li.append(b);stepList.append(li);return b});go(i,false);if(i===0&&steps[0].known&&!reduced){put(gate);if(hasGesture()){resetPose();faceTarget(gate)}rolePositions[steps[0].role]=gate.slice();drawCamera(gate,true);state('準備起行｜院門內起點為教學示意，按開始前往經文記載位置。')}}
-play.addEventListener('click',()=>{if(playing){playing=false;paused=true;clearTimer();if(raf)cancelAnimationFrame(raf);raf=0;if(flight)flight.last=null;if(action)action.last=null;lastEye=0;updateEye(visual,false);state('已暫停｜保留目前行走或停留位置。');updateButtons();return}playing=true;if(paused){paused=false;if(flight){state('繼續行走｜教學示意動線');kick()}else if(action){gestureState(action.model);kick()}else{kick();schedule(dwellLeft)}updateButtons();return}if(flight||action){kick();updateButtons();return}if(i===steps.length-1){if(!reduced)ghost();rolePositions={};visual=null;role=null;go(0,true,true)}else if(i===0&&steps[0].known&&visual&&dist(visual,gate)<.1){go(0,true,true)}else schedule();updateButtons()});
+play.addEventListener('click',()=>{if(playing){playing=false;paused=true;clearTimer();if(raf)cancelAnimationFrame(raf);raf=0;if(flight)flight.last=null;if(action)action.last=null;lastEye=0;updateEye(visual,false);state('已暫停｜保留目前行走或停留位置。');nearWaitingText(true);updateButtons();return}playing=true;if(paused){paused=false;if(flight){state('繼續行走｜教學示意動線');nearWaitingText(false);kick()}else if(action){gestureState(action.model);kick()}else{kick();schedule(dwellLeft)}updateButtons();return}if(flight||action){kick();updateButtons();return}if(i===steps.length-1){if(!reduced)ghost();rolePositions={};visual=null;role=null;go(0,true,true)}else if(i===0&&steps[0].known&&visual&&dist(visual,gate)<.1){go(0,true,true)}else schedule();updateButtons()});
 prev.addEventListener('click',()=>manual(i-1));next.addEventListener('click',()=>manual(i+1));q('#sac-reset').addEventListener('click',()=>{rolePositions={};manual(0)});followButton.addEventListener('click',()=>{follow=!follow;followButton.setAttribute('aria-pressed',String(follow));followButton.textContent='鏡頭跟隨：'+(follow?'開':'關（看全院）');if(reduced||paused)drawCamera(steps[i]?.known?visual:null,true);else kick()});viewBtn.addEventListener('click',()=>selectView(viewMode==='first'?'third':'first'));eyeMap.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();manual(i+(e.key==='ArrowRight'?1:-1))}});q('#sac-branch-select').addEventListener('change',e=>selectBranch(e.target.value));branchButtons.forEach(b=>b.addEventListener('click',()=>selectBranch(b.dataset.sacBranch)));kindButtons.forEach(b=>b.addEventListener('click',()=>selectBranch(({burnt:'cow',grain:'flour',peace:'peacecow',sin:'sinhighPriest',trespass:'trespassHoly'}[b.dataset.sacKind]))));document.querySelectorAll('[data-sac-jump]').forEach(a=>a.addEventListener('click',()=>selectBranch(a.dataset.sacJump)));scene.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();manual(i+(e.key==='ArrowRight'?1:-1))}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)play.click()});let saved='cow';try{const v=sessionStorage.getItem('sac-burnt-branch-v1');if(v&&Object.hasOwn(branches,v))saved=v}catch(e){}selectBranch(saved)})();</script></body></html>
