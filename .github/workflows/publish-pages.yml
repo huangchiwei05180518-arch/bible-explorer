@@ -1,65 +1,113 @@
-name: Publish Bible Explorer
+name: Author diagram focus QA without deployment
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - bible-pages-v179.zip
-      - bible-site.zip
-      - bible-site.sha256
-      - scripture-login-test.html
-      - .github/workflows/publish-pages.yml
-      - scripts/apply-pages-overlay.py
-      - scripts/verify-ot-index-browser.py
-      - 'pages-overlay/**'
+    branches: [qa/author-diagram-focus-20261224]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - name: Verify and unpack the public site
+      - name: Fetch only exact source pages and current public stylesheet
         run: |
-          if [ -f bible-site.zip ] || [ -f bible-site.sha256 ]; then
-            test -f bible-site.zip && test -f bible-site.sha256
-            grep -Eq '^[a-f0-9]{64}  bible-site[.]zip$' bible-site.sha256
-            test "$(wc -l <bible-site.sha256)" -eq 1
-            sha256sum --check --strict bible-site.sha256
-            unzip -q bible-site.zip -d _site
-          else
-            printf '%s  %s\n' '03d9aa58c52feaaf989d0a4176c7e19bb29caeb7b6e56207fd8f51d8116f8281' bible-pages-v179.zip | sha256sum --check --strict
-            unzip -q bible-pages-v179.zip -d _site
+          set -eu
+          mkdir -p _site _qa
+          raw=https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/09ef4f7d76a28fae8f77b8fae71736dd73072a1c/pages-overlay
+          curl -fsSL "$raw/offerings.html" -o _site/offerings.html
+          curl -fsSL "$raw/camp.html" -o _site/camp.html
+          curl -fsSL "$raw/priest-garments.html" -o _site/priest-garments.html
+          curl -fsSL "https://raw.githubusercontent.com/huangchiwei05180518-arch/bible-explorer/835d98f6e6622ac6804011fe4a4352877c85439c/pages-overlay/offerings.html" -o _site/old.html
+          curl -fsSL "https://huangchiwei05180518-arch.github.io/bible-explorer/style.css" -o _site/style.css
+          printf '%s  %s\n' '0b4cd13dfe4e15415d99f1fd31c36b17188a09bffe1a4ee3901b565aa08faad7' '_site/offerings.html' 'd62b483d5357b891511aaac3a88fef26c1fabc6106767f91fc5591d944c06ecc' '_site/camp.html' 'aa4dc0e77aeb29afc0e74d719ff32bc045b750648006839e09ef752ff9a8a072' '_site/priest-garments.html' | sha256sum -c
+          sha256sum _site/style.css _site/old.html
+      - name: Font
+        run: |
+          if ! fc-list :lang=zh | grep -qi 'Noto Sans CJK'; then
+            sudo timeout 90 apt-get install -y fonts-noto-cjk || { sudo timeout 90 apt-get update -qq; sudo timeout 90 apt-get install -y fonts-noto-cjk; }
           fi
-          test -s _site/index.html
-          test -s _site/bible.html
-          test -s _site/study.html
-          test -s _site/song-hymn/index.html
-          for language in bible-chapters bible-chapters-en; do
-            test "$(find "_site/$language" -mindepth 2 -maxdepth 2 -name '*.json' | wc -l)" -eq 1189
-          done
-      - name: Apply verified Pages overlay and new genealogy page
-        run: python3 scripts/apply-pages-overlay.py
-      - name: Verify Old and New Testament directories at desktop and 390px
-        run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
+      - name: Measure author candidate and verify true keyboard
         run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
-      - uses: actions/upload-pages-artifact@v4
+          python3 - <<'PY'
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          import json,os,shutil,socket,subprocess,threading,time,base64
+          def require(ok,msg):
+              if not ok: raise RuntimeError(msg)
+          def api(b,m,p,v=None):
+              req=Request(b+p,data=None if v is None else json.dumps(v).encode(),headers={"Content-Type":"application/json"},method=m)
+              return json.load(urlopen(req,timeout=30))["value"]
+          def wait(f,msg):
+              for _ in range(100):
+                  try:
+                      if f():return
+                  except (OSError,KeyError):pass
+                  time.sleep(.1)
+              raise RuntimeError("timeout "+msg)
+          class Quiet(SimpleHTTPRequestHandler):
+              def log_message(self,*args):pass
+          http=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(Path("_site").resolve())))
+          threading.Thread(target=http.serve_forever,daemon=True).start()
+          origin=f"http://127.0.0.1:{http.server_port}"
+          with socket.socket() as s:
+              s.bind(("127.0.0.1",0));p=s.getsockname()[1]
+          base=f"http://127.0.0.1:{p}"
+          driver=shutil.which("chromedriver") or str(Path(os.environ["CHROMEWEBDRIVER"])/"chromedriver")
+          proc=subprocess.Popen([driver,f"--port={p}","--allowed-ips=127.0.0.1"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          sid=None
+          def cmd(m,p,b=None):return api(base,m,"/session/"+sid+p,b)
+          def js(c,*a):return cmd("POST","/execute/sync",{"script":c,"args":list(a)})
+          def el(s):return "/element/"+cmd("POST","/element",{"using":"css selector","value":s})["element-6066-11e4-a52e-4f735466cecf"]
+          def click(s):cmd("POST",el(s)+"/click",{})
+          def key(v):
+              a=cmd("GET","/element/active")["element-6066-11e4-a52e-4f735466cecf"]
+              cmd("POST","/element/"+a+"/value",{"text":v})
+          def active():return js("const e=document.activeElement;return e===document.querySelector('.sac-map:not(.sac-eye-map)')?'scene':e.id||e.tagName")
+          def step():return int(js("return document.querySelector('[aria-current=step]').dataset.sacStep"))
+          def snap(w,name):Path(f"_qa/{name}-{w}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
+          def measure():
+              return js("const rect=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,width:r.width}};return {width:innerWidth,height:innerHeight,scroll:scrollY,overflow:document.documentElement.scrollWidth-innerWidth,map:rect('.sac-map:not(.sac-eye-map)'),play:rect('#sac-play'),prev:rect('#sac-prev'),next:rect('#sac-next'),minButton:Math.min(...[...document.querySelectorAll('button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().height))}")
+          try:
+              wait(lambda:api(base,"GET","/status").get("ready"),"driver")
+              opt={"args":["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--window-size=1363,900"]}
+              chrome=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+              if chrome:opt["binary"]=chrome
+              sid=api(base,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":"chrome","goog:chromeOptions":opt}}})["sessionId"]
+              for w in (1363,390,360):
+                  cmd("POST","/goog/cdp/execute",{"cmd":"Emulation.setDeviceMetricsOverride","params":{"width":w,"height":900,"deviceScaleFactor":1,"mobile":w<500}})
+                  cmd("POST","/url",{"url":origin+"/old.html"});wait(lambda:js("return !!document.querySelector('#sac-step-title')"),"old")
+                  js("sessionStorage.clear();scrollTo(0,0)");cmd("POST","/refresh",{});time.sleep(.4);old=measure()
+                  cmd("POST","/url",{"url":origin+"/offerings.html"});js("sessionStorage.clear()");cmd("POST","/refresh",{});wait(lambda:step()==0,"new");time.sleep(.4);new=measure()
+                  print("MEASURE",w,json.dumps({"old":old,"new":new},ensure_ascii=False),flush=True)
+                  require(new["width"]==w and new["overflow"]<=1 and new["map"]["top"]<620 and new["map"]["bottom"]<=900 and new["play"]["bottom"]<=900 and new["next"]["bottom"]<=900 and new["minButton"]>=43.5,"first screen "+repr(new))
+                  snap(w,"offer-first")
+                  click(".sac-more:last-of-type summary");require(js("return [...document.querySelectorAll('.sac-more')].some(e=>e.open&&e.textContent.includes('五類祭的經節入口'))"),"reference expands")
+                  require(js("return document.querySelectorAll('[data-sac-jump]').length===10"),"all 10 original jump links")
+                  click(".sac-more:last-of-type summary")
+                  click('[data-sac-step="2"]');wait(lambda:js("return document.querySelector('.sac-map').dataset.routeState?.includes('已抵達')"),"altar")
+                  click("#sac-view-toggle");key("\ue004");require(active()=="sac-eye-map","Tab eye "+active())
+                  for direction,idx,expected in [("\ue014",3,"scene"),("\ue014",4,"sac-eye-map"),("\ue012",3,"scene"),("\ue012",2,"sac-eye-map")]:
+                      key(direction);wait(lambda:step()==idx and active()==expected,"step/focus "+str(idx)+" "+expected)
+                      time.sleep(.35);require(active()==expected,"focus lost after layout "+active());print("FOCUS",w,idx+1,active(),flush=True)
+                  click("#sac-view-toggle");require(active()=="sac-view-toggle","toggle stole focus")
+                  click('[data-sac-kind="sin"]');click('[data-sac-branch="sinhighPriest"]')
+                  if js("return document.querySelector('#sac-view-toggle').getAttribute('aria-pressed')")!="true":click("#sac-view-toggle")
+                  click('[data-sac-step="2"]');wait(lambda:js("return document.querySelector('#sac-eye-wrap').hidden && document.querySelector('#sac-unknown-mode').textContent.includes('本圖外')"),"outside card")
+                  js("scrollTo(0,0)");time.sleep(.2);snap(w,"sin-first")
+                  for page in ("camp.html","priest-garments.html"):
+                      cmd("POST","/url",{"url":origin+"/"+page});wait(lambda:js("return !!document.querySelector('.diagram-return')"),page)
+                      require(js("return document.querySelector('.diagram-return').getAttribute('href')==='./study.html#diagrams' && document.documentElement.scrollWidth-innerWidth<=1"),"return "+page)
+                      snap(w,page[:-5])
+                  print("PASS",w,flush=True)
+          finally:
+              if sid:
+                  try:cmd("DELETE","")
+                  except Exception:pass
+              http.shutdown();proc.terminate()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: _site
-      - uses: actions/deploy-pages@v4
-        id: publish
+          name: author-focus-qa
+          path: _qa/
