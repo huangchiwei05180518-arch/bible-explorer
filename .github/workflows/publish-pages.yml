@@ -163,9 +163,10 @@ jobs:
                               outside=modes[branch][i]=='outside-view'
                               require(js("return document.querySelector('#sac-unknown-mode').textContent===arguments[0]",'本圖外｜已記位置' if outside else '位置未記'),"mode distinction "+branch+str(i))
                               require(('本圖外' if outside else '位置未記') in u["phase"],"phase distinction "+branch+str(i))
-                              time.sleep(.23)
+                              wait(lambda:js("return document.querySelectorAll('.sac-ghost').length===0"),"unknown previous-role fade completed "+branch+str(i))
+                              time.sleep(.1)
                               g=js("const m=document.querySelector('.sac-map').getBoundingClientRect(),g=document.querySelector('#sac-unknown').getBoundingClientRect(),t=document.querySelector('#sac-unknown-mode').getBoundingClientRect();return {in:t.left>=g.left-1&&t.right<=g.right+1&&t.top>=g.top-1&&t.bottom<=g.bottom+1,crop:g.left>=m.left-1&&g.right<=m.right+1&&g.top>=m.top-1&&g.bottom<=m.bottom+1,ghost:document.querySelectorAll('.sac-ghost').length}")
-                              require(g["in"] and g["crop"] and g["ghost"]==0,"unknown card geometry or ghost "+repr(g))
+                              require(g["in"] and g["crop"] and g["ghost"]==0,"unknown card geometry or ghost "+branch+str(i)+" "+repr(g))
                               if outside:snap(w,branch+"-outside"+str(i))
                           if (branch=="sheep" and i==1) or (branch=="bird" and i==2) or (branch=="cow" and i==3) or (branch not in ('cow','sheep','bird') and i==len(known)-1):snap(w,branch+str(i))
                       require(state()["step"]==str(len(known)-1),"terminal")
