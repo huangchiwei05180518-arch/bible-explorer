@@ -146,7 +146,7 @@ jobs:
                   info=js("return {w:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,options:document.querySelector('#tm-item').options.length,controls:[...document.querySelectorAll('.tm-controls button')].map(x=>x.textContent),shapes:document.querySelectorAll('.tm-art polygon').length,markers:document.querySelectorAll('[data-tm-marker]').length}")
                   require(info["w"]==width and info["scroll"]<=info["client"]+1 and info["options"]==11 and info["shapes"]>50 and len(info["controls"])==4,"initial state "+repr(info))
                   fold=js("const d=document.querySelector('.study-model-options'),c=document.querySelector('.tm-direct-controls'),v=document.querySelector('.tm-controls');return {found:!!d,open:d?.open,contained:!!d?.contains(c),direct:c?.getBoundingClientRect().height,views:v?.getBoundingClientRect().height,summary:d?.querySelector('summary')?.getBoundingClientRect().height}")
-        require(fold["found"] and not fold["open"] and fold["contained"] and fold["views"]>0 and fold["summary"]>0,"model options default folded "+repr(fold))
+                  require(fold["found"] and not fold["open"] and fold["contained"] and fold["views"]>0 and fold["summary"]>0,"model options default folded "+repr(fold))
                   Path(f"_qa/study-tabernacle-{width}.png").write_bytes(base64.b64decode(cmd("GET","/screenshot")))
                   summary=element(".study-model-options>summary");keys(summary,"\ue007");require(js("return document.querySelector('.study-model-options').open && document.querySelector('.tm-direct-controls').getBoundingClientRect().height>0"),"model controls keyboard expand")
                   screenshot(width,"overview")
