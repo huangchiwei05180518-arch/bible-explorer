@@ -27,7 +27,7 @@ function mount(host,rows,display,initial){
  const advanced=E('details',{className:'tm-advanced'});
  const manipulate=E('div',{className:'tm-direct-controls'}),legend=E('div',{className:'tm-part-legend'});
  legend.setAttribute('role','group');legend.setAttribute('aria-label','圖上編號對照');
- const legendHeading=E('p',{className:'tm-caption',textContent:'圖上編號｜點名稱看位置與經文'}),legendButtons={};
+ const legendHeading=E('p',{className:'tm-caption',textContent:'構造與器具｜點名稱看位置與經文'}),legendButtons={};
  manipulate.setAttribute('role','group');manipulate.setAttribute('aria-label','模型旋轉與縮放');
  advanced.append(E('summary',{textContent:'尺寸、材料與示意限制'}),meter);
  const itemSelect=E('select',{id:'tm-item'});
@@ -211,7 +211,8 @@ function mount(host,rows,display,initial){
   svg.replaceChildren();
   const main=S('g');svg.append(main);
   const geometry=flight?.geometry||mode;
-  const shapes=scene(geometry).filter(r=>!detail||r.group===active);
+  const readingTableLamp=new Set(['floor','tent-shell','door','veil','table','lamp']);
+  const shapes=scene(geometry).filter(r=>(!detail||r.group===active)&&(!tightPlan||readingTableLamp.has(r.group)));
   // Lighting changes face colors only, never the geometry, dimensions or documented material labels.
   function surfaceColor(c,ps){
    const [p,q,r]=ps, u=q.map((v,i)=>v-p[i]),v=r.map((v,i)=>v-p[i]);
@@ -249,9 +250,9 @@ function mount(host,rows,display,initial){
    for(const [x,y] of pts){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);}
    protectedParts.set(part.group,b);
   }
-  const obstacles=[...protectedParts.values(),[0,0,124,92],[15,341,94,380]];
+  const obstacles=[...protectedParts.values(),[0,0,124,92],[15,341,94,380],...(tightPlan?[[225,60,505,106],[225,294,505,340]]:[])];
   const gapToBox=(x,y,[l,t,r,b])=>Math.hypot(Math.max(l-x,x-r,0),Math.max(t-y,y-b,0));
-  const directions=[-Math.PI/2,-Math.PI/4,-3*Math.PI/4,0,Math.PI,Math.PI/4,3*Math.PI/4,Math.PI/2];
+  const directions=tightPlan?[0,Math.PI,-Math.PI/4,Math.PI/4,-3*Math.PI/4,3*Math.PI/4,-Math.PI/2,Math.PI/2]:[-Math.PI/2,-Math.PI/4,-3*Math.PI/4,0,Math.PI,Math.PI/4,3*Math.PI/4,Math.PI/2];
   for(const id of [...show].sort((a,b)=>Number(b===active)-Number(a===active))){
    if(mode==='plan'&&!guideIds.length&&inside.has(id)&&active!==id)continue;
    const point=pos[id],p=proj(pl?[point[0],0,point[2]]:point);
@@ -280,7 +281,7 @@ function mount(host,rows,display,initial){
    g.addEventListener('click',()=>{if(!dragged)select(id)});markers.append(g);
   }
   const txt=(v,x,y,size=19)=>{const e=S('text',{x,y,'text-anchor':'middle',style:'font-size:'+size+'px'});e.textContent=v;svg.append(e);};
-  if(tightPlan){txt('陳設餅桌｜北',365,117,20);txt('金燈臺｜南',365,286,20);}
+  if(tightPlan){txt('陳設餅桌｜北',365,90,20);txt('金燈臺｜南',365,321,20);}
   if(guideIds.includes('veil')&&mode==='cut'){
    const dimension=(v,x1,x2)=>{const p=proj([x1,0,-6.4]),q=proj([x2,0,-6.4]);svg.append(S('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#513a68','stroke-width':2}));txt(v,(p[0]+q[0])/2,(p[1]+q[1])/2-10,17);};
    dimension('至聖所 10 肘',-30,-20);dimension('聖所 20 肘',-20,0);
