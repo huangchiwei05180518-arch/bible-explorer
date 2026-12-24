@@ -765,8 +765,9 @@ function parallel(slug){
  const all=h('ul');gospels.forEach(x=>{const li=h('li');li.append(link(bnames[x.b],'#compare.'+x.key),document.createTextNode('：'+x.detail));all.append(li);});view.append(details('四卷各自特別寫了甚麼？',all),e,actions('compare.'+r.key,'五餅二魚｜'+bnames[r.b],'./study.html#compare.'+r.key));
 }
 function tabernacle(slug){
+ const campNav=()=>{const bar=h('div',null,'tm-guide'),a=link('回以色列營地總覽','./camp.html');a.className='tm-btn';bar.append(a);view.append(bar);};
  if(window.TabernacleModel && data.tabernacleModel){
-  section('會幕 3D','先選外院或帳幕內部，再點器具讀下面的經文。');
+  section('會幕 3D','先選外院或帳幕內部，再點器具讀下面的經文。');campNav();
   const aliases={holy:'table',inner:'ark'}, rows=data.tabernacleModel;
   const [raw,requestedGuide]=(slug||'').split('.'),key=rows.some(row=>row[0]===(aliases[raw]||raw))?(aliases[raw]||raw):'court';
   const topics={
@@ -839,7 +840,7 @@ function tabernacle(slug){
   qa.prepend(shortcuts);view.append(details('進一步探索：三個讀經提示',qa));
   return;
  }
- section('會幕：哪一道簾才是幔子？','從東側院門到帳幕裡面，點圖走四站；不用操作人物。');
+ section('會幕：哪一道簾才是幔子？','從東側院門到帳幕裡面，點圖走四站；不用操作人物。');campNav();
  const rows=data.tabernacle,r=rows.find(x=>x.id===slug)||rows[0];if(!r)return;
  const pic=h('div',null,'study-map tabernacle-map');const im=h('img',null,'stage-image');im.src='./tabernacle.svg';im.alt='會幕示意，右至左是東側院門、外院、帳幕門簾、聖所、幔子、至聖所。';pic.append(im);
  const ptab={court:[73,35],holy:[44,55],veil:[30.4,29],inner:[21,55]};rows.forEach((s,i)=>{const p=link(String(i+1),'#tabernacle.'+s.id);p.className='map-pin';p.setAttribute('aria-label',s.title);p.style.left=ptab[s.id][0]+'%';p.style.top=ptab[s.id][1]+'%';if(s.id===r.id)p.setAttribute('aria-current','true');pic.append(p);});
