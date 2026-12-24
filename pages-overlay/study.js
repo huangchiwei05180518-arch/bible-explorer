@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=x=>document.getElementById(x),view=$('studyView'),data=window.BIBLE_STUDY,T=window.StudyTools,C=window.SONG_SCENES;
-const bnames={Zech:'撒迦利亞書','1Cor':'哥林多前書','1Thess':'帖撒羅尼迦前書',Gen:'創世記',Lev:'利未記',Rom:'羅馬書',Phil:'腓立比書',Heb:'希伯來書',Hos:'何西阿書',Exod:'出埃及記','1Sam':'撒母耳記上','2Sam':'撒母耳記下',Matt:'馬太福音',Mark:'馬可福音',Luke:'路加福音',John:'約翰福音',Song:'雅歌'};
+const bnames={'1Pet':'彼得前書',Eph:'以弗所書',Zech:'撒迦利亞書','1Cor':'哥林多前書','1Thess':'帖撒羅尼迦前書',Gen:'創世記',Lev:'利未記',Rom:'羅馬書',Phil:'腓立比書',Heb:'希伯來書',Hos:'何西阿書',Exod:'出埃及記','1Sam':'撒母耳記上','2Sam':'撒母耳記下',Matt:'馬太福音',Mark:'馬可福音',Luke:'路加福音',John:'約翰福音',Song:'雅歌'};
 const cardSet=[
 ['lattice','窗欞','窗戶上格子狀的構件。雅歌 2:9 同時提到牆後、窗戶和窗欞：良人已經到了屋外，仍從窗的開口向裡看。',2,9,'窗櫺 窗格 窗户 窗戶 怎麼探視'],
 ['myrrh','沒藥','帶香氣的樹脂，可用作香料。看看它在不同書卷裡，是香袋與香氣、敬拜的禮物，還是安葬用的香料。',5,5,'沒藥 香料 門閂 没药'],
@@ -766,10 +766,35 @@ function callLordTheme(){
  e.append(...parts,actions('theme.'+callLordSlug,callLordTitle,'./study.html#theme.'+callLordSlug),link('看全部主題','#theme'));view.append(e);
 }
 
+const salvationSlug='salvation-two-aspects',salvationTitle='法理的救贖與生機的拯救';
+const salvationWeek=callLordWeek,salvationSource1='https://ministrydigest.twgbr.org/8026-0106/webpg/1-4-1.html',salvationSource2='https://ministrydigest.twgbr.org/14zxmsysri/8026-0104/webpg/2-4-2.html',salvationCrystal='https://www.lsmchinese.org/crystal/sal_cr01.html';
+const salvationLegal=[["赦罪","Luke.24.47","神赦免人在祂面前的諸罪；靠著主的名傳悔改與赦罪。"],["洗淨","Heb.1.3","基督已成就洗罪的事，除去罪帶來的玷污。"],["稱義","Rom.3.24","因基督的救贖，信徒蒙神白白稱義，不是用自己的好行為換取。"],["和好","Rom.5.10","從作神的仇敵，藉神兒子的死得與神和好。"],["地位上的聖別","1Cor.1.2","在基督裏被分別歸神，成為蒙召的聖徒。"]],salvationOrganic=[["重生","John.3.6","從那靈生，得著神的生命，是生命拯救的起頭。"],["牧養","1Pet.2.2","像新生嬰孩需要奶，信徒藉主話的供應在生命裏長大。"],["聖化","Rom.6.22","不是只在地位上歸神，生命也逐漸結出聖別的果子。"],["更新","Rom.12.2","讓神的生命更新心思，不再只依舊習慣看事情。"],["變化","Rom.12.2","同一節也說到藉心思更新而變化；重點是內裏生命的改變。"],["建造","Eph.4.12","生命的長大不只為自己，也使聖徒被成全，建造基督的身體。"],["模成","Rom.8.29","神使信徒在生命成熟中符合祂兒子的形像。"],["得榮","Rom.8.30","救恩的最終完成是蒙神得榮；不是自己達成的成績。"]];
+function salvationTheme(){
+ const e=card();e.classList.add('salvation-theme');
+ e.append(h('p','初信生活 · 第二週主題','cl-tag'),h('h2',salvationTitle),h('p','基督的死使我們與神和好；基督的生命使我們在已得救的根基上繼續蒙拯救。這是同一個完整救恩的兩面，不是兩次分開的得救。','cl-lead'));
+ const cite=h('p','主題取自《晨興聖言－初信餧養（一）》第二週；本頁由經文及相關書報整理，非原週逐日原文。','cl-citation');cite.append(link('出版方目錄',salvationWeek));e.append(cite);
+ const anchor=h('section',null,'sv-anchor');anchor.id='sv-anchor';anchor.tabIndex=-1;anchor.append(h('h3','讀一節，就看見救恩的兩面'));
+ const row=h('div',null,'sv-anchor-row');row.dataset.themeVerse='Rom.5.10';const label=link('羅馬書 5:10',bibleVerseHref('Rom.5.10')),body=h('p','經文載入中…','sv-anchor-text');row.append(label,body);anchor.append(row);e.append(anchor);
+ loadCanonicalVerse('Rom.5.10').then(t=>{const split=t.indexOf('既已和好');if(split<=0){body.textContent=t;return;}body.replaceChildren(h('span',t.slice(0,split),'sv-legal-text'),h('span',t.slice(split),'sv-organic-text'));}).catch(()=>{body.textContent='暫時無法載入，請點上方節號讀本章。';});
+ const compare=h('div',null,'sv-compare'),left=h('div',null,'sv-compare-legal'),right=h('div',null,'sv-compare-organic');left.append(h('strong','法理的救贖'),h('small','基督的死 · 滿足神公義的要求 · 和好'));right.append(h('strong','生機的拯救'),h('small','基督的生命 · 在人裏面作工 · 長大成熟'));const arrow=h('span','→','sv-arrow');arrow.setAttribute('aria-hidden','true');compare.append(left,arrow,right);e.append(compare);
+ const first=h('section',null,'sv-section');first.append(h('h3','從救恩的根基，讀到生命的長大'),h('p','依李常受《神救恩生機的一面》第一篇所述的五項及八項，用經節逐項對照。點選下列項目，查看經文與簡短意義。','cl-hint'));
+ const grids=h('div',null,'sv-map-grid');
+ function map(kind,heading,rows,initial){
+  const art=h('article',null,'sv-map sv-'+kind),list=h('div',null,'sv-map-list'),panel=h('div',null,'sv-focus');list.id='sv-'+kind+'-list';panel.id='sv-'+kind+'-panel';list.setAttribute('role','group');list.setAttribute('aria-label',heading);panel.setAttribute('aria-live','polite');art.append(h('h4',heading),list,panel);
+  const buttons=rows.map((r,i)=>{const b=h('button',null,'sv-option');b.type='button';b.dataset.item=String(i);b.append(h('b',String(i+1)),h('span',r[0]));b.addEventListener('click',()=>show(i));list.append(b);return b;});
+  function show(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'));const [title,key,meaning]=rows[i];panel.replaceChildren(h('h4',title),h('p',meaning));if(key==='Rom.5.10'){const b=h('button','對照上方羅馬書 5:10','sv-return-anchor');b.type='button';b.addEventListener('click',()=>{anchor.focus({preventScroll:true});anchor.scrollIntoView({block:'start'});});panel.append(b);}else panel.append(themePassages([key]));}
+  show(initial);return art;
+ }
+ grids.append(map('legal','法理 · 五項',salvationLegal,3),map('organic','生機 · 八項',salvationOrganic,0));first.append(grids,h('p','地位上的聖別與生命中的聖化要分清；更新與變化可從同一節羅12:2看見兩個相關面向。這些項目不是給信徒打分或宣稱每項可按固定日期完成。','sv-crossnote'));e.append(first);
+ const practice=h('section',null,'sv-section');practice.append(h('h3','把真理帶進每天的生活'));const box=h('article',null,'sv-practice');box.append(h('h4','例如：再次遇到舊習慣、發覺自己很軟弱時'),h('p','先記得與神和好的根基是基督的死，不是此刻的情緒或成績；在此根基上，再轉向主、向祂禱告並接受祂生命的供應。'),themePassages(['Rom.8.2']));const steps=h('ol',null,'cl-steps');['記得基督已成就的救贖。','把現在的光景向主敞開，禱告並讀祂的話。','在日常行事中學習讓生命的靈引導，不以一時的感受作判斷。'].forEach((step,j)=>{const li=h('li');li.append(h('b',String(j+1)),h('span',step));steps.append(li);});box.append(steps,h('p','以上是編者生活操練示例，不是原書每日規定，也不是對任何情境結果的保證。','sv-crossnote'));practice.append(box);e.append(practice);
+ const sources=h('section',null,'sv-section');sources.append(h('h3','繼續讀相關書報'));const sl=h('div',null,'cl-source-list');for(const [title,desc,url] of [['神救恩生機的一面｜第一篇','〈神完整的救恩有法理與生機的兩面〉：五項及八項',salvationSource1],['神救恩生機的一面｜第二篇','〈重生與牧養〉：生命的開始及供應',salvationSource2],['神完整的救恩結晶讀經｜第一篇 概要','羅馬書中完整救恩的重點與兩面；其精簡分法與上方五項、八項不混用。',salvationCrystal],['晨興聖言－初信餧養（一）｜第二週','出版方目錄，可查原週題名。',salvationWeek]]){const a=link('',url);a.className='cl-source-card';a.append(h('strong',title),h('small',desc));sl.append(a);}sources.append(sl);e.append(sources,actions('theme.'+salvationSlug,salvationTitle,'./study.html#theme.'+salvationSlug),link('看全部主題','#theme'));view.append(e);
+}
+
 function theme(slug){
  section('主題導讀','按聖經真理與生命經歷探索主題，從關鍵經文讀到相關書報。');
- if(!slug){const c=card();c.append(h('h2',callLordTitle),h('p','認識人的靈，從呼求主名開始實際操練。'),link('開始研讀','#theme.'+callLordSlug));view.append(c);const s=card();s.append(h('h2',songSixTitle),h('p','整卷雅歌的變化路線：六階段、經文意象與書報依據。'),link('開始研讀','#theme.'+songSixSlug));view.append(s);for(const m of motifs.filter(m=>!songLegacySlugs.includes(m.slug))){const e=card();e.append(h('h2',m.title),h('p',m.intro),link('開始研讀','#theme.'+m.slug));view.append(e);}return;}
+ if(!slug){const c=card();c.append(h('h2',callLordTitle),h('p','認識人的靈，從呼求主名開始實際操練。'),link('開始研讀','#theme.'+callLordSlug));view.append(c);const v=card();v.append(h('h2',salvationTitle),h('p','從羅馬書5:10認識神完整救恩的兩面，讀懂五項與八項。'),link('開始研讀','#theme.'+salvationSlug));view.append(v);const s=card();s.append(h('h2',songSixTitle),h('p','整卷雅歌的變化路線：六階段、經文意象與書報依據。'),link('開始研讀','#theme.'+songSixSlug));view.append(s);for(const m of motifs.filter(m=>!songLegacySlugs.includes(m.slug))){const e=card();e.append(h('h2',m.title),h('p',m.intro),link('開始研讀','#theme.'+m.slug));view.append(e);}return;}
  if(slug===callLordSlug){callLordTheme();return;}
+ if(slug===salvationSlug){salvationTheme();return;}
  if(slug===songSixSlug){songSixTheme();return;}
  const m=motifs.find(x=>x.slug===slug);if(!m){view.replaceChildren();theme('');return;}
  textFirstTheme(m);
@@ -1442,6 +1467,7 @@ function searchRows(q){
  for(const w of cardSet){if(wordOccurrences[w[0]]){add({title:'詞卡｜'+w[1],href:wordRoute(w[0]),copy:w[2]},[w[1],...w[5].split(' ')]);continue;}const k=typeof w[3]==='number'?'Song.'+w[3]+'.'+w[4]:w[3];add({title:refTitle(k)+'｜'+w[1],href:hrefRef(k),copy:w[2],extra:['看詞卡','#words.'+w[0]]},[w[1],...w[5].split(' ')]);}
  for(const r of window.SongCross){const k='Song.'+r.notes[0][0].replace(':','.');add({title:refTitle(k)+'｜'+r.title,href:hrefRef(k),copy:r.notes[0][1],extra:['查看跨章對讀','#cross.'+r.id]},[r.title,...r.notes.map(n=>n[1])]);}
  add({title:callLordTitle,href:'#theme.'+callLordSlug,copy:'人的靈與主聯結，讀經認識呼求主名及每日操練。'},[callLordTitle,'初信 調和的靈 呼求主名 呼求主耶穌 操練禱告']);
+ add({title:salvationTitle,href:'#theme.'+salvationSlug,copy:'羅馬書5:10的兩面，法理五項、生機八項與生活操練。'},[salvationTitle,'初信 法理 救贖 生機 拯救 完整救恩 羅馬書 和好 重生 生命長大']);
  add({title:'雅歌｜'+songSixTitle,href:'#theme.'+songSixSlug,copy:'整卷雅歌的六階段、生命變化與相關書報。'},[songSixTitle,'雅歌 六階段 佳偶 變化 書拉密女 華轎 園子 幔內 同工 被提']);
  for(const m of motifs){const k=m.readings[0].refs[0],target='#theme.'+m.slug;add({title:refTitle(k)+'｜'+m.title,href:target,copy:m.intro},[m.title,...m.aliases.split(' ')]);}
  add({title:'約翰福音 6:9｜五餅二魚',href:hrefRef('John.6.9'),copy:'誰帶來餅和魚？四卷福音書記了哪些不同細節？',extra:['看四卷對照','#compare.john']},['五餅二魚','五饼二鱼','誰帶來五餅二魚','分餅']);
@@ -1485,7 +1511,7 @@ function render(scroll=true){
  let arg=dot<0?'':hash.slice(dot+1);try{arg=decodeURIComponent(arg);}catch{arg='';}
  if(mode==='group'){
   // Old bookmarks and saved cards still open the regular topic with the same slug.
-  mode='theme';if(arg!==songSixSlug&&arg!==callLordSlug&&!motifs.some(m=>m.slug===arg))arg='';
+  mode='theme';if(arg!==songSixSlug&&arg!==callLordSlug&&arg!==salvationSlug&&!motifs.some(m=>m.slug===arg))arg='';
   const target='#theme'+(arg?'.'+encodeURIComponent(arg):'');
   history.replaceState(history.state,'',location.pathname+location.search+target);
  }
