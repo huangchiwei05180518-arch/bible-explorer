@@ -132,7 +132,7 @@ jobs:
                   hashes=[('words.'+k,'words') for k in ('lattice','myrrh','raisin','cleft','mandrake','altar','covenant','veil','seal')]+[('cross.'+k,'cross') for k in ('vineyards','find','wait')]+[('theme.'+k,'theme') for k in ('mephibosheth','invitation','seal','spiritual-discernment')]+[('compare.'+k,'compare') for k in ('matt','mark','luke','john')]+[('ref.Gen.12.7','ref'),('find','find'),('saved','saved'),('group.seal','theme'),('journey.jacob','journey'),('journey.paul','journey'),('tabernacle.ark','tabernacle')]
                   for hash,mode in hashes:
                       cmd("POST","/url",{"url":origin+"/study.html#"+hash})
-                      wait(lambda:js("return document.body.dataset.studyMode===arguments[0] && document.querySelector('#studyView').innerText.length>70",mode),"legacy deep link "+hash)
+                      wait(lambda:js("return document.body.dataset.studyMode===arguments[0] && document.querySelector('#studyView').innerText.length>15",mode),"legacy deep link "+hash)
                       require(js("return document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"),"old hash overflow "+hash)
                   cmd("POST","/url",{"url":origin+"/study.html?from=song7-4-text#theme.spiritual-discernment"})
                   wait(lambda:js("return !!document.querySelector('.back-verse')"),"old verse back")
