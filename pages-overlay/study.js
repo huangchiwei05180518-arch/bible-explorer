@@ -23,7 +23,7 @@ const motifs=[
   "name": "〈大衛與米非波設〉",
   "credit": "倪柝聲｜《倪柝聲文集》第一輯第十八冊｜講經記錄第三十二期",
   "href": "https://ministrydigest.twgbr.org/8026-0205/webpg/4-2-1.html",
-  "scope": "按原篇六個標題順序閱讀；下列段落為編者短白話導讀，非書報逐字全文。保留原篇開頭五組讀經，以及悔改與保守小節的兩處新約引經；其餘原篇引經、例證請讀出版方全文。"
+  "scope": "原篇六個標題；列原開頭五組讀經、悔改與保守兩處新約引經。其餘引經、例證請讀原篇。"
  },
  "readings": [
   {
@@ -134,41 +134,323 @@ const motifs=[
  ]
 },
 {
- slug:'invitation',title:'「起來，與我同去」｜基督呼召佳偶脫離自己',aliases:'雅歌 邀請 春天 春景 起來與我同去 良人 兩次 呼喚 復活 十字架 磐石穴',
- intro:'跟著《雅歌生命讀經》第三篇，從良人來到、春天的鼓勵，讀到佳偶怎樣回應呼召。',
- readings:[
-  {group:'良人先越過阻隔而來',refs:['Song.2.8','Song.2.9'],context:'良人躥過山嶺，來到佳偶所在的牆外。《生命讀經》把這幅圖讀作基督在復活中跨越阻隔，主動來找她。'},
-  {group:'春天不是插景，而是給她的鼓勵',refs:['Song.2.10','Song.2.11','Song.2.12','Song.2.13'],context:'兩次邀請中間有個「因為」：冬雨已過，花果已現。按《生命讀經》的讀法，春天指向復活；良人先讓她看見復活的景象，再鼓勵她從自己的光景出來，與祂同去。'},
-  {group:'怎樣與良人同去',refs:['Song.2.14','Song.2.15'],context:'接著是磐石穴與小狐狸。《生命讀經》把磐石穴讀作與基督的十字架聯結，把小狐狸讀作會破壞復活經歷的習慣和一味往自己裡面看的傾向。'}
- ],
- notes:[{label:'主讀書報',sources:[['李常受《雅歌生命讀經》第三篇｜蒙呼召藉著與十字架的合一脫離己','https://line.twgbr.org/life-study/22_3.html']]}]
+ "slug": "invitation",
+ "title": "第三篇｜蒙呼召藉著與十字架的合一脫離己",
+ "aliases": "雅歌 邀請 起來與我同去 春天 春景 良人 兩次 呼喚 復活 十字架 磐石穴 基督呼召佳偶脫離自己 「起來，與我同去」｜基督呼召佳偶脫離自己",
+ "intro": "依原篇六個主綱，從良人來到，經過呼召、拒絕和尋回，直到良人的囑咐。",
+ "source": {
+  "name": "《雅歌生命讀經》第三篇〈蒙呼召藉著與十字架的合一脫離己〉",
+  "credit": "李常受｜《雅歌生命讀經》第三篇",
+  "href": "https://line.twgbr.org/life-study/22_3.html",
+  "scope": "讀經：雅歌 2:8–3:5（15節全列），依原六大綱。"
+ },
+ "readings": [
+  {
+   "group": "壹　藉著基督的交通，憑復活的大能",
+   "refs": [
+    "Song.2.8",
+    "Song.2.9"
+   ],
+   "context": "李常受以躥越山嶺的良人說明基督復活的能力；牆及窗欞使讀者看見佳偶與祂之間仍有阻隔。"
+  },
+  {
+   "group": "貳　蒙懇求回應，因復活的春天得鼓勵",
+   "refs": [
+    "Song.2.10",
+    "Song.2.11",
+    "Song.2.12",
+    "Song.2.13"
+   ],
+   "context": "原篇將冬天結束、花果出現的春景連到復活的經歷；良人鼓勵佳偶離開停滯的情形，不再只看自己，而與祂同去。"
+  },
+  {
+   "group": "參　蒙呼召與十字架合一",
+   "refs": [
+    "Song.2.14",
+    "Song.2.15"
+   ],
+   "context": "作者把磐石穴與十字架的聯結相聯；小狐狸則用來說明習慣、偏好及過度內省對復活經歷的損害。"
+  },
+  {
+   "group": "肆　佳偶的拒絕和失敗",
+   "refs": [
+    "Song.2.16",
+    "Song.2.17",
+    "Song.3.1"
+   ],
+   "context": "佳偶仍強調彼此相屬，卻請良人等候，並在夜間尋不著祂。原篇將這段讀作她尚未放下自己的光景。"
+  },
+  {
+   "group": "伍　佳偶的醒悟和恢復",
+   "refs": [
+    "Song.3.2",
+    "Song.3.3",
+    "Song.3.4"
+   ],
+   "context": "作者把她起身在城中尋找、遇見守望者與重新找著良人，讀作離開原來的內省，轉向尋求祂的恢復。"
+  },
+  {
+   "group": "陸　良人囑咐不要叫醒佳偶",
+   "refs": [
+    "Song.3.5"
+   ],
+   "context": "原篇以良人的囑咐收束此階段：不要由外人催促或驚動佳偶的經歷。"
+  }
+ ]
 },
 {
- slug:'seal',title:'耶和華的烈焰｜佳偶求良人用愛保守',aliases:'印記 戳記 烈焰 眾水 洪水 愛如何 被比作 保守',
- intro:'跟著《雅歌生命讀經》第九篇，從佳偶靠著良人上來，讀到她求良人用愛保守她。',
- readings:[
-  {group:'她不是獨自從曠野上來',refs:['Song.8.5'],context:'第五節先讓人看見佳偶靠著良人。《生命讀經》從這個畫面帶進下一節：即使到了這個階段，她仍不靠自己站立。'},
-  {group:'求良人用祂的愛和力量保守',refs:['Song.8.6'],context:'印記在心上、戳記在臂上。《生命讀經》把這個請求讀作求良人用祂的愛和力量保守她；烈焰說明這愛的力量，不是她自己用力維持的。'},
-  {group:'不是試煉能熄滅的，也不是財寶能換的',refs:['Song.8.7'],context:'經文接著寫水不能熄滅這愛，財寶也不能換取。《生命讀經》將水的圖像聯到試煉與逼迫：這些都不能使祂停止愛。'}
+ "slug": "spiritual-discernment",
+ "title": "第八篇｜分擔主的工作",
+ "aliases": "屬靈的嗅覺 怎麼分辨更美的事 雅歌 7:4 鼻子 利巴嫩樓 塌鼻子 金鼻環 屬靈辨別 屬靈感覺 辨識 分辨 更美的事 屬靈的嗅覺｜怎麼分辨更美的事？",
+ "intro": "從原篇的同工資格，讀到佳偶與良人同工；屬靈辨別只是裝備中的一項。",
+ "source": {
+  "name": "《雅歌生命讀經》第八篇〈分擔主的工作〉",
+  "credit": "李常受｜《雅歌生命讀經》第八篇",
+  "href": "https://line.twgbr.org/life-study/22_8.html",
+  "scope": "讀經：雅歌 7:1–13（13節全列），依原兩大綱；第9節只列一次，下半在次節連回。編者跨讀另列。"
+ },
+ "readings": [
+  {
+   "group": "壹　得裝備作主工作中的工人",
+   "refs": [
+    "Song.7.1",
+    "Song.7.2",
+    "Song.7.3"
+   ],
+   "context": "原篇把那靈對佳偶從身體各部分的描述，讀作成熟生命中的美德；包括傳福音、站立的能力、內在生命及餧養別人。",
+   "subtopic": "壹／一　那靈追述佳偶的美德（1–3節）"
+  },
+  {
+   "group": "壹　得裝備作主工作中的工人",
+   "refs": [
+    "Song.7.4"
+   ],
+   "context": "作者在此節的頸項、眼睛和鼻子讀出意志的順從、心境以及敏銳的屬靈辨別。這裡原篇談到的辨別力，是工人整體裝備的一部分。",
+   "subtopic": "壹／一／1／ｄ　順從的意志、心境與敏銳辨別（4節）"
+  },
+  {
+   "group": "壹　得裝備作主工作中的工人",
+   "refs": [
+    "Song.7.5"
+   ],
+   "context": "原篇把頭及髮的圖像與為神而有的心思、奉獻及順從相聯，並以整幅佳偶美德的描繪說明同工的資格。",
+   "subtopic": "壹／一　美德的整體描繪（5節）"
+  },
+  {
+   "group": "壹　得裝備作主工作中的工人",
+   "refs": [
+    "Song.7.6",
+    "Song.7.7",
+    "Song.7.8",
+    "Song.7.9"
+   ],
+   "context": "良人加入稱讚。作者由佳偶的美麗、身量與香氣說到成熟生命帶給別人的供應。第9節上半屬本段，下半由佳偶接話。",
+   "subtopic": "壹／二　良人加入的話（6–9上）"
+  },
+  {
+   "group": "貳　與她的良人同工",
+   "refs": [],
+   "context": "原篇在第9節下半談同工的人也要成為彼此的享受，不只是共同辦事。",
+   "subtopic": "貳／一　盼望別人享受她所是（9下）",
+   "relatedRefs": [
+    "Song.7.9"
+   ]
+  },
+  {
+   "group": "貳　與她的良人同工",
+   "refs": [
+    "Song.7.10"
+   ],
+   "context": "佳偶確認自己屬於良人；作者據此說到同工是為滿足良人的願望。",
+   "subtopic": "貳／二　屬於良人（10節）"
+  },
+  {
+   "group": "貳　與她的良人同工",
+   "refs": [
+    "Song.7.11"
+   ],
+   "context": "走往田間、在村莊住宿，在原篇讀作工作向各處開放而不局限個人範圍。",
+   "subtopic": "貳／三　與良人同工（11節）"
+  },
+  {
+   "group": "貳　與她的良人同工",
+   "refs": [
+    "Song.7.12"
+   ],
+   "context": "作者將清早到葡萄園讀作為眾召會勤勞作工，使別人得幫助，並在工作中向良人獻愛。",
+   "subtopic": "貳／四　殷勤照顧眾召會（12節）"
+  },
+  {
+   "group": "貳　與她的良人同工",
+   "refs": [
+    "Song.7.13"
+   ],
+   "context": "原篇由香氣與果子說明同工時彼此的愛，以及愛中為良人留下的成果。",
+   "subtopic": "貳／五　同工中的相互之愛（13節）"
+  }
  ],
- notes:[{label:'主讀書報',sources:[['李常受《雅歌生命讀經》第九篇｜盼望被提','https://line.twgbr.org/life-study/22_9.html']]}]
+ "background": {
+  "title": "編者補充跨讀（非第八篇原讀經）",
+  "refs": [
+   "Lev.21.18",
+   "Gen.24.22",
+   "Gen.24.47",
+   "Phil.1.9",
+   "Phil.1.10",
+   "Heb.5.14"
+  ],
+  "context": "舊卡的跨讀保留：利21:18原敘祭司規例，不以身體狀況評斷屬靈；創24兩節為金鼻環經文；腓1:9–10及來5:14分別談愛裡的辨別和操練。這六節是編者並讀，不是第八篇主綱；其他原來源見下列補充來源。"
+ },
+ "notesLabel": "編者補充來源（另讀）",
+ "notes": [
+  {
+   "label": "雅歌 7:4（另讀同段）",
+   "sources": [
+    [
+     "《雅歌生命讀經》第八篇〈分擔主的工作〉",
+     "https://www.lsmchinese.org/lifestudy/ot/song08.html"
+    ],
+    [
+     "《雅歌中所描繪的生命與建造》第十三章〈得裝備與主同工〉",
+     "https://ministrydigest.twgbr.org/14zxmsysri/8026-0104/webpg/3-5-3.html"
+    ]
+   ]
+  },
+  {
+   "label": "利未記 21:18（編者跨讀）",
+   "sources": [
+    [
+     "《利未記生命讀經》第五十篇：塌鼻子",
+     "https://ministrydigest.twgbr.org/8026-0802/webpg/4-1-4.html"
+    ]
+   ]
+  },
+  {
+   "label": "創世記 24:22、47（編者跨讀）",
+   "sources": [
+    [
+     "《聖經恢復本》創世記 24 章（看 22 節註 1）",
+     "https://www.recoveryversion.com.tw/verse/1/24"
+    ],
+    [
+     "《創世記結晶讀經》綱要：金鼻環",
+     "https://churchinplano.org/mp3/PSRP/2013WT/2013-12-WT-Outlines-with-Verses-T.pdf#page=97"
+    ]
+   ]
+  },
+  {
+   "label": "腓立比書 1:9–10（編者跨讀）",
+   "sources": [
+    [
+     "《腓立比書生命讀經》第二篇〈在腓立比的召會〉",
+     "https://line.twgbr.org/life-study/50_2.html"
+    ]
+   ]
+  }
+ ]
 },
 {
- slug:'spiritual-discernment',
- title:'屬靈的嗅覺｜怎麼分辨更美的事？',
- aliases:'雅歌 7:4 鼻子 利巴嫩樓 塌鼻子 金鼻環 屬靈辨別 屬靈感覺 辨識 分辨 更美的事',
- intro:'以《雅歌生命讀經》第八篇為起點，從佳偶同工所需的辨別力，讀到這種感覺怎樣得著、怎樣操練。',
- readings:[
-  {group:'分擔主的工作，需要敏銳的辨別力',refs:['Song.7.4'],context:'這節描寫佳偶的美麗。《生命讀經》把朝向大馬色的利巴嫩樓讀作屬靈感覺高而敏銳，並把這種辨別力放在分擔主的工作所需的裝備裡。'},
-  {group:'從缺少感覺，到感覺被神得著',refs:['Lev.21.18'],context:'經文本身是在說祭司獻祭的規例。《利未記生命讀經》用塌鼻子的圖像說明事奉中缺少屬靈感覺，並非用人的身體狀況判斷他是否屬靈。'},
-  {group:'從缺少感覺，到感覺被神得著',refs:['Gen.24.22','Gen.24.47'],context:'僕人先拿出金鼻環，後來回述怎樣戴上。《恢復本》24:22 註 1 把金鼻環讀作嗅覺的功用被神聖性情得著。'},
-  {group:'辨別力在愛裡增多，也要反覆操練',refs:['Phil.1.9','Phil.1.10','Heb.5.14'],context:'腓立比書把辨別放在愛的增長裡，為了分辨更美的事；希伯來書再讓人看見，能分辨好壞的感官是反覆使用、操練出來的。'}
- ],
- notes:[
-  {label:'雅歌 7:4',sources:[['《雅歌生命讀經》第八篇〈分擔主的工作〉','https://www.lsmchinese.org/lifestudy/ot/song08.html'],['《雅歌中所描繪的生命與建造》第十三章〈得裝備與主同工〉','https://ministrydigest.twgbr.org/14zxmsysri/8026-0104/webpg/3-5-3.html']]},
-  {label:'利未記 21:18',sources:[['《利未記生命讀經》第五十篇：塌鼻子','https://ministrydigest.twgbr.org/8026-0802/webpg/4-1-4.html']]},
-  {label:'創世記 24:22、47',sources:[['《聖經恢復本》創世記 24 章（看 22 節註 1）','https://www.recoveryversion.com.tw/verse/1/24'],['《創世記結晶讀經》綱要：金鼻環','https://churchinplano.org/mp3/PSRP/2013WT/2013-12-WT-Outlines-with-Verses-T.pdf#page=97']]},
-  {label:'腓立比書 1:9–10',sources:[['《腓立比書生命讀經》第二篇〈在腓立比的召會〉','https://line.twgbr.org/life-study/50_2.html']]}
+ "slug": "seal",
+ "title": "第九篇｜盼望被提",
+ "aliases": "耶和華的烈焰 佳偶求良人用愛保守 印記 戳記 烈焰 眾水 洪水 愛如何 被比作 保守 耶和華的烈焰｜佳偶求良人用愛保守",
+ "intro": "從原篇所說的佳偶仍有肉體的難處，讀到她盼望蒙拯救，以及被提以前的各項經歷。",
+ "source": {
+  "name": "《雅歌生命讀經》第九篇〈盼望被提〉",
+  "credit": "李常受｜《雅歌生命讀經》第九篇",
+  "href": "https://line.twgbr.org/life-study/22_9.html",
+  "scope": "讀經：雅歌 8:1–14（14節全列），依原三大綱及相關小節。"
+ },
+ "readings": [
+  {
+   "group": "壹　為她的肉體歎息",
+   "refs": [
+    "Song.8.1"
+   ],
+   "context": "原篇讀出成熟的佳偶仍為肉體的限制歎息，盼望這問題得終結。"
+  },
+  {
+   "group": "貳　盼望蒙拯救，脫離為肉體的歎息",
+   "refs": [
+    "Song.8.2",
+    "Song.8.3"
+   ],
+   "context": "作者把母家與良人的懷抱連到她盼望在天上與良人相遇，以及蒙恩成全。",
+   "subtopic": "貳／一　盼望在天上相遇（2–3節）"
+  },
+  {
+   "group": "貳　盼望蒙拯救，脫離為肉體的歎息",
+   "refs": [
+    "Song.8.4"
+   ],
+   "context": "良人囑咐不要催促；作者將之讀為不要打擾佳偶正當的被提盼望。",
+   "subtopic": "貳／二　不要叫醒（4節）"
+  },
+  {
+   "group": "參　被提之前",
+   "refs": [
+    "Song.8.5"
+   ],
+   "context": "原篇由靠良人上來讀出佳偶的倚靠，又由蘋果樹下的喚醒讀到她是蒙恩重生的人。第5節上下分兩小節，這裡全文只列一次。",
+   "subtopic": "參／一、二　靠良人與憑恩典得救（5節上下）"
+  },
+  {
+   "group": "參　被提之前",
+   "refs": [
+    "Song.8.6",
+    "Song.8.7"
+   ],
+   "context": "作者指出佳偶承認不能單靠自己站立，便求良人的愛與力量保守。烈焰和眾水等圖像在此用以說明這愛的堅強，試煉或財物不能代替。",
+   "subtopic": "參／三　求良人保守（6–7節）"
+  },
+  {
+   "group": "參　被提之前",
+   "refs": [
+    "Song.8.8"
+   ],
+   "context": "她關心年幼的小妹；原篇將此連到成全年幼信徒，使其愛基督並生命成熟。",
+   "subtopic": "參／四　關心年幼者（8節）"
+  },
+  {
+   "group": "參　被提之前",
+   "refs": [
+    "Song.8.9"
+   ],
+   "context": "作者將牆和門的比喻用來說明對人的成全：分別之人得建立，作入口之人得護衛。",
+   "subtopic": "參／五　成全牆與門（9節）"
+  },
+  {
+   "group": "參　被提之前",
+   "refs": [
+    "Song.8.10"
+   ],
+   "context": "原篇由她自述為牆及塔，讀作分別、信和愛，以及在良人眼中得平安。",
+   "subtopic": "參／六　牆與塔（10節）"
+  },
+  {
+   "group": "參　被提之前",
+   "refs": [
+    "Song.8.11",
+    "Song.8.12"
+   ],
+   "context": "葡萄園與成果的安排，在作者讀法中指出主是工作的主人，佳偶只是有分於其中。",
+   "subtopic": "參／七　有分於主的工作（11–12節）"
+  },
+  {
+   "group": "參　被提之前",
+   "refs": [
+    "Song.8.13"
+   ],
+   "context": "她求良人讓她聽見祂的聲音；原篇把這祈求放在佳偶與他人一起工作之時。",
+   "subtopic": "參／八　求聽良人的聲音（13節）"
+  },
+  {
+   "group": "參　被提之前",
+   "refs": [
+    "Song.8.14"
+   ],
+   "context": "原篇末了以佳偶求良人快來，帶到她盼望祂再來並設立國的願望。",
+   "subtopic": "參／九　求良人快來（14節）"
+  }
  ]
 }
 ];
@@ -381,7 +663,7 @@ function textFirstTheme(m){
  e.append(h('h2',m.title));
  if(m.source){
   const source=h('div',null,'theme-note-row theme-source-front');
-  source.append(h('p',m.source.credit),link('出版方原篇：'+m.source.name,m.source.href),h('p',m.source.scope,'word-index-source'));
+  source.append(h('p',m.source.credit),link('出版方原篇：'+m.source.name,m.source.href),h('p',m.source.scope+' 導讀依原篇整理，非逐字原文。','word-index-source'));
   e.append(source);
  }
  let last=null,section=null;
@@ -389,9 +671,10 @@ function textFirstTheme(m){
   if(r.group!==last){section=h('section',null,'theme-reading-section');section.append(h('h3',r.group));e.append(section);last=r.group;}
   const row=h('div',null,'theme-reading-row');
   if(m.source){
+   if(r.subtopic)row.append(h('h4',r.subtopic));
    if(r.refs.length)row.append(themePassages(r.refs));
    if(r.relatedRefs?.length){const line=h('p','對照前文：','word-index-source');for(const key of r.relatedRefs)line.append(link(refTitle(key),bibleVerseHref(key)));row.append(line);}
-   row.append(h('p','書報白話導讀：'+r.context));
+   row.append(h('p',r.context));
   }else row.append(themePassages(r.refs),h('p',r.context));
   section.append(row);
  }
@@ -408,7 +691,7 @@ function textFirstTheme(m){
    if(n.sources?.length){const links=h('ul',null,'theme-source-links');for(const [name,href] of n.sources){const li=h('li');li.append(link(name,href));links.append(li);}row.append(links);}
    body.append(row);
   }
-  const more=details(m.notes.some(n=>n.sources?.length)?'書報與註解':'補充圖解',body);more.className='theme-study-notes';e.append(more);
+  const more=details(m.notesLabel||(m.notes.some(n=>n.sources?.length)?'書報與註解':'補充圖解'),body);more.className='theme-study-notes';e.append(more);
  }
  const here='./study.html#theme.'+m.slug;
  e.append(actions('theme.'+m.slug,m.title,here),link('看全部主題','#theme'));view.append(e);
