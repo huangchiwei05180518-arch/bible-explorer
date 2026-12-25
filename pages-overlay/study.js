@@ -1441,6 +1441,7 @@ const belongOfficialOriginalNotes=[{"chapter":2,"verse":16,"note":"1","source":"
 // Determine disclosure availability from the same source records and match fields as the renderer.
 const gardenOfficialOriginalNotes=[{"chapter":4,"verse":12,"note":"2","source":"https://recoveryversion.com.tw/verse/22/4#verse-12","text":"藉著她在基督的升天裏生活，在復活裏作新造，使她在生命裏長大，並藉著生命而被變化，基督這變化過的新婦就在基督生命的豐富裏成熟，使她成為四樣事物：滿足基督的園子；（四12～五1，六2～3；）神的居所及其保障；（六4上；）天上的光體作宇宙的光；（六10上；）以及威武的軍隊，就是團體的得勝者—書拉密女。（六4下，10下，13與註。）這裏的園子是關鎖的，其中有禁閉的井和封閉的泉，作基督私有的享受；這指明我們這些有心尋求基督的信徒，在經歷基督的事上，必須有一些私下、隱藏、禁閉、封閉、只為著基督的東西。井是生命的靈，在啟二二1顯為生命水的河。泉是井的源頭，就是神的寶座。","correspondingLife":"https://line.twgbr.org/life-study/22_4.html"},{"chapter":4,"verse":13,"note":"1","source":"https://recoveryversion.com.tw/verse/22/4#verse-13","text":"希伯來文， pardes， 帕底斯，意，封閉的園子；樂園（paradise）為其近似辭。在基督對佳偶的享受裏，她是關鎖的園，生長各種不同顏色的植物，作內裏生命不同的彰顯，也生長許多不同香味的植物，作成熟生命豐富的彰顯。（13～14。）這成了佳偶對主所顯的美麗。現今基督的佳偶在生命上是豐富的，產生果子滋養並復甦人，發出甜美的香氣，並展現美麗的色彩，作基督的享受。","correspondingLife":"https://line.twgbr.org/life-study/22_4.html"},{"chapter":4,"verse":15,"note":"1","source":"https://recoveryversion.com.tw/verse/22/4#verse-15","text":"園中的泉，以及賜生命之靈活水的井，（約七38～39，）乃是從復活與升天生命（利巴嫩）流下來的溪水。泉和井從得勝者流出來，從他們的所是和他們的所在流出來。","correspondingLife":"https://line.twgbr.org/life-study/22_4.html"},{"chapter":4,"verse":16,"note":"1","source":"https://recoveryversion.com.tw/verse/22/4#verse-16","text":"基督的佳偶要艱難的環境（北風）和美好的環境（南風，）都作工在她這園子，好使其中的香氣散發出來。她求她的良人進到她這園子裏，享受其佳美的果子。","correspondingLife":"https://line.twgbr.org/life-study/22_4.html"},{"chapter":5,"verse":1,"note":"2","source":"https://recoveryversion.com.tw/verse/22/5#verse-1","text":"這裏新郎基督（就是神聖三一裏的子）回應，並且邀請祂親愛的“朋友們，”就是父神和靈神，與祂一同享受祂的園子，就是祂的佳偶。不僅如此，祂也下到香花畦，在眾園（佳偶和其他愛基督的人）中牧放群羊，採百合花。（六2。）","correspondingLife":"https://line.twgbr.org/life-study/22_4.html"},{"chapter":6,"verse":2,"note":"1","source":"https://recoveryversion.com.tw/verse/22/6#verse-2","text":"在尋求別人幫助之後，她知道她的良人乃是在她這作主園子者裏面，也是在那作主香花畦者，就是所有別的信徒裏面，在她和別的信徒（主的眾園子）裏牧放群羊，並聚集純潔信靠的人（百合花。）基督的園子乃是在我們靈裏。我們若活在靈裏，我們的靈就成為園子，長出一切美麗、屬靈、神聖並屬天的事物；這些對祂乃是甘甜的。","correspondingLife":"https://line.twgbr.org/life-study/22_6.html"}];
 const gardenOfficialLifeStudy=[{"lesson":4,"section":"II.3.3","verse":"4:12-15","url":"https://line.twgbr.org/life-study/22_4.html","blocks":[{"type":"section-heading","text":"３　祂看她是關鎖的園，禁閉的井，封閉的泉源"},{"type":"paragraph","text":"『我妹子，我新婦，乃是關鎖的園，禁閉的井，封閉的泉源。』（12。）主看她不是敞開、公開的，乃是關鎖的園，禁閉的井，封閉的泉源。"},{"type":"subheading","text":"ａ　關鎖的園，生長各種不同顏色、不同香味的植物"},{"type":"paragraph","text":"『你所種的是石榴的果園，有上好的果子，並有鳳仙花和哪噠樹；有哪噠和番紅花，菖蒲和肉桂，並各樣乳香木，沒藥和沉香，並一切主要的香品。』（13～14。）在主對她的享受裡，她是關鎖的園，生長各種不同顏色的植物，作內裡生命不同的彰顯，也生長許多不同香味的植物，作成熟生命豐富的彰顯。"},{"type":"subheading","text":"ｂ　園中封閉的泉源和禁閉的井，湧流如同活水井"},{"type":"paragraph","text":"『你是園中的泉，活水的井，從利巴嫩流下來的溪水。』（15。）祂看她是園中封閉的泉源和禁閉的井，湧流如同賜生命之靈的活水井，也如同復活生命的溪水。"}]},{"lesson":4,"section":"III.1-2","verse":"4:16-5:1","url":"https://line.twgbr.org/life-study/22_4.html","blocks":[{"type":"section-heading","text":"一　新婦的回答"},{"type":"paragraph","text":"十六節是新婦的回答：『北風阿，興起；南風阿，吹來！吹在我的園內，使其中的香氣發出來；願我的良人進入自己園裡，喫他最佳的果子。』她要艱難的環境（北風）和美好的環境（南風）都在她這園子裡作工，好使其中的香氣散佈。她求她的良人進到她這園子裡，享受其最佳的果子。我們都該看自己是基督的園子，生產果子給祂享受。"},{"type":"section-heading","text":"二　良人的答應"},{"type":"paragraph","text":"『我妹子，我新婦，我進了我的園中，採了我的沒藥和香料，喫了我的蜜房和蜂蜜，喝了我的酒和奶。朋友們，請喫，親愛的，請喝，且多多的喝。』（五1。）這裡良人答應，也邀請祂親愛的『朋友們』，就是三一神，來喫喝，且多多的喝，與祂一同享受她。"}]},{"lesson":6,"section":"I.10.1","verse":"6:2","url":"https://line.twgbr.org/life-study/22_6.html","blocks":[{"type":"section-heading","text":"１　知道她的良人乃是在她這作主園子者裡面"},{"type":"paragraph","text":"『我的良人下到自己的園中，下到香花畦，在眾園內牧養群羊，採百合花。』（2。）女子在尋求別人幫助之後，知道她的良人乃是在她這作主園子者裡面，也是在那作主香花畦者，就是所有別的信徒裡面，在她和別的信徒，就是主的眾園內牧養，並聚集純潔信靠的人。"},{"type":"paragraph","text":"基督的園子乃是在我們的靈裡。在我們的靈裡，我們生長一切美麗、屬靈、神聖、並屬天的事物，這些對祂是甘甜的。我們惟有活在我們的靈裡，纔有可能這樣發生。信徒最寶貴的事就是活在靈裡。我們若活在我們的靈裡，我們的靈就成為園子。主在餧養、牧養、並牧放我們，使我們生長各種香料和香品，以滿足祂。"}]}];
+const scentOfficialLifeStudy={"lesson":2,"section":"III.5","verse":"1:13-14; focus 1:13","url":"https://line.twgbr.org/life-study/22_2.html","blocks":[{"type":"section-heading","text":"五　她私下的懷抱著愛和信，享受祂的死﹔她也公開的在那作救贖泉源之基督的眾召會中，享受祂的復活"},{"type":"paragraph","text":"『我以我的良人為一袋沒藥，夜裡藏在我胸懷間。我以我的良人為一束鳳仙花，在隱基底的葡萄園中。』（歌一13～14。）在這兩節裡我們看見，她私下的（夜裡）懷抱著愛和信（胸懷－提前一14，帖前五8），享受祂的死（一袋沒藥）。每個愛基督的人都滿了信和愛，並用信和愛懷抱祂。不但如此，她也公開的在那作救贖泉源（隱基底－『羔羊的泉源』）之基督的眾召會（葡萄園）中，享受基督的復活（一束鳳仙花）。在眾召會中，基督生長如成束的鳳仙花。在眾召會中也有救贖的泉源。召會不斷被基督救贖的泉源所滋潤。由此我們看見，我們屬靈生活的主要部分與召會生活有關。"}]};
 function crossHasInlineOriginal(r){
  const sourceKeys=new Set((r.study?.interpretations||[]).flatMap(([,copy,sources])=>sources.map(([,source])=>source)));
  const has=(records,key)=>records.some(record=>sourceKeys.has(record[key]));
@@ -1449,6 +1450,7 @@ function crossHasInlineOriginal(r){
  if(r.id==='find')return has(findOfficialOriginalNotes,'sourceCode')||sourceKeys.has(findOfficialLifeStudy.url);
  if(r.id==='belong')return has(belongOfficialOriginalNotes,'correspondingLife')||has(belongOfficialLifeStudy,'url');
  if(r.id==='garden')return has(gardenOfficialOriginalNotes,'correspondingLife')||has(gardenOfficialLifeStudy,'url');
+ if(r.id==='scent')return sourceKeys.has(scentOfficialLifeStudy.url);
  return false;
 }
 function renderCrossStudy(e,r){
@@ -1470,7 +1472,7 @@ function renderCrossStudy(e,r){
   if(i)e.append(document.createTextNode('　'));
   e.append(link(caption,href));
  }
- e.append(h('h3',crossHasInlineOriginal(r)?'註解與書報（原文可展開）':'再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註與三處書報指定段落原文已收錄，可逐段展開。':r.id==='vineyards'?'以下保留原有摘要與出處。既定三處書報原段已收錄；本卡新增三處必要恢復本官版原註來源及原文，可逐項展開。歌 1:6 註1 與本類主題無關，歌 8:12 官版無數字註號；紙本印次未證。':r.id==='find'?'以下保留原有摘要與出處。既定八處恢復本官版原註與書報相關段落原文已收錄，可逐項展開。歌 5:5 註1 轉讀沒藥詞卡；歌 3:5 另在等待卡，不重複刊載。歌 5:6–7 官版無數字註號（紙本印次未證）。':r.id==='belong'?'以下保留原有摘要與出處。三處既定書報相關段落原文已收錄，並新增兩處必要恢復本官版原註來源及原文，可逐項展開。歌 7:10 官版無數字註號（僅串珠 a；紙本印次未證）。':r.id==='garden'?'已收錄既有兩處生命讀經來源的相關段落，以及新增六則有關的恢復本原註，可分開展讀。歌 4:12、5:1 的註 1 僅指向其他註解，未重刊；4:14 官版僅有串珠，沒有數字註號。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
+ e.append(h('h3',crossHasInlineOriginal(r)?'註解與書報（原文可展開）':'再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註與三處書報指定段落原文已收錄，可逐段展開。':r.id==='vineyards'?'以下保留原有摘要與出處。既定三處書報原段已收錄；本卡新增三處必要恢復本官版原註來源及原文，可逐項展開。歌 1:6 註1 與本類主題無關，歌 8:12 官版無數字註號；紙本印次未證。':r.id==='find'?'以下保留原有摘要與出處。既定八處恢復本官版原註與書報相關段落原文已收錄，可逐項展開。歌 5:5 註1 轉讀沒藥詞卡；歌 3:5 另在等待卡，不重複刊載。歌 5:6–7 官版無數字註號（紙本印次未證）。':r.id==='belong'?'以下保留原有摘要與出處。三處既定書報相關段落原文已收錄，並新增兩處必要恢復本官版原註來源及原文，可逐項展開。歌 7:10 官版無數字註號（僅串珠 a；紙本印次未證）。':r.id==='garden'?'已收錄既有兩處生命讀經來源的相關段落，以及新增六則有關的恢復本原註，可分開展讀。歌 4:12、5:1 的註 1 僅指向其他註解，未重刊；4:14 官版僅有串珠，沒有數字註號。':r.id==='scent'?'已收錄生命讀經第二篇參五的原文；其餘兩處書報與相關原註連到唯一收錄處，不重貼原文。歌 1:3 註1針對眾童女，不作香氣的註解。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
  for(const [label,copy,sources] of study.interpretations){
   const group=h('div'),citations=h('ul');
   for(const [name,source] of sources){
@@ -1482,6 +1484,8 @@ function renderCrossStudy(e,r){
    if(r.id==='find'&&source==='5_5'){
     ref.className='find-myrrh-original-transfer';ref.append(link('雅歌 5:5 註1（原來來源位轉讀沒藥詞卡原註）','./study.html#words.myrrh.Song'));citations.append(ref);continue;
    }
+   if(r.id==='scent'&&source==='https://line.twgbr.org/life-study/22_4.html'){ref.className='scent-original-source-transfer';ref.append(link(name+'（轉讀園子：貳三3a 原文）','#cross.garden~ls4-3a'));citations.append(ref);continue;}
+   if(r.id==='scent'&&source==='https://line.twgbr.org/life-study/22_8.html'){ref.className='scent-original-source-transfer';ref.append(link(name+'（轉讀風茄：貳五首段原文）','#words.mandrake~ls8-5'));citations.append(ref);continue;}
    ref.append(link(name.replace(/（Monterey Park 召會轉載）$/,'')+(isBookReport?'（外部：臺灣福音書房）':'（外部：Monterey Park 召會轉載）'),href));citations.append(ref);
   }
   if(r.id==='vineyards'){
@@ -1601,6 +1605,20 @@ function renderCrossStudy(e,r){
     details.append(excerpt,h('p','來源：臺灣福音書房線上《生命讀經》相關小節；紙本印次未核。','muted'));group.append(details);
    }
   }
+  if(r.id==='scent'){
+   if(sources.some(([,url])=>url===scentOfficialLifeStudy.url)){
+    const life=scentOfficialLifeStudy,details=h('details',null,'scent-official-life-original');details.dataset.lifeRef='Song.LS2.III.5';
+    details.append(h('summary','原文｜《雅歌生命讀經》第2篇｜參五（歌 1:13-14）'));
+    const excerpt=h('div',null,'scent-official-life-blocks');excerpt.style.minWidth='0';excerpt.style.maxWidth='100%';excerpt.style.overflowWrap='anywhere';
+    for(const block of life.blocks){const node=h(block.type==='section-heading'?'h5':'p',block.text);node.dataset.originalBlockType=block.type;node.style.whiteSpace='pre-wrap';node.style.overflowWrap='anywhere';excerpt.append(node);}
+    details.append(excerpt,h('p','來源：臺灣福音書房線上《生命讀經》相關小節；紙本印次未核。','muted'));group.append(details);
+   }
+   const transfers=h('div',null,'scent-original-transfer');
+   if(sources.some(([,url])=>url===scentOfficialLifeStudy.url))transfers.append(link('原註轉讀｜雅歌 1:13 註1','#words.myrrh.Song~myrrh-1-13'));
+   if(sources.some(([,url])=>url==='https://line.twgbr.org/life-study/22_4.html'))transfers.append(link('原註轉讀｜雅歌 4:13 註1','#cross.garden~garden-4-13'),document.createTextNode(' '),link('原註轉讀｜雅歌 5:5 註1','#words.myrrh.Song~myrrh-5-5'));
+   if(sources.some(([,url])=>url==='https://line.twgbr.org/life-study/22_8.html'))transfers.append(link('原註轉讀｜雅歌 7:13 註1','#words.mandrake~mandrake-7-13'));
+   if(transfers.childNodes.length)group.append(transfers);
+  }
   e.append(group);
  }
  e.append(h('h3',prefs.answerHeading||'對照結論'),h('p',study.answer),
@@ -1670,6 +1688,9 @@ view.addEventListener('click',event=>{
 function render(scroll=true){
  const hash=location.hash.slice(1)||'find',dot=hash.indexOf('.');let mode=dot<0?hash:hash.slice(0,dot);
  let arg=dot<0?'':hash.slice(dot+1);try{arg=decodeURIComponent(arg);}catch{arg='';}
+ const originalJumps={'cross.garden~ls4-3a':'[data-life-subsection="Song.LS4.II.3.3a"]','cross.garden~garden-4-13':'[data-original-ref="Song.4.13.note1"]','words.mandrake~ls8-5':'[data-life-ref="Song.LS8.II.5"]','words.mandrake~mandrake-7-13':'[data-note-ref="Song.7.13.1"]','words.myrrh.Song~myrrh-1-13':'[data-note-ref="Song.1.13.1"]','words.myrrh.Song~myrrh-5-5':'[data-note-ref="Song.5.5.1"]'};
+ const originalJump=originalJumps[mode+'.'+arg];if(originalJump)arg=arg.split('~')[0];
+
  if(mode==='group'){
   // Old bookmarks and saved cards still open the regular topic with the same slug.
   mode='theme';if(arg!==songSixSlug&&arg!==callLordSlug&&arg!==salvationSlug&&!motifs.some(m=>m.slug===arg))arg='';
@@ -1692,6 +1713,8 @@ function render(scroll=true){
   if(shortfall>0)view.style.minHeight=(view.offsetHeight+shortfall)+'px';
   window.scrollTo({top,behavior:'instant'});
  }else if(scroll&&!stayedOnMap)window.scrollTo({top:0,behavior:'instant'});
+ if(originalJump)requestAnimationFrame(()=>{const target=view.querySelector(originalJump);if(!target)return;for(let e=target;e&&e!==view;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;const focus=target.tagName==='DETAILS'?target.querySelector('summary'):target;if(focus){if(focus.tagName!=='SUMMARY')focus.tabIndex=-1;focus.focus({preventScroll:true});}target.scrollIntoView({block:'center',behavior:'instant'});});
+
 }
 window.addEventListener('hashchange',render);render(false);
 })();
