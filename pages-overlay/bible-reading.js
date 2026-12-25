@@ -19,7 +19,9 @@ function updateReaderUi(lang) {
  function set(selector, zh, eng) {const el=document.querySelector(selector);if(el)el.textContent=en?eng:zh;}
  function label(selector,zh,eng){const el=document.querySelector(selector);if(el)el.setAttribute('aria-label',en?eng:zh);}
  set('.skip','跳到內容','Skip to content');
- set('.reading-home-link','回探索目錄','Back to explorer');
+ set('.reading-home-link','回探索目錄','Back to explorer (Chinese)');
+ const brand=document.querySelector('header .brand'),brandTail=brand?.querySelector('span');
+ if(brandTail&&brand.firstChild?.nodeType===Node.TEXT_NODE){brand.firstChild.nodeValue=en?'Bible ':'聖經';brandTail.textContent=en?'Explorer':'探索館';if(en)brand.setAttribute('aria-label','Bible Explorer home (Chinese)');else brand.removeAttribute('aria-label');}
  set('.bible-intro h1','讀聖經','Read the Bible');
  set('.bible-intro p:not(.kicker)','舊約 39 卷、新約 27 卷。可按書卷翻讀，或直接跳到指定經節。','Browse the 39 Old Testament and 27 New Testament books, or go to a verse.');
  set('#bible-editions span','正文與陪讀','Bible and companion reading');
@@ -4502,7 +4504,7 @@ async function show(b,c,v=0,{historyMode='push',focus=false,openCompanion=false,
    if(b.code==='Song'&&c===7&&n===4){
     const related=document.createElement('div'),topic=document.createElement('a');
     related.className='bible-verse-topic';topic.href='./study.html?from=song7-4-text#theme.spiritual-discernment';
-    topic.textContent='主題｜屬靈的嗅覺';related.append(topic);out.append(related);
+    topic.textContent=lang==='en'?'Topic (Chinese) | Spiritual sense of smell':'主題｜屬靈的嗅覺';related.append(topic);out.append(related);
    }
   });
   id('bible-verses').replaceChildren(out);const companion=renderCompanion(b,c,openQuestion,lang);relatedLinks(b,c);
