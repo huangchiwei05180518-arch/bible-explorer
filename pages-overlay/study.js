@@ -1414,6 +1414,7 @@ const crossStudyPresentation={
   answerHeading:'所以，三次各接在哪裡？'
  }
 };
+const waitOfficialOriginalNotes=[{"chapter":2,"verse":7,"note":1,"source":"https://recoveryversion.com.tw/verse/22/2#verse-7","text":"基督看祂的佳偶是個容易受驚動的人（羚羊或田野的母鹿，）所以鄭重的囑咐愛管閒事的信徒（耶路撒冷的眾女子）不要把她從目前安息在基督裏的經歷中叫醒。在她基督徒的生活中，她達到了一個目標，就是在基督裏安息並經歷基督，且在召會生活裏得著滿足。主允許她留在安息裏，等她自己樂意對主有第二次的追求（等她自己情願。）"},{"chapter":3,"verse":5,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-5","text":"基督在此囑咐愛管閒事的信徒（耶路撒冷的眾女子，）在基督的佳偶蒙拯救脫離己，脫離因內顧自己而有的孤立，且進入與基督隱密的交通之後，不要把她從這種對基督的經歷裏叫醒，等她樂意對基督有下一次的經歷（等她自己情願。）"},{"chapter":8,"verse":4,"note":1,"source":"https://recoveryversion.com.tw/verse/22/8#verse-4","text":"她的良人囑咐好管閒事的信徒（耶路撒冷的眾女子，）不要從她對被提的正當盼望中叫醒她，直等她醒在祂面前的時候，就是她在被提時面對面遇見祂的時候。"}];
 function renderCrossStudy(e,r){
  const study=r.study,prefs=crossStudyPresentation[r.id]||{},pair=h('div',null,'look-diff');
  const minSize=study.stages.length===3?'13.5rem':'20rem';
@@ -1433,14 +1434,28 @@ function renderCrossStudy(e,r){
   if(i)e.append(document.createTextNode('　'));
   e.append(link(caption,href));
  }
- e.append(h('h3','再讀註解與書報摘要'),h('p','以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
+ e.append(h('h3','再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註已收錄；書報相關原文尚未補齊。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
  for(const [label,copy,sources] of study.interpretations){
   const group=h('div'),citations=h('ul');
   for(const [name,source] of sources){
    const ref=h('li'),isBookReport=source.startsWith('https:'),href=isBookReport?source:'https://churchinmontereypark.org/Docs/RecoveryBible/foot/22_'+source+'.htm';
    ref.append(link(name.replace(/（Monterey Park 召會轉載）$/,'')+(isBookReport?'（外部：臺灣福音書房）':'（外部：Monterey Park 召會轉載）'),href));citations.append(ref);
   }
-  group.append(h('h4',label),h('p',copy),citations);e.append(group);
+  group.append(h('h4',label),h('p',copy),citations);
+  if(r.id==='wait'){
+   const original=waitOfficialOriginalNotes.find(n=>sources.some(([,url])=>url===n.source));
+   if(original){
+    const details=h('details',null,'wait-official-original');
+    details.dataset.originalRef='Song.'+original.chapter+'.'+original.verse+'.note'+original.note;
+    details.append(h('summary','原文｜《恢復本》雅歌 '+original.chapter+':'+original.verse+' 註 '+original.note));
+    const quote=h('p',original.text);
+    quote.className='wait-official-original-text';
+    quote.style.whiteSpace='pre-wrap';quote.style.overflowWrap='anywhere';quote.style.minWidth='0';
+    details.append(quote,h('p','出處：出版方恢復本官方網頁（上方既有註 1 來源鏈結）；紙本印次未證。','muted'));
+    group.append(details);
+   }
+  }
+  e.append(group);
  }
  e.append(h('h3',prefs.answerHeading||'對照結論'),h('p',study.answer),
   actions('cross.'+r.id,r.title,'./study.html#cross.'+r.id),link('看全部對讀線索','#cross'));
