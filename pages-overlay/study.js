@@ -1432,6 +1432,7 @@ const crossStudyPresentation={
 };
 const waitOfficialOriginalNotes=[{"chapter":2,"verse":7,"note":1,"source":"https://recoveryversion.com.tw/verse/22/2#verse-7","text":"基督看祂的佳偶是個容易受驚動的人（羚羊或田野的母鹿，）所以鄭重的囑咐愛管閒事的信徒（耶路撒冷的眾女子）不要把她從目前安息在基督裏的經歷中叫醒。在她基督徒的生活中，她達到了一個目標，就是在基督裏安息並經歷基督，且在召會生活裏得著滿足。主允許她留在安息裏，等她自己樂意對主有第二次的追求（等她自己情願。）"},{"chapter":3,"verse":5,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-5","text":"基督在此囑咐愛管閒事的信徒（耶路撒冷的眾女子，）在基督的佳偶蒙拯救脫離己，脫離因內顧自己而有的孤立，且進入與基督隱密的交通之後，不要把她從這種對基督的經歷裏叫醒，等她樂意對基督有下一次的經歷（等她自己情願。）"},{"chapter":8,"verse":4,"note":1,"source":"https://recoveryversion.com.tw/verse/22/8#verse-4","text":"她的良人囑咐好管閒事的信徒（耶路撒冷的眾女子，）不要從她對被提的正當盼望中叫醒她，直等她醒在祂面前的時候，就是她在被提時面對面遇見祂的時候。"}];
 const waitOfficialLifeStudy=[{"lesson":2,"section":"IV.2","verse":"2:7","url":"https://line.twgbr.org/life-study/22_2.html","blocks":[{"type":"section-heading","text":"二　祂顧到她在祂裡面的安息"},{"type":"paragraph","text":"『耶路撒冷的眾女兒阿，我指著羚羊，或田野的母鹿，囑咐你們，不要驚動，不要叫醒我的佳偶，等她自己情願。』（歌二７。）這裡我們看見，祂顧到她在祂裡面的安息。"},{"type":"subheading","text":"１　祂看她是一個容易受驚動的人"},{"type":"paragraph","text":"祂看她是一個容易受驚動的人（羚羊或田野的母鹿）。每個愛基督的人都是很容易受驚動的人。"},{"type":"subheading","text":"２　祂鄭重的囑咐愛管閒事的信徒"},{"type":"paragraph","text":"祂鄭重的吩咐（囑咐）愛管閒事的信徒（耶路撒冷的眾女兒）。在召會生活的聖徒中間，有好些愛管閒事的弟兄姊妹。他們關心別人的事，不關心自己需要愛主，並在神聖的生命裡長大。這樣愛管閒事的人，由耶路撒冷的眾女兒所表徵。"},{"type":"subheading","text":"３　不要把她從安息在基督裡的經歷中叫醒"},{"type":"paragraph","text":"祂囑咐人不要把她從安息在基督裡的經歷中叫醒。在她基督徒生活的經歷中，她達到了一個目標，就是在基督裡安息並經歷基督，且在召會生活裡得著滿足。基督暫時同意她的情形，不要任何人驚動她。這是愛基督的人基督徒生活第一階段的結束。"},{"type":"paragraph","text":"我們許多人能從經歷見證，情形的確是這樣。這時我們能說，『我安息在基督裡，我也享受基督。我被祂遮蔽，我也在祂裡面。祂的生命是我的床榻，祂的死與復活是遮蔽我的椽子。在召會生活這裡，基督的愛是在我以上展開的旗。我滿足了。』"},{"type":"subheading","text":"４　等她自己覺得樂意對主有第二次的追求"},{"type":"paragraph","text":"祂允許她留在安息裡，等她自己覺得樂意對主有第二次的追求（她自己情願）。我們來到下一段就會看見，基督不要祂的佳偶留在這第一階段。她需要進入基督的佳偶之基督徒生活的第二階段－經歷基督的十字架以破碎己的階段。基督的佳偶不該留在己裡，讓己成為中心，卻該藉著十字架經歷己的破碎。"}]},{"lesson":3,"section":"VI","verse":"3:5","url":"https://line.twgbr.org/life-study/22_3.html","blocks":[{"type":"section-heading","text":"陸　基督吩咐那些愛管閒事的信徒，不要把她叫醒"},{"type":"paragraph","text":"『耶路撒冷的眾女兒阿，我指著羚羊，或田野的母鹿，囑咐你們，不要驚動，不要叫醒我的佳偶，等她自己情願。』（歌三5。）這裡基督吩咐那些愛管閒事的信徒（耶路撒冷的眾女兒），不要把她從脫離自己，（就是因她往裡面看而被隔離的自己），而進到與祂隱密之交通這種對基督的經歷裡叫醒，等她覺得樂意對祂有下一次的經歷（她自己情願）。"}]},{"lesson":9,"section":"II.2","verse":"8:4","url":"https://line.twgbr.org/life-study/22_9.html","blocks":[{"type":"section-heading","text":"二　她的良人囑咐好管閒事的信徒，不要從她對被提的正當盼望中叫醒她"},{"type":"paragraph","text":"『耶路撒冷的眾女兒阿，我囑咐你們，不要驚動，不要叫醒我的佳偶，等她自己情願。』（八4。）她的良人囑咐好管閒事的信徒，不要從她對被提的正當盼望中叫醒她，直等她醒在祂面前的時候，就是她在被提時面對面遇見祂的時候。"}]}];
+const vineyardOfficialLifeStudy=[{"lesson":3,"section":"III.2","verse":"2:15","url":"https://line.twgbr.org/life-study/22_3.html","blocks":[{"type":"section-heading","text":"二　基督吩咐祂的佳偶，要留意她的乖僻、習慣、以及往自己裡面看；這些會毀壞那為著祂佳偶的復活"},{"type":"paragraph","text":"『要為我們擒拿狐狸，就是毀壞葡萄園的小狐狸，因為我們的葡萄正在開花。』（歌二15。）基督吩咐祂的佳偶，要留意她的乖僻、習慣、以及往自己裡面看（小狐狸）；這些會毀壞那為著祂佳偶的復活（我們的葡萄正在開花）。"},{"type":"paragraph","text":"毀壞葡萄園的小狐狸，表徵我們的乖僻、我們的習慣、以及我們的往自己裡面看，而葡萄園表徵召會生活。屬靈是好的，但屬靈常導致乖僻。幾乎每個屬靈的人都是乖僻的，都有某種乖僻的傾向。然而我們一旦變成乖僻的，就不再是屬靈的了。反之，我們會成為召會的難處。得拯救脫離乖僻的路，就是十字架。"}]},{"lesson":8,"section":"II.4","verse":"7:12","url":"https://line.twgbr.org/life-study/22_8.html","blocks":[{"type":"section-heading","text":"四　她與她的良人勤奮的工作，不是為她自己，乃是在眾召會裡"},{"type":"paragraph","text":"『我們清早起來，往葡萄園去看葡萄發芽開花沒有，石榴放蕊沒有；我在那裡要將我的愛給你。』（12。）她與她的良人勤奮的工作，不是為她自己，乃是在眾召會裡為著使別人發芽、開花、放蕊，在那裡她將她的愛獻給祂的良人。我們若這樣作工，別人就會得著許多幫助。"}]},{"lesson":9,"section":"III.7","verse":"8:11-12","url":"https://line.twgbr.org/life-study/22_9.html","blocks":[{"type":"section-heading","text":"七　在基督的工作中，祂是一切工作的主，基督的佳偶有分於這工作的一部分"},{"type":"paragraph","text":"『所羅門在巴力哈們有一葡萄園：他將這葡萄園交給看守的人，每人要為其中的果子，交一千舍客勒銀子。我自己的葡萄園在我面前。所羅門哪，一千舍客勒歸你，二百舍客勒歸看守果子的人。』（歌八11～12。）在基督的工作中，祂是一切工作的主（巴力哈們和葡萄園）。祂的佳偶有分於這工作的一部分（一個葡萄園），並將主所要求的（一千舍客勒）給主，並且她這與良人聯結的人，給她自己這看守果子（不是看守葡萄園）的人，二百舍客勒作賞賜。這指明我們的良人基督，乃是萬人的主，擁有一切，（徒十36，）我們這些愛祂的人，因著基督的恩典，（羅三24，）就是神愛的流出，（林後十三14，）白白的分享祂一切所有的。（林前三21～22。）但我們這些愛祂的人，仍然應當將我們該給的給祂－我們的良人，不是盡本分，乃是愛的事。（參加五13。）那作我們的良人，與我們聯結為一的基督，仍然喜歡將公義的賞賜，（提後四8，）賜給我們這些愛祂並與祂聯結為一的人。這含示我們的良人基督，為著我們剩餘的勞苦給我們賞賜，鼓勵我們在愛裡為祂忠信的勞苦；（參太二五20～23；）因此，這乃是公義的賞賜。"},{"type":"paragraph","text":"所羅門是偉大的主，有許多葡萄園，將葡萄園出租，好得著出產。看守葡萄園的人，要付給所羅門一千舍客勒。每個看守葡萄園的人，都有助手看守果子。每個看守葡萄園的人，必須付給看守果子的人二百舍客勒。我們也領受了一部分主的工作。照著主的要求，我們該付給祂一千舍客勒，就是將祂所要求的付給祂。因為我們沒有助手，我們這些看守葡萄園的人就能自己看守果子。因此，我們不是將二百舍客勒給別人，乃是給我們自己。這與主將二百舍客勒給我們作賞賜一樣。"},{"type":"paragraph","text":"今天，我們與主同工，祂要求我們付給祂一些東西。我們若忠信，就付出主所要求的。但我們仍有剩餘，這就成為我們的賞賜。"},{"type":"paragraph","text":"要滿足主在我們與祂同工上的要求，我們必須有些剩餘。主回來時，要根據這剩餘賞賜我們。照著馬太二十五章，主要求我們不但將祂所交付我們的給祂，也將祂所給我們的附上利息給祂。（26～27。）這利息就是剩餘。在這比喻裡，主對忠信的人說，『好，良善又忠信的奴僕，你在不多的事上既是忠信的，我要把許多事派你管理；進來享受你主人的快樂。』（21，23。）這是享受千年國作為主的賞賜。然而，在這比喻裡，沒有任何剩餘或利息的懶惰奴僕，要受管教和懲罰。（28～30。）"},{"type":"paragraph","text":"雅歌八章十一至十二節給我們看見，我們與主同工，必須超過祂所要求的。然後我們就會有剩餘，這將成為祂要給我們的公義賞賜。在提後四章七至八節保羅說，『那美好的仗我已經打過了，當跑的賽程我已經跑盡了，當守的信仰我已經守住了；從此以後，有公義的冠冕為我存留，就是主，那公義的審判者，在那日要賞賜我的。』這裡我們看見，賞賜不是照著主的恩典，乃是照著祂的公義。"}]}];
 function renderCrossStudy(e,r){
  const study=r.study,prefs=crossStudyPresentation[r.id]||{},pair=h('div',null,'look-diff');
  const minSize=study.stages.length===3?'13.5rem':'20rem';
@@ -1451,7 +1452,7 @@ function renderCrossStudy(e,r){
   if(i)e.append(document.createTextNode('　'));
   e.append(link(caption,href));
  }
- e.append(h('h3','再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註與三處書報指定段落原文已收錄，可逐段展開。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
+ e.append(h('h3','再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註與三處書報指定段落原文已收錄，可逐段展開。':r.id==='vineyards'?'以下保留原有摘要與出處。三處既定書報指定段落原文已收錄，可逐段展開。本卡原來未列恢復本原註來源，不以書報摘要冒充。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
  for(const [label,copy,sources] of study.interpretations){
   const group=h('div'),citations=h('ul');
   for(const [name,source] of sources){
@@ -1478,6 +1479,21 @@ function renderCrossStudy(e,r){
     details.dataset.lifeRef='Song.LS'+life.lesson+'.'+life.section;
     details.append(h('summary','原文｜《雅歌生命讀經》第'+life.lesson+'篇｜'+sections[life.section]+'（歌 '+life.verse+'）'));
     const excerpt=h('div',null,'wait-official-life-blocks');excerpt.style.minWidth='0';excerpt.style.maxWidth='100%';excerpt.style.overflowWrap='anywhere';
+    for(const block of life.blocks){
+     const tag=block.type==='section-heading'?'h5':block.type==='subheading'?'h6':'p';
+     const node=h(tag,block.text);node.dataset.originalBlockType=block.type;node.style.whiteSpace='pre-wrap';node.style.overflowWrap='anywhere';excerpt.append(node);
+    }
+    details.append(excerpt,h('p','出處：臺灣福音書房官方網頁（上方既有書報來源鏈結）；只收錄指定相關小節，不是全篇；紙本印次未證。','muted'));
+    group.append(details);
+   }
+  }
+  if(r.id==='vineyards'){
+   const sections={'III.2':'參二','II.4':'貳四','III.7':'參七'};
+   for(const life of vineyardOfficialLifeStudy.filter(x=>sources.some(([,url])=>url===x.url))){
+    const details=h('details',null,'vineyard-official-life-original');
+    details.dataset.lifeRef='Song.LS'+life.lesson+'.'+life.section;
+    details.append(h('summary','原文｜《雅歌生命讀經》第'+life.lesson+'篇｜'+sections[life.section]+'（歌 '+life.verse+'）'));
+    const excerpt=h('div',null,'vineyard-official-life-blocks');excerpt.style.minWidth='0';excerpt.style.maxWidth='100%';excerpt.style.overflowWrap='anywhere';
     for(const block of life.blocks){
      const tag=block.type==='section-heading'?'h5':block.type==='subheading'?'h6':'p';
      const node=h(tag,block.text);node.dataset.originalBlockType=block.type;node.style.whiteSpace='pre-wrap';node.style.overflowWrap='anywhere';excerpt.append(node);
