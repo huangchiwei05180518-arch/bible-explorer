@@ -1438,6 +1438,16 @@ const findOfficialLifeStudy={"lesson":6,"section":"I.4-5","verse":"5:6-7","url":
 const findOfficialOriginalNotes=[{"chapter":3,"verse":1,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-1","text":"當她仍然在內顧自己的下沉光景中，她尋找她的良人，卻尋不見。","sourceCode":"3_1"},{"chapter":3,"verse":2,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-2","text":"至終，基督的佳偶別無選擇，只得答應基督的呼召；她決定從內顧自己的光景中起來，用天上耶路撒冷（這裏由地上的耶路撒冷城所豫表—來十二22）的方式（街道和寬闊處，）尋找她的良人。","sourceCode":"3_2"},{"chapter":3,"verse":3,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-3","text":"看守的人，表徵那些用天上耶路撒冷的方式，在屬靈上為神的子民儆醒的人。（來十三17。）","sourceCode":"3_3"},{"chapter":3,"verse":4,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-4","text":"她遇見她的良人後，就拉住祂，不讓祂走，直到領祂進入自己所藉以重生之恩典的靈（母家與內室）裏，而有隱密的交通。她出生於母家，成孕於母親的內室。母親就是恩典，（加四26，31與31註1，）母親的內室表徵那出於父並產生恩典的愛。（弗二4～5。）那靈將神的愛，並將基督的恩帶給我們；（林後十三14與註1一段、二段；）因此，那靈稱為恩典的靈。（來十29。）雖然基督的佳偶落到內顧自己的光景中，但有一天她醒悟過來，領悟自己雖是罪人，卻藉恩典得救。（弗二8。）這使她得著復甦。","sourceCode":"3_4"},{"chapter":5,"verse":2,"note":1,"source":"https://recoveryversion.com.tw/verse/22/5#verse-2","text":"這裏佳偶領悟她的舊人，就是外面的人，已經釘了十字架（我身睡臥—羅六6，）而她的新人，就是裏面的人，乃是活著的（我心卻醒—林後四16。）她聽見她的良人敲門，要她給祂開門，這時良人題醒她，良人被釘十字架前，夜裏在客西馬尼園所受的苦（祂的頭滿了露水，祂的頭髮有夜露滴落。）","sourceCode":"5_2"},{"chapter":5,"verse":3,"note":1,"source":"https://recoveryversion.com.tw/verse/22/5#verse-3","text":"她藉著十字架的對付，既已脫去了從前舊人（弗四22，西三9）的生活樣式（衣裳，）怎能再穿上呢？這需要她的良人再受釘十字架的苦。她既已蒙主救贖的血（約壹一7）洗淨（洗了，）怎能再玷污自己呢？這需要良人再受死的苦。這些是她拒絕良人呼召的原因。","sourceCode":"5_3"},{"chapter":5,"verse":4,"note":1,"source":"https://recoveryversion.com.tw/verse/22/5#verse-4","text":"她的良人從狹小的門孔裏，給她看見祂有釘痕的手，以致她動了心腸。這裏基督有釘痕的手題醒她，祂為她釘了十字架。","sourceCode":"5_4"},{"chapter":5,"verse":8,"note":1,"source":"https://recoveryversion.com.tw/verse/22/5#verse-8","text":"這指明尋求者失敗的感覺是如此的深，以致覺得連比她年幼的信徒（耶路撒冷的眾女子）都能幫助她。她囑咐她們要告訴她的良人，她因愛成病，她認為她的良人會稍微關心她對祂的愛。","sourceCode":"5_8"}];
 const belongOfficialLifeStudy=[{"lesson":3,"section":"IV.1","verse":"2:16","url":"https://line.twgbr.org/life-study/22_3.html","blocks":[{"type":"section-heading","text":"一　她知道基督屬她，她也屬基督，但基督並沒有與她同在"},{"type":"paragraph","text":"『我的良人屬我，我也屬他；他在百合花中牧放群羊。』（16。）她照著自己的感覺，知道基督屬她，她也屬基督，但基督並沒有與她同在，而是在餧養祂純潔、信靠的跟從者（在百合花中放牧群羊）。這時她與基督不是一的了。"}]},{"lesson":6,"section":"I.10.2","verse":"6:3","url":"https://line.twgbr.org/life-study/22_6.html","blocks":[{"type":"section-heading","text":"２　告訴她們，她屬她的良人"},{"type":"paragraph","text":"『我屬我的良人，我的良人也屬我；他在百合花中牧放群羊。』（3。）女子照著自己的信心告訴她們，她屬她的良人，她的良人也屬她，並且告訴她們，她的良人在餧養純潔並信靠祂的人。她這裡的話指明，她如今比她在二章十六節說話時，生命更為成熟。"}]},{"lesson":8,"section":"II.2","verse":"7:10b","url":"https://line.twgbr.org/life-study/22_8.html","blocks":[{"type":"section-heading","text":"二　她承認自己是屬於良人，為著滿足祂的願望"},{"type":"paragraph","text":"『我屬我的良人，他也戀慕我。』（10下。）這裡她承認自己是屬於良人，為著滿足祂的願望。"}]}];
 const belongOfficialOriginalNotes=[{"chapter":2,"verse":16,"note":"1","source":"https://recoveryversion.com.tw/verse/22/2#verse-16","text":"這裏基督的佳偶照著內裏的感覺，知道基督屬她，她也屬基督，但基督並沒有與她同在，乃是離開她去餧養祂純潔、信靠的跟從者（在百合花中牧放群羊。）這時佳偶與基督不是一，乃是分開的。她與基督之間有矛盾；佳偶只顧到自己的滿足，沒有顧到基督的旨意、目的或目標。","correspondingLife":"https://line.twgbr.org/life-study/22_3.html"},{"chapter":6,"verse":3,"note":"1","source":"https://recoveryversion.com.tw/verse/22/6#verse-3","text":"佳偶照著自己的信心告訴眾女子，她屬她的良人，她的良人也屬她；並且告訴她們，她的良人現今在餧養那些純潔並信靠祂的人（百合花。）她如今比她在二16說同樣的話時，生命更為成熟。（見二16註。）","correspondingLife":"https://line.twgbr.org/life-study/22_6.html"}];
+// Determine disclosure availability from the same source records and match fields as the renderer.
+function crossHasInlineOriginal(r){
+ const sourceKeys=new Set((r.study?.interpretations||[]).flatMap(([,copy,sources])=>sources.map(([,source])=>source)));
+ const has=(records,key)=>records.some(record=>sourceKeys.has(record[key]));
+ if(r.id==='wait')return has(waitOfficialOriginalNotes,'source')||has(waitOfficialLifeStudy,'url');
+ if(r.id==='vineyards')return has(vineyardOfficialOriginalNotes,'correspondingLife')||has(vineyardOfficialLifeStudy,'url');
+ if(r.id==='find')return has(findOfficialOriginalNotes,'sourceCode')||sourceKeys.has(findOfficialLifeStudy.url);
+ if(r.id==='belong')return has(belongOfficialOriginalNotes,'correspondingLife')||has(belongOfficialLifeStudy,'url');
+ return false;
+}
 function renderCrossStudy(e,r){
  const study=r.study,prefs=crossStudyPresentation[r.id]||{},pair=h('div',null,'look-diff');
  const minSize=study.stages.length===3?'13.5rem':'20rem';
@@ -1457,7 +1467,7 @@ function renderCrossStudy(e,r){
   if(i)e.append(document.createTextNode('　'));
   e.append(link(caption,href));
  }
- e.append(h('h3','再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註與三處書報指定段落原文已收錄，可逐段展開。':r.id==='vineyards'?'以下保留原有摘要與出處。既定三處書報原段已收錄；本卡新增三處必要恢復本官版原註來源及原文，可逐項展開。歌 1:6 註1 與本類主題無關，歌 8:12 官版無數字註號；紙本印次未證。':r.id==='find'?'以下保留原有摘要與出處。既定八處恢復本官版原註與書報相關段落原文已收錄，可逐項展開。歌 5:5 註1 轉讀沒藥詞卡；歌 3:5 另在等待卡，不重複刊載。歌 5:6–7 官版無數字註號（紙本印次未證）。':r.id==='belong'?'以下保留原有摘要與出處。三處既定書報相關段落原文已收錄，並新增兩處必要恢復本官版原註來源及原文，可逐項展開。歌 7:10 官版無數字註號（僅串珠 a；紙本印次未證）。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
+ e.append(h('h3',crossHasInlineOriginal(r)?'註解與書報（原文可展開）':'再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註與三處書報指定段落原文已收錄，可逐段展開。':r.id==='vineyards'?'以下保留原有摘要與出處。既定三處書報原段已收錄；本卡新增三處必要恢復本官版原註來源及原文，可逐項展開。歌 1:6 註1 與本類主題無關，歌 8:12 官版無數字註號；紙本印次未證。':r.id==='find'?'以下保留原有摘要與出處。既定八處恢復本官版原註與書報相關段落原文已收錄，可逐項展開。歌 5:5 註1 轉讀沒藥詞卡；歌 3:5 另在等待卡，不重複刊載。歌 5:6–7 官版無數字註號（紙本印次未證）。':r.id==='belong'?'以下保留原有摘要與出處。三處既定書報相關段落原文已收錄，並新增兩處必要恢復本官版原註來源及原文，可逐項展開。歌 7:10 官版無數字註號（僅串珠 a；紙本印次未證）。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
  for(const [label,copy,sources] of study.interpretations){
   const group=h('div'),citations=h('ul');
   for(const [name,source] of sources){
@@ -1577,7 +1587,7 @@ function cross(slug){
  section('跨章對讀','目前收錄《雅歌》。對照同一句話或意象在不同章出現時，前後的情境有什麼變化。');
  const route=window.SongCross.find(r=>r.id===slug);const set=route?[route]:window.SongCross;
  for(const r of set){const e=card();e.append(h('h2',r.title));
-  if(!route){e.append(h('p',r.lead||r.notes.map(x=>x[0]).join('、'),'muted'),link('看完整對讀','#cross.'+r.id));}
+  if(!route){e.append(h('p',r.lead||r.notes.map(x=>x[0]).join('、'),'muted'),link(crossHasInlineOriginal(r)?'查看對讀・原文可展開':'查看對讀','#cross.'+r.id));}
   else if(r.study){renderCrossStudy(e,r);}
   else{for(const [ref,note] of r.notes){const [c,v]=ref.split(':'),key='Song.'+c+'.'+v;e.append(h('p',note),verses([key]),link('回到雅歌 '+ref+' 的圖讀',hrefRef(key)));}e.append(actions('cross.'+r.id,r.title,'./study.html#cross.'+r.id),link('看全部對讀線索','#cross'));}
   if(route){const related=crossWords(r);if(related.length)e.append(h('h3','相關詞卡'),pill(related.map(row=>['詞卡｜'+row[1],wordRoute(row[0],wordOccurrences[row[0]]?'Song':null)])));}
