@@ -15,7 +15,7 @@
 <section class="browse-home" id="browse" aria-labelledby="browse-title">
  <h2 id="browse-title">目錄</h2>
  <p class="catalog-intro">選一張卡，就進入對應的閱讀或探索畫面。</p>
-<div class="catalog-local-search" data-local-search hidden><label>搜尋目錄　<input type="search" autocomplete="off" placeholder="例如：家譜、雅歌"></label><p data-search-count role="status"></p></div>
+<div class="catalog-local-search" data-local-search hidden><label>搜尋目錄　<input type="search" autocomplete="off" placeholder="例如：家譜、雅歌"></label><p data-search-count role="status"></p><p id="home-scripture-hymn-result" hidden>經節快速查找（首頁）｜<a href="./song-hymn/">願你吸引我（雅歌 1:1–4）</a></p></div>
  <section class="catalog-group" data-search-group><h3>讀經與信息</h3><ul class="catalog-grid">
   <li id="read"><span class="catalog-alias" id="scene"></span><span class="catalog-alias" id="song-chapters"></span><a class="catalog-card" href="./song.html#c1v1"><div class="catalog-card-art art-icon"><svg viewBox="0 0 240 112" aria-hidden="true" focusable="false"><use href="./catalog-art.svg#read"/></svg></div><div class="catalog-card-copy"><h4>互動讀經</h4><p>點一下插圖中的人物或意象，讀下方對應的經文。</p><span>《雅歌》全 8 章</span></div></a></li>
   <li id="scripture-studio"><a class="catalog-card" href="https://bible-studio.nchuee.chatgpt.site/reader/"><div class="catalog-card-art art-icon"><svg viewBox="0 0 240 112" aria-hidden="true" focusable="false"><use href="./catalog-art.svg#scripture-studio"/></svg></div><div class="catalog-card-copy"><h4>聖經研讀室</h4><p>逐詞研讀、切換語言、接著上次的進度讀。</p><span>原站｜逐詞研讀與讀經進度</span></div></a></li>
@@ -52,4 +52,21 @@
 </section>
 </div>
 <noscript><p>互動圖片需要 JavaScript。你也可以直接閱讀<a href="https://www.bible.com/bible/4230/SNG.2">恢復本雅歌 2 章</a>和<a href="https://www.bible.com/bible/4230/GEN.12">恢復本創世記 12 章</a>。</p></noscript>
-</main><footer>插圖與地圖是讀經輔助，不是額外經文。經文來源：<a href="https://recoveryversion.twgbr.org/verse/">臺灣福音書房《聖經恢復本》</a>。</footer></body></html>
+</main><footer>插圖與地圖是讀經輔助，不是額外經文。經文來源：<a href="https://recoveryversion.twgbr.org/verse/">臺灣福音書房《聖經恢復本》</a>。</footer><script id="home-scripture-hymn-prototype">
+document.addEventListener('DOMContentLoaded',()=>{
+ const box=document.querySelector('[data-local-search]'),input=box?.querySelector('input'),status=box?.querySelector('[data-search-count]'),result=document.getElementById('home-scripture-hymn-result');
+ if(!input||!status||!result)return;
+ input.addEventListener('input',()=>{
+  const s=input.value.normalize('NFKC').trim();
+  const match=s.match(/(\d+)\s*:\s*(\d+)(?:\s*[-–—~至]\s*(\d+))?/)||s.match(/(?:第\s*)?(\d+)\s*章\s*(?:第\s*)?(\d+)\s*(?:節)?(?:\s*[-–—~至]\s*(?:第\s*)?(\d+)\s*(?:節)?)?/);
+  const book=match?s.replace(match[0],'').replace(/\s+/g,''):'';
+  const chapter=match?Number(match[1]):0,from=match?Number(match[2]):0,to=match?Number(match[3]||match[2]):0;
+  const hit=book==='雅歌'&&chapter===1&&from>=1&&to>=from&&to<=4;
+  result.hidden=!hit;
+  if(hit){
+   const n=[...document.querySelectorAll('.catalog-grid>li')].filter(row=>!row.hidden&&row.getClientRects().length).length;
+   status.textContent=n?status.textContent+'；另找到 1 首經節詩歌（首頁快速查找）。':'找到 1 首經節詩歌（首頁快速查找）。';
+  }
+ });
+});
+</script></body></html>
