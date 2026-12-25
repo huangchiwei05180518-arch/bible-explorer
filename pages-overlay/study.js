@@ -616,11 +616,13 @@ function words(path){
   }
   if(!groups)e.append(h('h3','詞義與經文情境','word-meaning-title'));
   e.append(wordContextText(key,desc,'word-meaning'));
-  e.append(h('p',key==='mandrake'?'摘要與原文分開。本卡指定的恢復本原註與書報段落原文已收錄，可逐項展開。':key==='raisin'?'本卡指定書報段落原文已收錄。雅歌 2:5 恢復本官版無數字註號（僅串珠 a；紙本印次未證），不另列原註。':'本卡的註解與書報為摘要整理，並非逐字原文；相關原文尚未補齊。','muted'));
+  e.append(h('p',key==='mandrake'?'摘要與原文分開。本卡指定的恢復本原註與書報段落原文已收錄，可逐項展開。':key==='raisin'?'本卡指定書報段落原文已收錄。雅歌 2:5 恢復本官版無數字註號（僅串珠 a；紙本印次未證），不另列原註。':key==='cleft'?'本卡恢復本原註已收錄；相關生命讀經原文轉讀至呼召卡唯一收錄處，不重貼。':['lattice','veil','seal'].includes(key)?'本卡既有恢復本原註已收錄，可展開閱讀；相關書報來源仍待核。':'本卡的註解與書報為摘要整理，並非逐字原文；相關原文尚未補齊。','muted'));
   if(groups)crossBookWord(e,key,groups,selectedBook);
   else{
    e.append(verses([k]));
    if(n.length)e.append(linkedWordNotes(key,n));
+   if(key==='cleft'){const source=h('section',null,'word-related-original-transfer');source.append(h('h3','相關書報原文轉讀'),link('《雅歌生命讀經》第三篇｜參一（歌 2:14）','#cross.call~ls3-iii-1'),h('p','連到呼召卡已收錄的唯一原段，不再次刊載。','muted'));e.append(source);}
+
    if(key==='mandrake'){
     const source=h('section',null,'word-note');source.append(h('h3','《生命讀經》來源定位'),link('《雅歌生命讀經》第八篇〈分擔主的工作〉｜貳／五首段（雅歌 7:13；外部：臺灣福音書房）','https://line.twgbr.org/life-study/22_8.html'),h('p','下方收錄指定小節首段原文，非全篇。','muted'),wordOfficialLifePanel(key));e.append(source);
    }
@@ -1716,7 +1718,7 @@ view.addEventListener('click',event=>{
 function render(scroll=true){
  const hash=location.hash.slice(1)||'find',dot=hash.indexOf('.');let mode=dot<0?hash:hash.slice(0,dot);
  let arg=dot<0?'':hash.slice(dot+1);try{arg=decodeURIComponent(arg);}catch{arg='';}
- const originalJumps={'words.cleft~cleft-2-14':'[data-note-ref="Song.2.14.1"]','cross.garden~ls4-3a':'[data-life-subsection="Song.LS4.II.3.3a"]','cross.garden~garden-4-13':'[data-original-ref="Song.4.13.note1"]','words.mandrake~ls8-5':'[data-life-ref="Song.LS8.II.5"]','words.mandrake~mandrake-7-13':'[data-note-ref="Song.7.13.1"]','words.myrrh.Song~myrrh-1-13':'[data-note-ref="Song.1.13.1"]','words.myrrh.Song~myrrh-5-5':'[data-note-ref="Song.5.5.1"]'};
+ const originalJumps={'cross.call~ls3-iii-1':'[data-life-subsection="Song.LS3.III.1"]','words.cleft~cleft-2-14':'[data-note-ref="Song.2.14.1"]','cross.garden~ls4-3a':'[data-life-subsection="Song.LS4.II.3.3a"]','cross.garden~garden-4-13':'[data-original-ref="Song.4.13.note1"]','words.mandrake~ls8-5':'[data-life-ref="Song.LS8.II.5"]','words.mandrake~mandrake-7-13':'[data-note-ref="Song.7.13.1"]','words.myrrh.Song~myrrh-1-13':'[data-note-ref="Song.1.13.1"]','words.myrrh.Song~myrrh-5-5':'[data-note-ref="Song.5.5.1"]'};
  const originalJump=originalJumps[mode+'.'+arg];if(originalJump)arg=arg.split('~')[0];
 
  if(mode==='group'){
