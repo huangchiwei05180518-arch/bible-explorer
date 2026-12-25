@@ -564,6 +564,21 @@ function wordContextText(key,description,cls){
  }
  return p;
 }
+const wordOfficialLifeStudy={"mandrake":{"lesson":8,"section":"II.5 first paragraph","verse":"7:13","url":"https://line.twgbr.org/life-study/22_8.html","blocks":[{"type":"section-heading","text":"五　在她與良人同工時，有相互的愛在他們之間散放香味出去"},{"type":"paragraph","text":"『風茄散放香味，在我們的門口有各樣新陳佳美的果子。我的良人，這都是我為你存留的。』（13。）在她與良人同工時，有相互的愛（由風茄所表徵－創三十14）在他們這對相愛的夫婦之間散放香味出去，這表徵愛基督的人與基督之間新婚的愛，並且在他們工作的地方，有許多馨香和新陳佳美的果子，是她在愛裡為她良人存留的。"}]},"raisin":{"lesson":2,"section":"IV.1.3","verse":"2:4-5","url":"https://line.twgbr.org/life-study/22_2.html","blocks":[{"type":"section-heading","text":"３　在可享受之召會生活中，凱旋之愛展開在她以上"},{"type":"paragraph","text":"『他帶我入筵宴所，以愛為旗在我以上。求你給我葡萄餅增補我力，給我蘋果使我甦醒；因我思愛成病。』（二４～５。）這裡佳偶滿足於在可享受之召會生活（筵宴所）中，凱旋之愛（愛之旗）展開在她以上，在那裡她因著主作生命之糧（約六３５－葡萄餅）而得維持，並因著主作生命果（啟二７，二二２－蘋果）而得復甦，好醫治她思愛的病。基督以祂自己作餅維持我們，並以祂自己作果子使我們復甦。"}]}};
+function wordOfficialLifePanel(key){
+ const life=wordOfficialLifeStudy[key];
+ const labels={mandrake:'貳五首段',raisin:'肆一3'};
+ const details=h('details',null,'word-official-life-original');
+ details.dataset.lifeRef='Song.LS'+life.lesson+'.'+(key==='mandrake'?'II.5':'IV.1.3');
+ details.append(h('summary','原文｜《雅歌生命讀經》第'+life.lesson+'篇｜'+labels[key]+'（歌 '+life.verse+'）'));
+ const excerpt=h('div',null,'word-official-life-blocks');excerpt.style.minWidth='0';excerpt.style.maxWidth='100%';excerpt.style.overflowWrap='anywhere';
+ for(const block of life.blocks){
+  const tag=block.type==='section-heading'?'h5':block.type==='subheading'?'h6':'p';const node=h(tag,block.text);
+  node.dataset.originalBlockType=block.type;node.style.whiteSpace='pre-wrap';node.style.overflowWrap='anywhere';excerpt.append(node);
+ }
+ details.append(excerpt,h('p','出處：臺灣福音書房官方網頁（上方既有書報來源鏈結）；只收錄指定相關段落，不是全篇；紙本印次未證。','muted'));
+ return details;
+}
 function linkedWordNotes(key,notes,options){
  const block=window.WordNoteUI.render(notes,options);
  // These records contain summaries or verse context, not the source's original paragraphs.
@@ -571,6 +586,7 @@ function linkedWordNotes(key,notes,options){
  if(heading)heading.textContent=kind==='footnote'?'《恢復本》註解摘要':kind==='life'?'《生命讀經》延伸摘要':'經文脈絡（摘要整理）';
  for(const a of block.querySelectorAll('.word-note-source a')){const host=new URL(a.href,location.href).hostname;if(!a.textContent.includes('外部：')){const publisher=host==='churchinmontereypark.org'?'Monterey Park 召會轉載':host==='line.twgbr.org'?'臺灣福音書房':'';if(publisher)a.textContent=a.textContent.replace(/\s*↗\s*$/u,'')+'（外部：'+publisher+'） ↗';}}
  for(const p of block.querySelectorAll('p:not(.word-note-source)'))p.replaceWith(wordContextText(key,p.textContent));
+ if(key==='raisin'&&notes.some(n=>n.kind==='life'&&n.href===wordOfficialLifeStudy.raisin.url))block.append(wordOfficialLifePanel(key));
  return block;
 }
 function crossWords(r){
@@ -600,13 +616,13 @@ function words(path){
   }
   if(!groups)e.append(h('h3','詞義與經文情境','word-meaning-title'));
   e.append(wordContextText(key,desc,'word-meaning'));
-  e.append(h('p','本卡的註解與書報為摘要整理，並非逐字原文；相關原文尚未補齊。','muted'));
+  e.append(h('p',key==='mandrake'?'摘要與原文分開。本卡指定的恢復本原註與書報段落原文已收錄，可逐項展開。':key==='raisin'?'本卡指定書報段落原文已收錄。雅歌 2:5 恢復本官版無數字註號（僅串珠 a；紙本印次未證），不另列原註。':'本卡的註解與書報為摘要整理，並非逐字原文；相關原文尚未補齊。','muted'));
   if(groups)crossBookWord(e,key,groups,selectedBook);
   else{
    e.append(verses([k]));
    if(n.length)e.append(linkedWordNotes(key,n));
    if(key==='mandrake'){
-    const source=h('section',null,'word-note');source.append(h('h3','《生命讀經》來源定位'),link('《雅歌生命讀經》第八篇〈分擔主的工作〉｜貳／五首段（雅歌 7:13；外部：臺灣福音書房）','https://line.twgbr.org/life-study/22_8.html'),h('p','僅定位出處，原文尚未補齊。','muted'));e.append(source);
+    const source=h('section',null,'word-note');source.append(h('h3','《生命讀經》來源定位'),link('《雅歌生命讀經》第八篇〈分擔主的工作〉｜貳／五首段（雅歌 7:13；外部：臺灣福音書房）','https://line.twgbr.org/life-study/22_8.html'),h('p','下方收錄指定小節首段原文，非全篇。','muted'),wordOfficialLifePanel(key));e.append(source);
    }
   }
   wordRelated(e,row);
