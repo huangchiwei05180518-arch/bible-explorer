@@ -579,6 +579,19 @@ function wordOfficialLifePanel(key){
  details.append(excerpt,h('p','出處：臺灣福音書房官方網頁（上方既有書報來源鏈結）；只收錄指定相關段落，不是全篇；紙本印次未證。','muted'));
  return details;
 }
+const wordAddedLifeStudy={"seal":{"book":"Song","lesson":9,"section":"III.3","verse":"8:6","url":"https://line.twgbr.org/life-study/22_9.html","blocks":[{"type":"section-heading","text":"三　佳偶承認，直到她被提的時候，憑她自己是不能在她良人裡面站立並活著的"},{"type":"paragraph","text":"『求你將我放在心上如印記，帶在你臂上如戳記；因為愛如死之堅強，嫉妒如陰間之殘忍；牠的火光，是火焰的火光，是耶和華的烈焰。這愛，眾水不能熄滅，大水也不能淹沒。若有人拿家中所有的財寶要換這愛，就全被藐視。』（八6～7。）這裡我們看見，佳偶聽見她良人在第五節所說的話，她就承認，直到她被提的時候，憑她自己是不能在她良人裡面站立並活著的。她求她的良人，用祂的愛和祂的力量保守她，因為祂的愛如不能搖動的死一樣堅強，祂的嫉妒如不可征服的陰間一樣殘忍，這陰間如同妒忌的耶和華，（出二十5，林後十一2，）祂乃是烈火，（來十二29，）將一切能焚燒的消極事物都燒盡。祂的愛，試煉不能熄滅，逼迫不能淹沒，任何財寶也不能換取。若有人要換取，他就全被藐視。"}]},"veil":{"book":"Exod","lesson":99,"section":"II passage","verse":"26:31","url":"https://line.twgbr.org/life-study/2_99.html","blocks":[{"type":"paragraph","text":"出埃及記二十六章三十一節說：『你要用藍色、紫色、朱紅色，和撚的細麻，織幔子；以巧匠的手工繡上基路伯。』（直譯。）我們已經指出，幔子與帳幕的頭一層蓋相同。這意思是說，隔開的幔子與天花板在材料上、顏色上、手工上、刺繡上，都是一樣。藍色代表屬天，（林前十五47～48，）紫色表徵君尊，（約十九19～22，）朱紅色豫表為著救贖而流血，（來九22，彼前一18～19，）撚的細麻表徵基督柔細的生活，藉著受苦和試煉彰顯出來，而繡上的基路伯豫表那靈在基督身上的工作，使神的榮耀在受造之物裡面彰顯出來。基督在地上的時候，活出非常柔細的為人生活。這種生活藉著受苦和試煉而得以彰顯出來。"}]}};
+
+function wordAddedLifePanel(key){
+ const life=wordAddedLifeStudy[key];if(!life)return null;
+ const source=h('section',null,'word-added-life-source'),details=h('details',null,'word-added-life-original');
+ const isSeal=key==='seal',caption=isSeal?'《雅歌生命讀經》第九篇｜參三（歌 8:6）':'《出埃及記生命讀經》第九十九篇〈帳幕裡面的幔子（一）〉｜豎板和柱子（出 26:31 相關段落）';
+ details.dataset.lifeRef=isSeal?'Song.LS9.III.3':'Exod.LS99.II.passage26.31';
+ details.append(h('summary','原文｜'+caption));
+ const excerpt=h('div',null,'word-added-life-blocks');excerpt.style.minWidth='0';excerpt.style.maxWidth='100%';excerpt.style.overflowWrap='anywhere';
+ for(const block of life.blocks){const node=h(block.type==='section-heading'?'h5':'p',block.text);node.dataset.originalBlockType=block.type;node.style.whiteSpace='pre-wrap';node.style.overflowWrap='anywhere';excerpt.append(node);}
+ details.append(excerpt,h('p','來源：臺灣福音書房線上《生命讀經》指定相關小節／段落；紙本印次未核。','muted'));
+ source.append(h('h3','相關書報原文'),link('新增來源｜'+caption+'（外部：臺灣福音書房）',life.url),details);return source;
+}
 function linkedWordNotes(key,notes,options){
  const block=window.WordNoteUI.render(notes,options);
  // These records contain summaries or verse context, not the source's original paragraphs.
@@ -616,11 +629,14 @@ function words(path){
   }
   if(!groups)e.append(h('h3','詞義與經文情境','word-meaning-title'));
   e.append(wordContextText(key,desc,'word-meaning'));
-  e.append(h('p',key==='mandrake'?'摘要與原文分開。本卡指定的恢復本原註與書報段落原文已收錄，可逐項展開。':key==='raisin'?'本卡指定書報段落原文已收錄。雅歌 2:5 恢復本官版無數字註號（僅串珠 a；紙本印次未證），不另列原註。':key==='cleft'?'本卡恢復本原註已收錄；相關生命讀經原文轉讀至呼召卡唯一收錄處，不重貼。':['lattice','veil','seal'].includes(key)?'本卡既有恢復本原註已收錄，可展開閱讀；相關書報來源仍待核。':'本卡的註解與書報為摘要整理，並非逐字原文；相關原文尚未補齊。','muted'));
+  e.append(h('p',key==='mandrake'?'摘要與原文分開。本卡指定的恢復本原註與書報段落原文已收錄，可逐項展開。':key==='raisin'?'本卡指定書報段落原文已收錄。雅歌 2:5 恢復本官版無數字註號（僅串珠 a；紙本印次未證），不另列原註。':key==='cleft'?'本卡恢復本原註已收錄；相關生命讀經原文轉讀至呼召卡唯一收錄處，不重貼。':key==='lattice'?'本卡恢復本原註已收錄；相關生命讀經原文轉讀至呼召卡唯一收錄處，不重貼。':['veil','seal'].includes(key)?'本卡恢復本原註與相關生命讀經指定段落皆已收錄，可分開展讀。':'本卡的註解與書報為摘要整理，並非逐字原文；相關原文尚未補齊。','muted'));
   if(groups)crossBookWord(e,key,groups,selectedBook);
   else{
    e.append(verses([k]));
    if(n.length)e.append(linkedWordNotes(key,n));
+   if(key==='lattice'){const source=h('section',null,'word-lattice-original-transfer');source.append(h('h3','相關書報原文轉讀'),link('《雅歌生命讀經》第三篇｜壹四（歌 2:9）','#cross.call~ls3-i-4'),h('p','連到呼召卡已收錄的唯一相關原段，不再次刊載。','muted'));e.append(source);}
+   if(wordAddedLifeStudy[key])e.append(wordAddedLifePanel(key));
+
    if(key==='cleft'){const source=h('section',null,'word-related-original-transfer');source.append(h('h3','相關書報原文轉讀'),link('《雅歌生命讀經》第三篇｜參一（歌 2:14）','#cross.call~ls3-iii-1'),h('p','連到呼召卡已收錄的唯一原段，不再次刊載。','muted'));e.append(source);}
 
    if(key==='mandrake'){
@@ -1643,7 +1659,7 @@ function renderCrossStudy(e,r){
     for(const [index,block] of life.blocks.entries()){
      if(life.lesson===3&&index===11)excerpt.append(h('p','〔此處略去貳一、二，以下接貳三。〕','muted call-excerpt-omission'));
      if(life.lesson===3&&index===19)excerpt.append(h('p','〔此處略去參的總綱及引言，以下接參一。〕','muted call-excerpt-omission'));
-     const tag=block.type==='section-heading'?'h5':block.type==='subheading'?'h6':'p';const node=h(tag,block.text);node.dataset.originalBlockType=block.type;node.style.whiteSpace='pre-wrap';node.style.overflowWrap='anywhere';if(life.lesson===3&&index>=19)node.dataset.lifeSubsection='Song.LS3.III.1';excerpt.append(node);
+     const tag=block.type==='section-heading'?'h5':block.type==='subheading'?'h6':'p';const node=h(tag,block.text);node.dataset.originalBlockType=block.type;node.style.whiteSpace='pre-wrap';node.style.overflowWrap='anywhere';if(life.lesson===3&&index>=19)node.dataset.lifeSubsection='Song.LS3.III.1';if(life.lesson===3&&(index===9||index===10))node.dataset.lifeSubsection='Song.LS3.I.4';excerpt.append(node);
     }
     details.append(excerpt,h('p','來源：臺灣福音書房線上《生命讀經》指定相關小節；紙本印次未核。','muted'));group.append(details);
    }
@@ -1718,7 +1734,7 @@ view.addEventListener('click',event=>{
 function render(scroll=true){
  const hash=location.hash.slice(1)||'find',dot=hash.indexOf('.');let mode=dot<0?hash:hash.slice(0,dot);
  let arg=dot<0?'':hash.slice(dot+1);try{arg=decodeURIComponent(arg);}catch{arg='';}
- const originalJumps={'cross.call~ls3-iii-1':'[data-life-subsection="Song.LS3.III.1"]','words.cleft~cleft-2-14':'[data-note-ref="Song.2.14.1"]','cross.garden~ls4-3a':'[data-life-subsection="Song.LS4.II.3.3a"]','cross.garden~garden-4-13':'[data-original-ref="Song.4.13.note1"]','words.mandrake~ls8-5':'[data-life-ref="Song.LS8.II.5"]','words.mandrake~mandrake-7-13':'[data-note-ref="Song.7.13.1"]','words.myrrh.Song~myrrh-1-13':'[data-note-ref="Song.1.13.1"]','words.myrrh.Song~myrrh-5-5':'[data-note-ref="Song.5.5.1"]'};
+ const originalJumps={'cross.call~ls3-i-4':'[data-life-subsection="Song.LS3.I.4"]','cross.call~ls3-iii-1':'[data-life-subsection="Song.LS3.III.1"]','words.cleft~cleft-2-14':'[data-note-ref="Song.2.14.1"]','cross.garden~ls4-3a':'[data-life-subsection="Song.LS4.II.3.3a"]','cross.garden~garden-4-13':'[data-original-ref="Song.4.13.note1"]','words.mandrake~ls8-5':'[data-life-ref="Song.LS8.II.5"]','words.mandrake~mandrake-7-13':'[data-note-ref="Song.7.13.1"]','words.myrrh.Song~myrrh-1-13':'[data-note-ref="Song.1.13.1"]','words.myrrh.Song~myrrh-5-5':'[data-note-ref="Song.5.5.1"]'};
  const originalJump=originalJumps[mode+'.'+arg];if(originalJump)arg=arg.split('~')[0];
 
  if(mode==='group'){
