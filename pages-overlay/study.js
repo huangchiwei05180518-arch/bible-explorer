@@ -1436,6 +1436,8 @@ const vineyardOfficialLifeStudy=[{"lesson":3,"section":"III.2","verse":"2:15","u
 const vineyardOfficialOriginalNotes=[{"chapter":2,"verse":15,"note":1,"source":"https://recoveryversion.com.tw/verse/22/2#verse-15","text":"基督囑咐祂的佳偶，要提防她的乖僻、習慣、以及內顧自己（小狐狸；）這些會毀壞基督在眾召會中繁茂的復活（我們的葡萄園正在開花。）","correspondingLife":"https://line.twgbr.org/life-study/22_3.html"},{"chapter":7,"verse":12,"note":1,"source":"https://recoveryversion.com.tw/verse/22/7#verse-12","text":"她與她良人勤奮的工作，不是為她自己，乃是在眾召會（葡萄園）裏，為著使別的信徒發芽、開花、放蕊。她在眾召會裏將她的愛情獻給她的良人。","correspondingLife":"https://line.twgbr.org/life-study/22_8.html"},{"chapter":8,"verse":11,"note":1,"source":"https://recoveryversion.com.tw/verse/22/8#verse-11","text":"意，一切的主。所羅門是偉大的主，有許多葡萄園租給人看守，好得著出產。看守葡萄園的人，要付給所羅門一千舍客勒。每個看守葡萄園的人，都有助手看守果子。每個看守葡萄園的人，必須付給看守果子的人二百舍客勒。（12。）在基督的工作裏，基督乃是一切工作（葡萄園）的主。我們這些愛基督的人，乃是看守葡萄園的人，有分於基督一部分的工作。照著主的要求，我們該付給祂一千舍客勒，就是將祂所要求的付給祂。我們與主一同作工，我們沒有“助手，”所以我們這些看守葡萄園的人能自己看守果子。因此我們不是將二百舍客勒給別人，乃是給我們自己。這就等於主將二百舍客勒給我們作賞賜。11～12節給我們看見，我們與主同工，必須超過祂所要求的。主要求我們不但將祂所交付我們的給祂，還要將祂所給我們的連本帶利給祂。（太二五26～27。）當主回來時，祂要根據這利息賞賜我們。這賞賜不是照著主的恩典，乃是照著祂的公義。我們的良人基督乃是萬人的主，擁有一切，（徒十36，）我們這些愛祂的人，因著基督的恩典，（羅三24，）就是神愛的流出，（林後十三14，）白白的分享祂一切所有的。（林前三21～22。）但我們這些愛祂的人仍然應當將該給的給祂—我們的良人；這不是盡本分，乃是愛的事。（參加五13。）那作我們的良人，與我們聯結為一的基督，仍然喜歡給我們公義的賞賜。（提後四8。）這含示我們的良人基督，為著我們剩餘的勞苦給我們賞賜，鼓勵我們在愛裏為祂忠信的勞苦；（參太二五20～23；）因此，這乃是公義的賞賜。","correspondingLife":"https://line.twgbr.org/life-study/22_9.html"}];
 const findOfficialLifeStudy={"lesson":6,"section":"I.4-5","verse":"5:6-7","url":"https://line.twgbr.org/life-study/22_6.html","blocks":[{"type":"section-heading","text":"四　良人隱藏"},{"type":"paragraph","text":"『我給我的良人開了門，我的良人卻已轉身走了。他說話的時候，我神不守舍；我尋找他，竟尋不見；我呼叫他，他卻不回答。』（6。）她給她的良人開了門，祂卻已轉身走了。她的良人說話的時候，她的魂沮喪；如今她尋找祂，竟尋不見；呼叫祂，祂卻不回答。"},{"type":"section-heading","text":"五　女子受傷"},{"type":"paragraph","text":"『城中遊行看守的人遇見我，打了我，傷了我；看守城牆的人奪去我的帕子。』（7。）那些為神的子民儆醒的人，（來十三17，）因為不知道她的難處，就打了她，傷了她，以為她會因受擊打得著幫助。看守神子民的人奪去她的帕子，就是她的遮蔽，公開的羞辱她。有時候我們以為，我們能藉著責備別人來幫助他們。然而，這沒有幫助他們，反而傷了他們。"}]};
 const findOfficialOriginalNotes=[{"chapter":3,"verse":1,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-1","text":"當她仍然在內顧自己的下沉光景中，她尋找她的良人，卻尋不見。","sourceCode":"3_1"},{"chapter":3,"verse":2,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-2","text":"至終，基督的佳偶別無選擇，只得答應基督的呼召；她決定從內顧自己的光景中起來，用天上耶路撒冷（這裏由地上的耶路撒冷城所豫表—來十二22）的方式（街道和寬闊處，）尋找她的良人。","sourceCode":"3_2"},{"chapter":3,"verse":3,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-3","text":"看守的人，表徵那些用天上耶路撒冷的方式，在屬靈上為神的子民儆醒的人。（來十三17。）","sourceCode":"3_3"},{"chapter":3,"verse":4,"note":1,"source":"https://recoveryversion.com.tw/verse/22/3#verse-4","text":"她遇見她的良人後，就拉住祂，不讓祂走，直到領祂進入自己所藉以重生之恩典的靈（母家與內室）裏，而有隱密的交通。她出生於母家，成孕於母親的內室。母親就是恩典，（加四26，31與31註1，）母親的內室表徵那出於父並產生恩典的愛。（弗二4～5。）那靈將神的愛，並將基督的恩帶給我們；（林後十三14與註1一段、二段；）因此，那靈稱為恩典的靈。（來十29。）雖然基督的佳偶落到內顧自己的光景中，但有一天她醒悟過來，領悟自己雖是罪人，卻藉恩典得救。（弗二8。）這使她得著復甦。","sourceCode":"3_4"},{"chapter":5,"verse":2,"note":1,"source":"https://recoveryversion.com.tw/verse/22/5#verse-2","text":"這裏佳偶領悟她的舊人，就是外面的人，已經釘了十字架（我身睡臥—羅六6，）而她的新人，就是裏面的人，乃是活著的（我心卻醒—林後四16。）她聽見她的良人敲門，要她給祂開門，這時良人題醒她，良人被釘十字架前，夜裏在客西馬尼園所受的苦（祂的頭滿了露水，祂的頭髮有夜露滴落。）","sourceCode":"5_2"},{"chapter":5,"verse":3,"note":1,"source":"https://recoveryversion.com.tw/verse/22/5#verse-3","text":"她藉著十字架的對付，既已脫去了從前舊人（弗四22，西三9）的生活樣式（衣裳，）怎能再穿上呢？這需要她的良人再受釘十字架的苦。她既已蒙主救贖的血（約壹一7）洗淨（洗了，）怎能再玷污自己呢？這需要良人再受死的苦。這些是她拒絕良人呼召的原因。","sourceCode":"5_3"},{"chapter":5,"verse":4,"note":1,"source":"https://recoveryversion.com.tw/verse/22/5#verse-4","text":"她的良人從狹小的門孔裏，給她看見祂有釘痕的手，以致她動了心腸。這裏基督有釘痕的手題醒她，祂為她釘了十字架。","sourceCode":"5_4"},{"chapter":5,"verse":8,"note":1,"source":"https://recoveryversion.com.tw/verse/22/5#verse-8","text":"這指明尋求者失敗的感覺是如此的深，以致覺得連比她年幼的信徒（耶路撒冷的眾女子）都能幫助她。她囑咐她們要告訴她的良人，她因愛成病，她認為她的良人會稍微關心她對祂的愛。","sourceCode":"5_8"}];
+const belongOfficialLifeStudy=[{"lesson":3,"section":"IV.1","verse":"2:16","url":"https://line.twgbr.org/life-study/22_3.html","blocks":[{"type":"section-heading","text":"一　她知道基督屬她，她也屬基督，但基督並沒有與她同在"},{"type":"paragraph","text":"『我的良人屬我，我也屬他；他在百合花中牧放群羊。』（16。）她照著自己的感覺，知道基督屬她，她也屬基督，但基督並沒有與她同在，而是在餧養祂純潔、信靠的跟從者（在百合花中放牧群羊）。這時她與基督不是一的了。"}]},{"lesson":6,"section":"I.10.2","verse":"6:3","url":"https://line.twgbr.org/life-study/22_6.html","blocks":[{"type":"section-heading","text":"２　告訴她們，她屬她的良人"},{"type":"paragraph","text":"『我屬我的良人，我的良人也屬我；他在百合花中牧放群羊。』（3。）女子照著自己的信心告訴她們，她屬她的良人，她的良人也屬她，並且告訴她們，她的良人在餧養純潔並信靠祂的人。她這裡的話指明，她如今比她在二章十六節說話時，生命更為成熟。"}]},{"lesson":8,"section":"II.2","verse":"7:10b","url":"https://line.twgbr.org/life-study/22_8.html","blocks":[{"type":"section-heading","text":"二　她承認自己是屬於良人，為著滿足祂的願望"},{"type":"paragraph","text":"『我屬我的良人，他也戀慕我。』（10下。）這裡她承認自己是屬於良人，為著滿足祂的願望。"}]}];
+const belongOfficialOriginalNotes=[{"chapter":2,"verse":16,"note":"1","source":"https://recoveryversion.com.tw/verse/22/2#verse-16","text":"這裏基督的佳偶照著內裏的感覺，知道基督屬她，她也屬基督，但基督並沒有與她同在，乃是離開她去餧養祂純潔、信靠的跟從者（在百合花中牧放群羊。）這時佳偶與基督不是一，乃是分開的。她與基督之間有矛盾；佳偶只顧到自己的滿足，沒有顧到基督的旨意、目的或目標。","correspondingLife":"https://line.twgbr.org/life-study/22_3.html"},{"chapter":6,"verse":3,"note":"1","source":"https://recoveryversion.com.tw/verse/22/6#verse-3","text":"佳偶照著自己的信心告訴眾女子，她屬她的良人，她的良人也屬她；並且告訴她們，她的良人現今在餧養那些純潔並信靠祂的人（百合花。）她如今比她在二16說同樣的話時，生命更為成熟。（見二16註。）","correspondingLife":"https://line.twgbr.org/life-study/22_6.html"}];
 function renderCrossStudy(e,r){
  const study=r.study,prefs=crossStudyPresentation[r.id]||{},pair=h('div',null,'look-diff');
  const minSize=study.stages.length===3?'13.5rem':'20rem';
@@ -1455,7 +1457,7 @@ function renderCrossStudy(e,r){
   if(i)e.append(document.createTextNode('　'));
   e.append(link(caption,href));
  }
- e.append(h('h3','再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註與三處書報指定段落原文已收錄，可逐段展開。':r.id==='vineyards'?'以下保留原有摘要與出處。既定三處書報原段已收錄；本卡新增三處必要恢復本官版原註來源及原文，可逐項展開。歌 1:6 註1 與本類主題無關，歌 8:12 官版無數字註號；紙本印次未證。':r.id==='find'?'以下保留原有摘要與出處。既定八處恢復本官版原註與書報相關段落原文已收錄，可逐項展開。歌 5:5 註1 轉讀沒藥詞卡；歌 3:5 另在等待卡，不重複刊載。歌 5:6–7 官版無數字註號（紙本印次未證）。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
+ e.append(h('h3','再讀註解與書報摘要'),h('p',r.id==='wait'?'以下保留原有摘要與出處。三處恢復本原註與三處書報指定段落原文已收錄，可逐段展開。':r.id==='vineyards'?'以下保留原有摘要與出處。既定三處書報原段已收錄；本卡新增三處必要恢復本官版原註來源及原文，可逐項展開。歌 1:6 註1 與本類主題無關，歌 8:12 官版無數字註號；紙本印次未證。':r.id==='find'?'以下保留原有摘要與出處。既定八處恢復本官版原註與書報相關段落原文已收錄，可逐項展開。歌 5:5 註1 轉讀沒藥詞卡；歌 3:5 另在等待卡，不重複刊載。歌 5:6–7 官版無數字註號（紙本印次未證）。':r.id==='belong'?'以下保留原有摘要與出處。三處既定書報相關段落原文已收錄，並新增兩處必要恢復本官版原註來源及原文，可逐項展開。歌 7:10 官版無數字註號（僅串珠 a；紙本印次未證）。':'以下是依來源整理的摘要與出處，原註和相關書報原文尚未補齊。','muted'));
  for(const [label,copy,sources] of study.interpretations){
   const group=h('div'),citations=h('ul');
   for(const [name,source] of sources){
@@ -1472,6 +1474,10 @@ function renderCrossStudy(e,r){
   if(r.id==='vineyards'){
    const addedNotes=vineyardOfficialOriginalNotes.filter(n=>sources.some(([,url])=>url===n.correspondingLife));
    citations.prepend(...addedNotes.map(n=>{const item=h('li',null,'vineyard-added-note-source');item.append(link('新增來源｜《恢復本》雅歌 '+n.chapter+':'+n.verse+'（點開註1；外部：出版方官版）',n.source));return item;}));
+  }
+  if(r.id==='belong'){
+   const addedNotes=belongOfficialOriginalNotes.filter(n=>sources.some(([,url])=>url===n.correspondingLife));
+   citations.prepend(...addedNotes.map(n=>{const item=h('li',null,'belong-added-note-source');item.append(link('新增來源｜《恢復本》雅歌 '+n.chapter+':'+n.verse+'（點開註1；外部：出版方官版）',n.source));return item;}));
   }
   group.append(h('h4',label),h('p',copy),citations);
   if(r.id==='wait'){
@@ -1545,6 +1551,22 @@ function renderCrossStudy(e,r){
    }
    details.append(excerpt,h('p','出處：臺灣福音書房官方網頁（上方既有書報來源鏈結）；只收錄指定相關小節，不是全篇；紙本印次未證。','muted'));
    group.append(details);
+  }
+  if(r.id==='belong'){
+   const sections={'IV.1':'肆一','I.10.2':'壹十2','II.2':'貳二'};
+   for(const original of belongOfficialOriginalNotes.filter(n=>sources.some(([,url])=>url===n.correspondingLife))){
+    const details=h('details',null,'belong-official-original');details.dataset.originalRef='Song.'+original.chapter+'.'+original.verse+'.note'+original.note;
+    details.append(h('summary','原文｜《恢復本》雅歌 '+original.chapter+':'+original.verse+' 註 '+original.note));
+    const quote=h('p',original.text);quote.className='belong-official-original-text';quote.style.whiteSpace='pre-wrap';quote.style.overflowWrap='anywhere';quote.style.minWidth='0';
+    details.append(quote,h('p','出處：上方新增之出版方恢復本官方網頁註1來源；紙本印次未證。','muted'));group.append(details);
+   }
+   for(const life of belongOfficialLifeStudy.filter(x=>sources.some(([,url])=>url===x.url))){
+    const details=h('details',null,'belong-official-life-original');details.dataset.lifeRef='Song.LS'+life.lesson+'.'+life.section;
+    details.append(h('summary','原文｜《雅歌生命讀經》第'+life.lesson+'篇｜'+sections[life.section]+'（歌 '+(life.verse==='7:10b'?'7:10下':life.verse)+'）'));
+    const excerpt=h('div',null,'belong-official-life-blocks');excerpt.style.minWidth='0';excerpt.style.maxWidth='100%';excerpt.style.overflowWrap='anywhere';
+    for(const block of life.blocks){const tag=block.type==='section-heading'?'h5':block.type==='subheading'?'h6':'p';const node=h(tag,block.text);node.dataset.originalBlockType=block.type;node.style.whiteSpace='pre-wrap';node.style.overflowWrap='anywhere';excerpt.append(node);}
+    details.append(excerpt,h('p','出處：臺灣福音書房官方網頁（上方既有書報來源鏈結）；只收錄指定相關小節，不是全篇；紙本印次未證。','muted'));group.append(details);
+   }
   }
   e.append(group);
  }
