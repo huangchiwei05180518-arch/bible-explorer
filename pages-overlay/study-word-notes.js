@@ -21,7 +21,15 @@ window.WordNoteUI=(()=>{
  function render(notes,{collapsed=false}={}){
   const box=document.createElement(collapsed?'details':'section');box.className='word-note';
   const title=document.createElement(collapsed?'summary':'h3');title.textContent=names[notes[0].kind];box.append(title);
-  for(const n of notes){const p=document.createElement('p'),a=document.createElement('a'),body=document.createElement('p');p.className='word-note-source';a.href=n.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=sourceLabel(n)+' ↗';p.append(a);body.textContent=n.text;box.append(p,body);}
+  for(const n of notes){const p=document.createElement('p'),a=document.createElement('a'),body=document.createElement('p');p.className='word-note-source';a.href=n.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=sourceLabel(n)+' ↗';p.append(a);body.textContent=n.text;box.append(p,body);
+   if(n.kind==='footnote'&&n.verse==='馬太福音 2:11'&&n.number==='3'&&n.href==='https://churchinmontereypark.org/Docs/RecoveryBible/foot/40_2_11.htm'){
+    const original=document.createElement('details'),toggle=document.createElement('summary'),attribution=document.createElement('div'),exact=document.createElement('div');
+    original.className='word-note-original';original.dataset.noteRef='Matt.2.11.3';original.style.cssText='margin:.65rem 0;max-width:100%;min-width:0;overflow-wrap:anywhere;';
+    toggle.textContent='原文｜馬太福音 2:11 註3';toggle.style.cursor='pointer';
+    attribution.textContent='原文來源：中英雙語新約恢復本，馬太福音 2:11 註3（印刷頁28）。';attribution.style.cssText='font-size:.88em;margin:.5em 0;color:inherit;';
+    exact.className='word-note-original-text';exact.textContent="星象家獻給基督的禮物，是黃金、乳香和沒藥。在表號上，黃金表徵神聖的性情，乳香表徵復活的馨香，沒藥表徵死的馨香。星象家獻上這些禮物，無疑是受了神的靈感動，來指明基督神聖性情的價值，以及祂復活與受死的寶貴。在四福音，耶穌的傳記裏，這些珍物所指者，總是顯於祂的生活。此外，星象家獻上這些珍寶，可能提供了主從猶太往埃及，又從埃及往拿撒勒所需要的路費。";exact.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-width:0;line-height:1.8;';
+    original.append(toggle,attribution,exact);box.append(original);
+   }}
   return box;
  }
  return {render};
