@@ -2,12 +2,13 @@
 window.WordNoteRefs=(()=>{
  const foot='https://churchinmontereypark.org/Docs/RecoveryBible/foot/';
  const footnote=(verse,number,file,text)=>({kind:'footnote',verse,number,href:foot+file+'.htm',text});
+ const publisherNote=(verse,number,file,text,chapter,verseNumber)=>({...footnote(verse,number,file,text),href:'https://recoveryversion.com.tw/verse/22/'+chapter+'#verse-'+verseNumber,publisher:true});
  return {
   lattice:[footnote('雅歌 2:9','2','22_2_9','註解把窗戶和窗欞看作神為著與佳偶交通所留的開口，並用有窗欞的窗比喻人的良心能向神敞開。')],
   myrrh:[footnote('雅歌 5:5','1','22_5_5','註解把開門時滴下的沒藥，讀作佳偶對基督之死的珍賞；重點不在香料本身。'),footnote('雅歌 1:13','1','22_1_13','同樣的沒藥在這一節成了佳偶懷抱良人的比喻。註解說她在信與愛中，私下享受基督並經歷祂的死。')],
-  raisin:[{kind:'life',verse:'雅歌 2:5',href:'https://line.twgbr.org/life-study/22_2.html',text:'本卡尚未核到可定位的《恢復本》本節註解，因此不把下列說明列作註解，也不斷言原書無註。可參考《雅歌生命讀經》第二篇：它把葡萄餅連於主作生命的糧，蘋果連於主作生命的果子，分別帶來扶持和復甦。'}],
-  cleft:[footnote('雅歌 2:14','1','22_2_14','註解以磐石穴和陡巖隱處指向十字架，並把這一節讀作基督呼召佳偶與十字架聯結，藉祂復活的大能脫離只顧察看自己的光景。')],
-  mandrake:[footnote('雅歌 7:13','1','22_7_13','註解以風茄的香氣描寫佳偶和良人同工時彼此的愛，並把佳果讀作她在愛裡為良人留下的成果。')],
+  raisin:[{kind:'life',label:'《雅歌生命讀經》第二篇｜肆一3 歌2:4–5（外部：臺灣福音書房）',verse:'雅歌 2:5',href:'https://line.twgbr.org/life-study/22_2.html',text:'本卡尚未核到可定位的《恢復本》本節註解，因此不把下列說明列作註解，也不斷言原書無註。可參考《雅歌生命讀經》第二篇：它把葡萄餅連於主作生命的糧，蘋果連於主作生命的果子，分別帶來扶持和復甦。'}],
+  cleft:[publisherNote('雅歌 2:14','1','22_2_14','註解以磐石穴和陡巖隱處指向十字架，並把這一節讀作基督呼召佳偶與十字架聯結，藉祂復活的大能脫離只顧察看自己的光景。',2,14)],
+  mandrake:[publisherNote('雅歌 7:13','1','22_7_13','註解以風茄的香氣描寫佳偶和良人同工時彼此的愛，並把佳果讀作她在愛裡為良人留下的成果。',7,13)],
   altar:[footnote('創世記 12:7','3','1_12_7','註解指出這是亞伯拉罕所築的第一座壇。他因神再向他顯現而築壇，表示敬拜神，並把自己和所有的獻給神。')],
   covenant:[{kind:'verse',verse:'撒母耳記上 20:14–17',href:'https://churchinmontereypark.org/Docs/RecoveryBible/256.htm',text:'本卡依經文脈絡，不列未核的註解。「盟約」是整理用語，20:16 經文寫「結盟」，20:14–15、17交代恩慈與起誓。約拿單所求的不只是在世時蒙恩待，也包括他死後，大衛仍向他的家施慈愛。可再對讀撒母耳記下 9:1、7。'}],
   veil:[footnote('出埃及記 26:31','1','2_26_31','註解以幔子指向基督的肉體，並把幔子在基督釘十字架時裂開，讀作人得以親近神的路被打開。26:33 則交代幔子在帳幕內的實際位置。')],
@@ -16,7 +17,7 @@ window.WordNoteRefs=(()=>{
 })();
 window.WordNoteUI=(()=>{
  const names={footnote:'《恢復本》註解',life:'《生命讀經》延伸',verse:'經文脈絡'};
- function sourceLabel(n){return n.kind==='footnote'?n.verse+' 註 '+n.number+'（外部：Monterey Park 召會轉載）':n.kind==='life'?(n.label||'《雅歌生命讀經》第二篇（外部：臺灣福音書房）'):n.verse;}
+ function sourceLabel(n){return n.kind==='footnote'?(n.publisher?n.verse+'（點開註'+n.number+'；外部：臺灣福音書房官站）':n.verse+' 註 '+n.number+'（外部：Monterey Park 召會轉載）'):n.kind==='life'?(n.verse==='約翰福音 19:39–40'&&n.href==='https://line.twgbr.org/life-study/43_43.html'?'《約翰福音生命讀經》第四十三篇｜陸首段（約19:38–42；外部：臺灣福音書房）':n.label||'《雅歌生命讀經》第二篇（外部：臺灣福音書房）'):n.verse;}
  function render(notes,{collapsed=false}={}){
   const box=document.createElement(collapsed?'details':'section');box.className='word-note';
   const title=document.createElement(collapsed?'summary':'h3');title.textContent=names[notes[0].kind];box.append(title);
