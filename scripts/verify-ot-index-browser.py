@@ -180,3 +180,4 @@ finally:
     try: process.wait(timeout=5)
     except subprocess.TimeoutExpired: process.kill()
 # Deployment retry: fresh run after duplicate Pages artifacts on run 51727833561.
+# Deployment retry: fresh run after missing Pages artifact metadata on run 51733061936.
