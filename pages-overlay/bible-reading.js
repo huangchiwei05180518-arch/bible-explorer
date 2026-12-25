@@ -36,6 +36,12 @@ function updateReaderUi(lang) {
  label('#bible-related','相關探索','Related resources');
 }
 function parse(s) {
+ const range=norm(s).match(/^(.+?)(\d+)(?:章)?(?::(\d+)(?:節)?|(?<=章)(\d+)節)[-–—~〜](\d+)(?:節)?$/u);
+ if(range){
+  const b=books.find(x=>[x.code,x.name,x.short,englishBooks.get(x.code)?.name,englishBooks.get(x.code)?.short].some(y=>y&&norm(y)===range[1]));
+  const c=Number(range[2]),start=Number(range[3]||range[4]),end=Number(range[5]);
+  if(b&&start>0&&end>=start&&end<=verseCount(b,c))return {error:english()?'Enter a single verse (for example, John 3:16) or a chapter (John 3).':'請輸入單節經文（例如：約翰福音 3:16）或整章（約翰福音 3）。'};
+ }
  const m=norm(s).match(/^(.+?)(\d+)(?:章)?(?::(\d+)(?:節)?|(?<=章)(\d+)節)?$/u);
  if(!m) return {error:english()?'Enter a book and chapter, for example Psalm 23 or John 3:16.':'請輸入卷名和章節，例如「詩篇 23」或「約 3:16」。'};
  const b=books.find(x=>[x.code,x.name,x.short,englishBooks.get(x.code)?.name,englishBooks.get(x.code)?.short].some(y=>y&&norm(y)===m[1]));
