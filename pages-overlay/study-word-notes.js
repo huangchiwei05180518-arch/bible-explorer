@@ -18,6 +18,7 @@ window.WordNoteRefs=(()=>{
 window.WordNoteUI=(()=>{
  const names={footnote:'《恢復本》註解',life:'《生命讀經》延伸',verse:'經文脈絡'};
  function sourceLabel(n){return n.kind==='footnote'?(n.publisher?n.verse+'（點開註'+n.number+'；外部：臺灣福音書房官站）':n.verse+' 註 '+n.number+'（外部：Monterey Park 召會轉載）'):n.kind==='life'?(n.verse==='約翰福音 19:39–40'&&n.href==='https://line.twgbr.org/life-study/43_43.html'?'《約翰福音生命讀經》第四十三篇｜陸首段（約19:38–42；外部：臺灣福音書房）':n.label||'《雅歌生命讀經》第二篇（外部：臺灣福音書房）'):n.verse;}
+ const publisherOriginalNotes=[{"chapter":2,"verse":14,"note":1,"source":"https://recoveryversion.com.tw/verse/22/2#verse-14","text":"這裏基督看她是單純的佳偶（我的鴿子，）基督要在祂的佳偶與十字架（在這裏由磐石穴和陡巖的隱密處所表徵）的合一並聯結裏，得見她秀美的面貌，得聽她甘甜的聲音。這是基督呼召祂的佳偶與十字架成為一。（參路九23。）惟有基督的十字架纔能拯救她脫離內顧自己所引起的光景。基督要祂的尋求者不斷的駐留於十字架，駐留於釘十字架的光景中。（加二20上，林前十五31，林後四10～11。）然而，駐留於十字架是件難事，如同走崎嶇的路進到高山上的磐石穴中和陡巖的隱密處。為要加強並鼓勵祂的佳偶起來，脫離內顧自己的下沉光景，基督就向她顯示祂復活的大能，（8～9上，）好加強她，又藉著祂復活繁茂的豐富（11～13）鼓勵她。我們這些愛基督的人乃是藉著基督復活的大能，不是藉著自己天然的生命，纔定意否認己，背起十字架。（太十六24。）我們也是藉著基督復活的大能，纔能與祂的十字架成為一，而模成祂的死。（腓三10。）復活的實際就是那是靈的基督，（約十一25，）祂乃是終極完成的靈，住在我們重生的靈裏，與我們的靈調和為一。（林前六17與註。）我們乃是在這樣一個調和的靈裏，有分於並經歷基督的復活，這使我們與十字架成為一，得拯救脫離己，並被變化成為神新造裏的新人，以建造基督生機的身體，完成神的經綸。"},{"chapter":7,"verse":13,"note":1,"source":"https://recoveryversion.com.tw/verse/22/7#verse-13","text":"她與良人同工時，有相互的愛（由風茄所表徵—創三十14～16，）在他們這對相愛的夫婦之間散放香味出去，這表徵愛基督之人與基督之間新婚的愛，並且在他們工作的地方，有許多馨香和新陳佳美的果子，（參加五22～23，弗五9，）是她在愛裏為她良人存留的。"}];
  function render(notes,{collapsed=false}={}){
   const box=document.createElement(collapsed?'details':'section');box.className='word-note';
   const title=document.createElement(collapsed?'summary':'h3');title.textContent=names[notes[0].kind];box.append(title);
@@ -29,7 +30,17 @@ window.WordNoteUI=(()=>{
     attribution.textContent='原文來源：中英雙語新約恢復本，馬太福音 2:11 註3（印刷頁28）。';attribution.style.cssText='font-size:.88em;margin:.5em 0;color:inherit;';
     exact.className='word-note-original-text';exact.textContent="星象家獻給基督的禮物，是黃金、乳香和沒藥。在表號上，黃金表徵神聖的性情，乳香表徵復活的馨香，沒藥表徵死的馨香。星象家獻上這些禮物，無疑是受了神的靈感動，來指明基督神聖性情的價值，以及祂復活與受死的寶貴。在四福音，耶穌的傳記裏，這些珍物所指者，總是顯於祂的生活。此外，星象家獻上這些珍寶，可能提供了主從猶太往埃及，又從埃及往拿撒勒所需要的路費。";exact.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-width:0;line-height:1.8;';
     original.append(toggle,attribution,exact);box.append(original);
-   }}
+   }
+   const official=n.kind==='footnote'&&n.publisher&&n.number==='1'?publisherOriginalNotes.find(x=>n.href===x.source&&n.verse==='雅歌 '+x.chapter+':'+x.verse):null;
+   if(official){
+    const original=document.createElement('details'),toggle=document.createElement('summary'),attribution=document.createElement('div'),exact=document.createElement('div');
+    original.className='word-note-original';original.dataset.noteRef='Song.'+official.chapter+'.'+official.verse+'.'+official.note;original.style.cssText='margin:.65rem 0;max-width:100%;min-width:0;overflow-wrap:anywhere;';
+    toggle.textContent='原文｜《恢復本》雅歌 '+official.chapter+':'+official.verse+' 註'+official.note;toggle.style.cursor='pointer';
+    attribution.textContent='原文來源：出版方恢復本官方網頁（上方既有註1來源鏈結）；紙本印次未證。';attribution.style.cssText='font-size:.88em;margin:.5em 0;color:inherit;';
+    exact.className='word-note-original-text';exact.textContent=official.text;exact.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-width:0;line-height:1.8;';
+    original.append(toggle,attribution,exact);box.append(original);
+   }
+  }
   return box;
  }
  return {render};
