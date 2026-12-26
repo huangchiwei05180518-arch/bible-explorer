@@ -1287,7 +1287,7 @@ function renderNear(){
   installNearArt(art);return;
  }
  if(((active==='trespassHoly'||active==='trespassUnknown')&&i===2)||(active==='trespassProperty'&&i===3)||((active==='cow'||active==='sheep')&&i===2)||((active==='peacecow'||active==='peacelamb'||active==='peacegoat')&&i===2)){installNearArt(nearBase+nearTrespassHolyR1);q('#sac-near-caption').textContent+=' 四側同時標示僅是閱讀提示，不表示實際先後或走法。';return;}
- if(((active==='trespassHoly'||active==='trespassUnknown')&&i===3)||(active==='trespassProperty'&&i===4)){installNearArt(nearBase+nearTrespassPortionR1);return;}
+ if(((active==='trespassHoly'||active==='trespassUnknown')&&i===3)||(active==='trespassProperty'&&i===4)||((active==='peacecow'||active==='peacelamb'||active==='peacegoat')&&i===4)){installNearArt(nearBase+nearTrespassPortionR1);return;}
  if(trespassNearFacts[active]){
   const x=132,y=12,at=trespassNearFacts[active].at;
   let art=nearBase+nearAltar+nearHuman(x,y,true)+nearArms(x,y,true);
@@ -1347,7 +1347,7 @@ function nearMotion(u){
  if(active==='oven'&&i===2&&q('#ov3-material-panel')){return;}
  if(active==='flour'&&i===2&&q('#fl3-material-panel')){return;}
  if((((active==='trespassHoly'||active==='trespassUnknown')&&i===2)||(active==='trespassProperty'&&i===3)||((active==='cow'||active==='sheep')&&i===2)||((active==='peacecow'||active==='peacelamb'||active==='peacegoat')&&i===2))&&q('#th3-side-markers')){return;}
- if((((active==='trespassHoly'||active==='trespassUnknown')&&i===3)||(active==='trespassProperty'&&i===4))&&q('#tp5-portion-label')){return;}
+ if((((active==='trespassHoly'||active==='trespassUnknown')&&i===3)||(active==='trespassProperty'&&i===4)||((active==='peacecow'||active==='peacelamb'||active==='peacegoat')&&i===4))&&q('#tp5-portion-label')){return;}
  if(active==='peacelamb'&&i===1&&q('#pl2-contact')){q('#pl2-contact').setAttribute('opacity',String(.72+.28*h));return;}
  if(active==='cow'&&i===4&&q('#r1-priest')){
   const reach=q('#r1-reach');reach.setAttribute('transform','translate('+String(2*h)+' '+String(-2*h)+')');
