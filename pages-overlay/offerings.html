@@ -951,6 +951,87 @@ const nearFirstfruitR1=`<defs>
  <text x="280" y="21" text-anchor="middle" font-size="12.8" font-weight="700" fill="#365c3c">記念分・非全燒</text>
 </g>
 <text x="267" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#6b4c31">燔祭壇</text>`;
+// One located priestgrain step: the priests grain offering is entirely burned, not eaten.
+const nearPriestGrainR1=`<defs>
+ <linearGradient id="pg3-ground" x2="0" y2="1"><stop stop-color="#f4ead2"/><stop offset="1" stop-color="#c6ae84"/></linearGradient>
+ <linearGradient id="pg3-front" x2=".25" y2="1"><stop stop-color="#d5a26a"/><stop offset=".4" stop-color="#b97e4f"/><stop offset="1" stop-color="#845537"/></linearGradient>
+ <linearGradient id="pg3-side" x2=".7" y2="1"><stop stop-color="#ab754a"/><stop offset="1" stop-color="#70452c"/></linearGradient>
+ <linearGradient id="pg3-top" x2=".6" y2="1"><stop stop-color="#dcb17a"/><stop offset="1" stop-color="#a26b43"/></linearGradient>
+ <linearGradient id="pg3-cloth" x2=".6" y2="1"><stop stop-color="#fff9eb"/><stop offset=".5" stop-color="#e5d7b8"/><stop offset="1" stop-color="#af9873"/></linearGradient>
+ <linearGradient id="pg3-skin" x2=".7" y2="1"><stop stop-color="#d6b088"/><stop offset="1" stop-color="#a27151"/></linearGradient>
+ <pattern id="pg3-dirt" width="25" height="15" patternUnits="userSpaceOnUse"><path d="M3 8l6-1m7 4l3-1" stroke="#aa936f" stroke-width=".65" opacity=".45"/></pattern>
+ <pattern id="pg3-bronze" width="8" height="7" patternUnits="userSpaceOnUse"><path d="M1 1l5 1m-3 4l3-.4" stroke="#e2b780" stroke-width=".45" opacity=".35"/></pattern>
+</defs>
+<rect width="360" height="156" fill="url(#pg3-ground)"/><rect width="360" height="156" fill="url(#pg3-dirt)"/>
+<g id="pg3-material-panel" aria-label="細麵與油為材料、烤好分塊為成品示意，非實際分量或形狀">
+ <rect x="5" y="5" width="92" height="146" rx="8" fill="#f8f3e5" stroke="#b6a17b" stroke-width="1.4"/>
+ <text x="51" y="20" text-anchor="middle" font-size="12.2" font-weight="700" fill="#514939">材料與成品</text>
+ <path d="M12 27H90M12 64H90M12 101H90" stroke="#d9ccb0" stroke-width="1"/>
+ <g id="pg3-material-flour" aria-label="細麵材料">
+  <path d="M17 49Q22 34 32 35q12 2 16 14l-7 5H23Z" fill="#f0dfbd" stroke="#a58c64" stroke-width="1.2"/>
+  <path d="M19 49q13-5 27 0" fill="none" stroke="#d4b991" stroke-width="1.3"/>
+  <path d="M28 42l3-1m5 4 2-1" stroke="#a98d62" stroke-width=".9"/>
+  <text x="67" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#56462e">細麵</text>
+ </g>
+ <g id="pg3-material-oil" aria-label="油材料">
+  <path d="M31 68q-4 9-11 16-4 10 11 11 14-1 10-11-5-8-10-16Z" fill="#b58630" stroke="#936928" stroke-width="1.35"/>
+  <path d="M26 86q0 5 5 5" stroke="#fbe4a2" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <text x="67" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#56462e">油</text>
+ </g>
+ <g id="pg3-baked-pieces" aria-label="烤好分塊的預備供物，不表示成品實際形狀">
+  <path d="M14 115l10-8 13 5-4 10-12-1Z" fill="#d8b477" stroke="#a17c50" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M34 121l7-10 11 6-5 10-10-2Z" fill="#e2c58f" stroke="#a17c50" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M16 126l7-7 9 4-5 8-10-1Z" fill="#e9cfa0" stroke="#a17c50" stroke-width="1.1"/>
+  <text x="69" y="116" text-anchor="middle" font-size="11.8" fill="#6c5a40">烤好</text><text x="69" y="130" text-anchor="middle" font-size="13.2" font-weight="700" fill="#56462e">分塊</text>
+ </g>
+ <text x="51" y="143" text-anchor="middle" font-size="10.9" font-weight="700" fill="#775f39">非實際分量</text>
+</g>
+<g transform="translate(69 8) scale(.82)"><g id="pg3-priest" aria-label="祭司在壇旁，相對位置示意">
+ <ellipse cx="68" cy="125" rx="24" ry="6" fill="#69543c" opacity=".2"/>
+ <path d="M59 99l-3 24m20-24 4 24" stroke="#745739" stroke-width="5.3" stroke-linecap="round"/>
+ <path d="M50 124h10m14 0h12" stroke="#5d462d" stroke-width="4" stroke-linecap="round"/>
+ <path d="M53 49q15-9 30 0l16 53q-28 14-59 2Z" fill="url(#pg3-cloth)" stroke="#897352" stroke-width="1.8" stroke-linejoin="round"/>
+ <path d="M46 72q23 8 42 0" stroke="#9f8055" stroke-width="5.8" stroke-linecap="round" fill="none"/>
+ <path d="M55 80l-7 23m18-21-2 23m15-24 7 22" stroke="#bba381" opacity=".7" stroke-width="1.2" fill="none"/>
+ <path d="M54 55l-13 31m42-30 12 30" stroke="#c3af8c" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+ <circle cx="41" cy="86" r="4" fill="url(#pg3-skin)"/><circle cx="95" cy="86" r="4" fill="url(#pg3-skin)"/>
+ <path d="M62 43v9q6 5 12 0v-9" fill="url(#pg3-skin)" stroke="#977352" stroke-width="1"/>
+ <ellipse cx="68" cy="29" rx="14" ry="16" fill="url(#pg3-skin)" stroke="#8f684a" stroke-width="1.5"/>
+ <path d="M54 24q-2-13 8-15 10-5 18 3 5 4 2 14-7-6-13-5-6 1-15 3Z" fill="url(#pg3-cloth)" stroke="#aa9371" stroke-width="1.2"/>
+ <path d="M59 18q11-4 17 0" stroke="#bca685" fill="none" stroke-width="1.1"/>
+ 
+</g></g>
+<text x="125" y="130" text-anchor="middle" font-size="12.5" font-weight="700" fill="#55482d">祭司</text>
+<text x="125" y="143" text-anchor="middle" font-size="10.6" fill="#6d5b43">位置示意</text>
+<g transform="translate(70 11) scale(.86)"><g id="pg3-altar" aria-label="同一燔祭壇的上下兩處">
+ <ellipse cx="241" cy="131" rx="104" ry="13" fill="#65462d" opacity=".19"/>
+ <path d="M145 64l77-33 100 30-80 35Z" fill="url(#pg3-top)" stroke="#765135" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M159 64l63-26 86 24-66 27Z" fill="#98683e" stroke="#714c30" stroke-width="1.4"/>
+ <path d="M159 64l83 25m-66-32 83 25m-68-31 83 24m-66-31 81 23" stroke="#c59964" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+ <path d="M145 64l97 32v30l-97-31Z" fill="url(#pg3-front)" stroke="#765135" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M242 96l80-35v30l-80 35Z" fill="url(#pg3-side)" stroke="#704b31" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M145 64l97 32v30l-97-31Z" fill="url(#pg3-bronze)" opacity=".65"/>
+ <path d="M242 96l80-35v30l-80 35Z" fill="url(#pg3-bronze)" opacity=".45"/>
+ <path d="M152 75l82 28m-81-21 81 28m-80-19 80 27" stroke="#dbac70" opacity=".6" fill="none" stroke-width="1"/>
+ <path d="M250 104l64-28m-64 35 64-28m-64 35 64-28" stroke="#c58f5d" opacity=".6" fill="none" stroke-width="1"/>
+ <g id="pg3-horns" fill="#d5a26a" stroke="#795333" stroke-width="1.8" stroke-linejoin="round">
+  <path d="M144 66V48l9-4 3 19Z"/>
+  <path d="M219 33V17l9-2 3 17Z"/>
+  <path d="M318 63V46l8-5 3 18Z"/>
+  <path d="M239 97V80l11-6 2 18Z"/>
+ </g>
+</g></g>
+<g id="pg3-whole-symbol" aria-label="祭司素祭全燒的象徵性提示，非實際形狀或分量">
+ <path d="M250 65q8-5 18-1l5 4q-10 5-23 0Z" fill="#ead7b1" stroke="#987b54" stroke-width="1.2"/>
+ <path d="M265 63q-7-10 1-18-1 8 5 9 7-8 5-15 12 13 4 24Z" fill="#ba6632" stroke="#934b2e" stroke-width="1.5"/>
+ <path d="M271 62q-3-6 4-13 0 7 4 11l-2 3Z" fill="#f4cd70"/>
+ <path d="M276 37q-6-5-1-10m7 9q7-5 2-11" stroke="#9c8970" stroke-width="2.2" stroke-linecap="round" opacity=".5" fill="none"/>
+</g>
+<g id="pg3-portion-label" aria-label="全燒，不食用">
+ <rect x="212" y="5" width="136" height="24" rx="6" fill="#f5e4ca" stroke="#a06435" stroke-width="1.4"/>
+ <text x="280" y="21" text-anchor="middle" font-size="12.8" font-weight="700" fill="#80502e">全燒・不食用</text>
+</g>
+<text x="267" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#6b4c31">燔祭壇</text>`;
 function renderNear(){
  const box=q('#sac-action-near'),pair=q('#sac-visual-pair'),d=steps[i]?.known?detailFor()[i]:null;
  box.hidden=!d;pair.classList.toggle('has-near',!!d);if(!d)return;
@@ -967,6 +1048,7 @@ function renderNear(){
  if(active==='pan'&&i===2){installNearArt(nearBase+nearPanR1);q('#sac-near-caption').textContent+=' 壇面小圖只標記念分，不表示實際分量。 祭司只在壇緣外示意，不伸進火焰。';return;}
  if(active==='pot'&&i===2){installNearArt(nearBase+nearPotR1);q('#sac-near-caption').textContent+=' 壇面小圖只標記念分，不表示實際分量。 祭司只在壇緣外示意，不伸進火焰。';return;}
  if(active==='firstfruit'&&i===1){installNearArt(nearBase+nearFirstfruitR1);q('#sac-near-caption').textContent+=' 記念分取部分新穗粒、部分油及全部乳香；圖示不表示實際分量。 祭司只在壇緣外示意，不伸進火焰。';return;}
+ if(active==='priestgrain'&&i===2){installNearArt(nearBase+nearPriestGrainR1);q('#sac-near-caption').textContent+=' 壇面小圖只標全燒供物，不表示實際分量。 祭司只在壇緣外示意，不伸進火焰。';return;}
  if(materialNearFacts[active]){
   const x=132,y=12,whole=active==='priestgrain',art=nearBase+nearMaterialLegend(active)+nearAltar+nearMaterialToken(active)+nearHuman(x,y,true)+nearArms(x,y,true)+nearFire+nearMaterialPortion(whole);
   installNearArt(art);return;
@@ -1020,6 +1102,7 @@ function renderNear(){
 function nearMotion(u){
  if(!detailFor()[i]||q('#sac-action-near').hidden||q('#sac-action-near').dataset.nearPhase!=='ready')return;
  const k=Math.min(1,Math.max(0,u)),h=Math.min(1,k*2.6),s=Math.sin(Math.PI*.72*k),x=materialNearFacts[active]?132:sinPrimaryDetail[active]?(i<=1?115:132):active==='bird'?(i===1?42:132):active==='sheep'&&i===1?49:i===1?115:i===0?102:132,y=12;
+ if(active==='priestgrain'&&i===2&&q('#pg3-material-panel')){return;}
  if(active==='firstfruit'&&i===1&&q('#ff2-material-panel')){return;}
  if(active==='pot'&&i===2&&q('#pt3-material-panel')){return;}
  if(active==='pan'&&i===2&&q('#pn3-material-panel')){return;}
