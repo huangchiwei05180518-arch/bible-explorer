@@ -244,6 +244,79 @@ function installNearArt(art){
  }
  q('#sac-action-near').dataset.nearPhase='ready';nearMotion(0);
 }
+// One existing located sheep step only; direction cue, no animal handling.
+const nearSheepR2=`<defs>
+ <linearGradient id="s2-court" x2="0" y2="1"><stop stop-color="#f2e6cc"/><stop offset="1" stop-color="#cbb58d"/></linearGradient>
+ <linearGradient id="s2-wool" x2=".4" y2="1"><stop stop-color="#fff5dd"/><stop offset=".7" stop-color="#e1d0ae"/><stop offset="1" stop-color="#b5a083"/></linearGradient>
+ <linearGradient id="s2-goat" x2=".4" y2="1"><stop stop-color="#d5bb91"/><stop offset="1" stop-color="#8e6b50"/></linearGradient>
+ <linearGradient id="s2-cloth" x2=".8" y2="1"><stop stop-color="#c9a27a"/><stop offset=".5" stop-color="#a67c56"/><stop offset="1" stop-color="#755236"/></linearGradient>
+ <linearGradient id="s2-bronze" x2=".3" y2="1"><stop stop-color="#c69259"/><stop offset="1" stop-color="#805538"/></linearGradient>
+ <pattern id="s2-dirt" width="24" height="14" patternUnits="userSpaceOnUse"><path d="M3 8l6-1m7 4l3-1" stroke="#ad9367" stroke-width=".65" opacity=".5"/></pattern>
+ </defs>
+ <rect width="360" height="156" fill="url(#s2-court)"/>
+ <rect width="360" height="156" fill="url(#s2-dirt)" opacity=".65"/>
+ <g id="s2-choices" aria-label="供物擇一，公綿羊或公山羊">
+  <rect x="5" y="6" width="154" height="144" rx="7" fill="#fbf6ea" stroke="#a99775" stroke-width="1.3"/>
+  <text x="82" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#594631">供物（擇一）</text>
+  <path d="M82 32v104" stroke="#d1bf9e" stroke-dasharray="2 3"/>
+  <g id="s2-ram" transform="translate(42 79)" stroke-linejoin="round">
+   <ellipse cx="-1" cy="31" rx="30" ry="4" fill="#947b5c" opacity=".25"/>
+   <path d="M-20 10l-3 20h6l5-20M14 10l4 20h6l-1-24" fill="#9a7d5f" stroke="#6d5944" stroke-width="1.5"/>
+   <path d="M-27-7q-8-12 3-16 4-8 14-5 6-8 15-2 9-3 16 5 12 0 12 13 6 8-3 16-6 10-18 9-9 6-19 2-13 2-20-7-9-1-8-15Z" fill="url(#s2-wool)" stroke="#8a765c" stroke-width="1.7"/>
+   <path d="M-16-14q5-6 12-2m2 14q7-8 14-3m3-13q7-3 10 3m-43 7q4 7 10 5m12 4q5 6 14 0" fill="none" stroke="#b6a585" stroke-width="1.35"/>
+   <path d="M17-15q10-5 13 3l9 7q3 5-3 9l-12 0-8-9Z" fill="#b39673" stroke="#7d654b" stroke-width="1.7"/>
+   <path d="M22-16q-4-11 5-15 12-2 14 10 1 9-6 10-7 2-10-5 0-6 6-6 4 1 3 4" stroke="#866c50" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+   <path d="M29-6l6 2" stroke="#715944"/><circle cx="30" cy="-9" r="1.8" fill="#3f382f"/>
+  </g>
+  <text id="s2-ram-label" x="42" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#594631">公綿羊</text>
+  <g id="s2-goat-icon" transform="translate(118 80)" stroke-linejoin="round">
+   <ellipse cx="-2" cy="31" rx="28" ry="4" fill="#947b5c" opacity=".25"/>
+   <path d="M-18 5l-4 24h5l7-22m20-3 5 25h6l-1-25" fill="#967251" stroke="#6b5039" stroke-width="1.7"/>
+   <path d="M-29-10q22-17 46-7l10 8-2 15-18 6-25-4-12-8Z" fill="url(#s2-goat)" stroke="#725638" stroke-width="1.7"/>
+   <path d="M-27-8l-8-12" stroke="#7b5d42" stroke-width="3" stroke-linecap="round"/>
+   <path d="M14-10l7-16q8-4 14 3l2 12-6 11-11-4Z" fill="#b29270" stroke="#805e44" stroke-width="1.7"/>
+   <path d="M23-24l-6-14q-1-4 2-6m11 20 6-16q2-3 4-4" fill="none" stroke="#71583e" stroke-width="3" stroke-linecap="round"/>
+   <path d="M29 1l1 10 5-9" fill="#795c42"/><path d="M20-19l-9-4 6 9m15-6 9-4-4 9" fill="#c4a783" stroke="#8a6b50" stroke-width="1.1"/>
+   <circle cx="32" cy="-18" r="1.7" fill="#332c24"/><path d="M-15-12q14-4 24 3" stroke="#ddc49e" opacity=".7" fill="none"/>
+  </g>
+  <text id="s2-goat-label" x="118" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#594631">公山羊</text>
+ </g>
+ <g id="s2-scene" aria-label="獻祭者在壇北，方位示意">
+  <rect x="166" y="6" width="189" height="144" rx="7" fill="#e9d8b8" stroke="#a99775" stroke-width="1.3"/>
+  <path d="M175 119L346 119M177 132L344 132" stroke="#b6a17c" opacity=".5"/>
+  <ellipse id="s2-ground-marker" cx="207" cy="110" rx="22" ry="10" fill="#b6cd9c" stroke="#49805e" stroke-width="2" opacity=".8"/>
+  <g id="s2-offerer" transform="translate(207 30)" stroke-linejoin="round">
+   <ellipse cx="0" cy="80" rx="16" ry="4" fill="#69563b" opacity=".2"/>
+   <path d="M-9 60l-2 18m19-16 2 16" stroke="#715437" stroke-width="5" stroke-linecap="round"/>
+   <path d="M-13 79h8m10 0h10" stroke="#5b402b" stroke-width="4" stroke-linecap="round"/>
+   <circle cy="12" r="11" fill="#c59973" stroke="#785739" stroke-width="1.5"/>
+   <path d="M-11 10q-2-17 11-16 11 1 12 12l-8-4-10 7Z" fill="#71523b" stroke="#5f4933" stroke-width="1"/>
+   <path d="M-9 25Q0 20 10 25l9 38q-17 9-38 0Z" fill="url(#s2-cloth)" stroke="#795537" stroke-width="1.6"/>
+   <path d="M-15 41q17 5 29 0" fill="none" stroke="#774b30" stroke-width="4"/>
+   <path d="M-10 49l-4 12M4 48l4 14" stroke="#c5a075" fill="none" stroke-width="1.2"/>
+   <path d="M-10 30l-10 24m30-24 8 24" fill="none" stroke="#977151" stroke-width="6" stroke-linecap="round"/>
+   <circle cx="-20" cy="54" r="3.6" fill="#c59973"/><circle cx="18" cy="54" r="3.6" fill="#c59973"/>
+  </g>
+  <text x="207" y="130" text-anchor="middle" font-weight="700" font-size="13" fill="#4b5237">獻祭的人</text>
+  <g id="s2-altar" stroke="#754d30" stroke-width="1.6" stroke-linejoin="round">
+   <ellipse cx="295" cy="130" rx="54" ry="8" fill="#6d5037" opacity=".2" stroke="none"/>
+   <path d="M252 74l40-22 56 20-41 27Z" fill="#be8b57"/>
+   <path d="M252 74l55 25v25l-55-23Z" fill="url(#s2-bronze)"/>
+   <path d="M307 99l41-27v26l-41 26Z" fill="#81563b"/>
+   <path d="M257 76l49 22m-42-29 47 22m-41-27 47 22m-40-27 47 20" stroke="#73523a" fill="none" opacity=".7"/>
+   <path d="M259 90l39 18m-35-10 35 15m13-3 30-19" stroke="#d3a46c" fill="none" stroke-width=".9"/>
+   <g id="s2-four-horns" fill="#cf9d65">
+    <path d="M250 76V64l6-4 3 13Z"/><path d="M289 54V43l8-1 1 13Z"/><path d="M344 73V61l6-3 2 14Z"/><path d="M303 100V87l7-4 2 13Z"/>
+   </g>
+  </g>
+  <text x="303" y="141" text-anchor="middle" font-weight="700" font-size="12.5" fill="#6c4c31">燔祭壇</text>
+  <g id="s2-north-arrow" opacity=".85">
+   <path d="M267 61Q246 47 227 60" fill="none" stroke="#f5efdc" stroke-width="7" stroke-linecap="round"/>
+   <path d="M267 61Q246 47 227 60m2-10-3 12 12-2" fill="none" stroke="#426b49" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+   <rect x="236" y="12" width="109" height="24" rx="5" fill="#e4eddb" stroke="#487653" stroke-width="1.4"/>
+   <text x="290.5" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#365c3c">壇北 · 利1:11</text>
+  </g>
+ </g>`;
 function renderNear(){
  const box=q('#sac-action-near'),pair=q('#sac-visual-pair'),d=steps[i]?.known?detailFor()[i]:null;
  box.hidden=!d;pair.classList.toggle('has-near',!!d);if(!d)return;
@@ -254,6 +327,7 @@ function renderNear(){
   q('#sac-near-svg-title').textContent='祭司在壇緣外手持柴，指向燔祭壇，示意';
   installNearArt(nearBase+nearCowR1);return;
  }
+ if(active==='sheep'&&i===1){installNearArt(nearBase+nearSheepR2);return;}
  if(materialNearFacts[active]){
   const x=132,y=12,whole=active==='priestgrain',art=nearBase+nearMaterialLegend(active)+nearAltar+nearMaterialToken(active)+nearHuman(x,y,true)+nearArms(x,y,true)+nearFire+nearMaterialPortion(whole);
   installNearArt(art);return;
@@ -348,7 +422,7 @@ function nearMotion(u){
   if(i===3){arm('right',[x+20+28*(1-k),y+72-13*(1-k)],[x+35,66]);arm('left',[x-18+39*(1-k),y+72-9*(1-k)],[x+10,69]);q('.near-fire').setAttribute('transform','translate(240 75) scale('+(1.15+.45*h)+')');}
   return;
  }
- if(active==='sheep'&&i===1){q('#near-sheep-north').setAttribute('opacity',String(.7+.3*h));return;}if(i===1){arm('right',[x+20+(170-x-20)*h,y+72+(54-y-72)*h],[x+39,65-10*h]);q('#near-contact').setAttribute('opacity',String(h));}
+ if(active==='sheep'&&i===1){q('#s2-north-arrow').setAttribute('opacity',String(.82+.18*h));q('#s2-ground-marker').setAttribute('opacity',String(.72+.28*h));return;}if(i===1){arm('right',[x+20+(170-x-20)*h,y+72+(54-y-72)*h],[x+39,65-10*h]);q('#near-contact').setAttribute('opacity',String(h));}
  if(i===2){arm('right',[x+20+20*s,y+72-14*s],[x+30,65]);arm('left',[x-18+30*s,y+72-19*s],[x-7,61]);q('#near-four-sides').setAttribute('opacity',String(.45+.55*h));}
  if(i===4){arm('right',[x+20+40*h,y+72-14*h],[x+45,64-7*h]);arm('left',[x-18+65*h,y+72-10*h],[x+20,67-9*h]);q('.near-fire').setAttribute('opacity',String(.35+.65*h));}
  if(i===6){arm('right',[x+20+28*(1-k),y+72-13*(1-k)],[x+35,66]);arm('left',[x-18+39*(1-k),y+72-9*(1-k)],[x+10,69]);q('.near-fire').setAttribute('transform','translate(240 75) scale('+(1.15+.45*h)+')');}
