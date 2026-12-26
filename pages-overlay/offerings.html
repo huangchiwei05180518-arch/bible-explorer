@@ -373,6 +373,68 @@ const nearBirdEastR1=`<defs>
  <path d="M289 28q7-5 15-1" stroke="#c7b18b" stroke-width="1.2" fill="none"/>
  <text x="298" y="147" font-size="14" font-weight="700" text-anchor="middle" fill="#4e5d3e">祭司（示意）</text>
 </g>`;
+// Existing located peace lamb step 2 only: hand/head contact; no other action.
+const nearPeaceLambR1=`<defs>
+ <linearGradient id="pl2-court" x2="0" y2="1"><stop stop-color="#f2e8d1"/><stop offset="1" stop-color="#c6af86"/></linearGradient>
+ <linearGradient id="pl2-wool" x2=".35" y2="1"><stop stop-color="#fff8e5"/><stop offset=".6" stop-color="#e8d9ba"/><stop offset="1" stop-color="#bda98a"/></linearGradient>
+ <linearGradient id="pl2-face" x2=".8" y2="1"><stop stop-color="#d5b798"/><stop offset="1" stop-color="#aa8766"/></linearGradient>
+ <linearGradient id="pl2-cloth" x2=".6" y2="1"><stop stop-color="#d1ac81"/><stop offset=".5" stop-color="#a97d54"/><stop offset="1" stop-color="#765238"/></linearGradient>
+ <linearGradient id="pl2-skin" x2=".7" y2="1"><stop stop-color="#dbb78d"/><stop offset="1" stop-color="#a67150"/></linearGradient>
+ <linearGradient id="pl2-curtain" x2="1" y2="0"><stop stop-color="#766079"/><stop offset=".25" stop-color="#a08a9c"/><stop offset=".5" stop-color="#71566d"/><stop offset=".8" stop-color="#9a8393"/><stop offset="1" stop-color="#715b72"/></linearGradient>
+ <pattern id="pl2-dirt" width="24" height="14" patternUnits="userSpaceOnUse"><path d="M3 8l6-1m7 4l3-1" stroke="#ad9367" stroke-width=".65" opacity=".45"/></pattern>
+</defs>
+<rect width="360" height="156" fill="url(#pl2-court)"/>
+<rect width="360" height="156" fill="url(#pl2-dirt)"/>
+<path d="M14 129H346M19 140H340" opacity=".3" stroke="#b29b73" stroke-width="1"/>
+<g id="pl2-tent-cue" opacity=".86" aria-label="會幕前位置提示，非門幕精確復原">
+ <path d="M275 8h74v115h-74Z" fill="#e7d8bc" stroke="#c4ae88" stroke-width="1.5"/>
+ <path d="M289 8H341v94q-25 9-52 0Z" fill="url(#pl2-curtain)" stroke="#877584" stroke-width="1.3"/>
+ <path d="M295 12v88m10-88v91m10-91v91m10-91v89m9-89v86" stroke="#b7a3a5" stroke-opacity=".55" stroke-width="1.7" fill="none"/>
+ <path d="M279 10v111m68-111v111m-70-110h72" stroke="#aa8d60" stroke-width="4" stroke-linecap="round"/>
+ <path d="M277 121h7m60 0h7" stroke="#8b7151" stroke-width="3" stroke-linecap="round"/>
+ <rect x="279" y="12" width="66" height="25" rx="5" fill="#f8f0de" stroke="#a98f6c"/>
+ <text x="312" y="29" font-weight="700" font-size="13.5" text-anchor="middle" fill="#594631">會幕前</text>
+</g>
+<g id="pl2-lamb" aria-label="羊羔，性別未限定">
+ <ellipse cx="228" cy="127" rx="77" ry="9" fill="#796447" opacity=".2"/>
+ <path d="M202 96l-6 28h8l8-31m30 1 5 30h8l-3-33m16 0 4 34h8l1-40m-69 7 0 33h7l4-30" fill="#ad9474" stroke="#7a654d" stroke-width="1.9" stroke-linejoin="round"/>
+ <path d="M195 123h10m6 0h9m27 0h10m14 0h10" stroke="#6f5944" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M273 60q13-8 20 1l-5 7" stroke="#8d765d" fill="none" stroke-width="3" stroke-linecap="round"/>
+ <path d="M181 65q-7-13 10-21 7-10 20-5 12-9 27-4 15-5 26 5 12 0 19 12 11 10 5 21 6 17-9 24-8 10-22 8-12 6-27 1-12 5-24-2-17 4-27-8-11-11-5-22Z" fill="url(#pl2-wool)" stroke="#958163" stroke-width="1.8" stroke-linejoin="round"/>
+ <path d="M193 55q7-8 16-5m4 17q9-8 19-3m4-12q10-7 20 0m9 23q10 0 13-9m-78 19q5 8 14 6m12-7q10 9 20 0m12 5q7 4 13-4" fill="none" stroke="#b5a384" stroke-width="1.6" stroke-linecap="round"/>
+ <path d="M182 59q-8-15-20-11-11-1-17 12l-5 13q1 12 15 13l18-8 14-10Z" fill="url(#pl2-face)" stroke="#80694e" stroke-width="1.8" stroke-linejoin="round"/>
+ <path d="M162 52q-11-11-24-5 6 9 18 13m17-8q13-9 21-3-4 10-17 13" fill="#d3b895" stroke="#95785a" stroke-width="1.4" stroke-linejoin="round"/>
+ <path d="M145 73q4-3 8 0m3 7q4 1 7-1" stroke="#796047" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+ <circle cx="164" cy="64" r="2.4" fill="#44392d"/><circle cx="163.3" cy="63.2" r=".8" fill="#f5ead3"/>
+</g>
+<g id="pl2-offerer" transform="translate(12 0)" aria-label="獻祭的人按手，僅示意">
+ <ellipse cx="73" cy="128" rx="29" ry="6" fill="#6b573c" opacity=".2"/>
+ <path d="M65 104l-2 20m19-20 3 20" stroke="#755739" stroke-width="5.6" stroke-linecap="round"/>
+ <path d="M56 126h10m13 0h11" stroke="#5e432e" stroke-width="4" stroke-linecap="round"/>
+ <path d="M57 54q14-9 31 0l17 47q-29 13-61 1Z" fill="url(#pl2-cloth)" stroke="#775338" stroke-width="1.8" stroke-linejoin="round"/>
+ <path d="M48 76q24 7 42 0" stroke="#79542f" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+ <path d="M56 84l-7 17m18-17-2 21m15-22 7 19" stroke="#d1a976" stroke-opacity=".55" stroke-width="1.2" fill="none"/>
+ <path d="M56 57l-10 32" stroke="#ab805b" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+ <circle cx="46" cy="89" r="4" fill="url(#pl2-skin)" stroke="#966844" stroke-width=".7"/>
+ <path d="M68 48v8q6 5 12 0v-8" fill="url(#pl2-skin)" stroke="#95694b" stroke-width="1"/>
+ <ellipse cx="74" cy="35" rx="14" ry="17" fill="url(#pl2-skin)" stroke="#8f6242" stroke-width="1.6"/>
+ <path d="M60 32q-1-16 10-18 13-1 19 12l-1 7-10-6-8 7Z" fill="#725340" stroke="#604332" stroke-width="1.2"/>
+ <path d="M65 22q8-5 16 1" stroke="#9d7654" stroke-width="1.2" fill="none" opacity=".7"/>
+ <circle cx="84" cy="36" r="1.8" fill="#4e3829"/>
+</g>
+<g id="pl2-reach" aria-label="一手接觸羊羔頭部的示意，不指定左右手">
+ <path d="M100 58Q114 43 128 49L153 54" fill="none" stroke="#815a3e" stroke-width="12" stroke-linecap="round"/>
+ <path d="M100 57Q114 43 128 48L149 53" fill="none" stroke="#c39a71" stroke-width="8" stroke-linecap="round"/>
+ <path d="M137 50l14 1 11 2q4 2 1 5l-10 1-7-3-9-1Z" fill="url(#pl2-skin)" stroke="#9a6c4c" stroke-width="1" stroke-linejoin="round"/>
+ <path d="M155 54l8 1m-8 1 7 1" stroke="#9a6c4c" stroke-width=".7" stroke-linecap="round"/>
+ <ellipse id="pl2-contact" cx="159" cy="55" rx="9" ry="7" fill="none" stroke="#467b56" stroke-width="1.8" stroke-dasharray="3 2"/>
+</g>
+<g id="pl2-touch-label">
+ <rect x="122" y="7" width="91" height="24" rx="5" fill="#e4eddb" stroke="#487653" stroke-width="1.5"/>
+ <text x="167.5" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#365c3c">按手 · 示意</text>
+ <path d="M164 32l-4 13m-4-6 4 8 6-6" stroke="#426e4b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g>
+<text x="85" y="147" text-anchor="middle" font-weight="700" font-size="13.5" fill="#6c4c31">獻祭的人</text><text x="232" y="147" text-anchor="middle" font-weight="700" font-size="13.5" fill="#6c4c31">羊羔</text>`;
 function renderNear(){
  const box=q('#sac-action-near'),pair=q('#sac-visual-pair'),d=steps[i]?.known?detailFor()[i]:null;
  box.hidden=!d;pair.classList.toggle('has-near',!!d);if(!d)return;
@@ -409,6 +471,7 @@ function renderNear(){
   if(i===5)art+=nearFire+nearPeacePortion;
   installNearArt(art);return;
  }
+ if(active==='peacelamb'&&i===1){installNearArt(nearBase+nearPeaceLambR1);return;}
  if(nearPeaceFacts[active]){
   const x=i===1?115:132,y=12,animal=active==='peacecow'?nearCow:active==='peacelamb'?nearLamb:nearGoat;
   let art=nearBase+(i===1?animal:nearAltar)+nearHuman(x,y,i!==1)+nearArms(x,y,i!==1);
@@ -434,6 +497,7 @@ function renderNear(){
 function nearMotion(u){
  if(!detailFor()[i]||q('#sac-action-near').hidden||q('#sac-action-near').dataset.nearPhase!=='ready')return;
  const k=Math.min(1,Math.max(0,u)),h=Math.min(1,k*2.6),s=Math.sin(Math.PI*.72*k),x=materialNearFacts[active]?132:sinPrimaryDetail[active]?(i<=1?115:132):active==='bird'?(i===1?42:132):active==='sheep'&&i===1?49:i===1?115:i===0?102:132,y=12;
+ if(active==='peacelamb'&&i===1&&q('#pl2-contact')){q('#pl2-contact').setAttribute('opacity',String(.72+.28*h));return;}
  if(active==='cow'&&i===4&&q('#r1-priest')){
   const reach=q('#r1-reach');reach.setAttribute('transform','translate('+String(2*h)+' '+String(-2*h)+')');
   q('#r1-flames').setAttribute('opacity',String(.88+.12*h));
