@@ -191,6 +191,48 @@ function prepareNear(){
  q('#sac-near-svg-title').textContent='全景人物移動中，近看等待抵達';
  geo.innerHTML='<rect width="360" height="156" fill="#f4ecdc"/><circle cx="180" cy="56" r="17" fill="none" stroke="#9b896d" stroke-width="2" stroke-dasharray="4 5"/><text x="180" y="98" text-anchor="middle" font-size="14" fill="#6e5b43">抵達後顯示近看</text>';
 }
+// Private sample: one known cow-burnt step only (Leviticus 1:7–8).
+const nearCowR1=`<defs>
+ <linearGradient id="r1-court" x2="0.15" y2="1"><stop stop-color="#e8d9b9"/><stop offset="1" stop-color="#c5ad81"/></linearGradient>
+ <linearGradient id="r1-linen" x2=".8" y2="1"><stop stop-color="#fff9e5"/><stop offset=".5" stop-color="#e2d2ad"/><stop offset="1" stop-color="#b8a17d"/></linearGradient>
+ <linearGradient id="r1-skin" x2=".9" y2="1"><stop stop-color="#d8b48b"/><stop offset="1" stop-color="#9b6948"/></linearGradient>
+ <linearGradient id="r1-shadow" x2="0" y2="1"><stop stop-color="#886a47" stop-opacity=".15"/><stop offset="1" stop-color="#886a47" stop-opacity="0"/></linearGradient>
+ <radialGradient id="r1-glow"><stop stop-color="#f9b75f" stop-opacity=".55"/><stop offset="1" stop-color="#f9b75f" stop-opacity="0"/></radialGradient>
+ <pattern id="r1-grain" width="25" height="17" patternUnits="userSpaceOnUse"><path d="M3 8l6-2m8 7l3-1" stroke="#a9926d" stroke-opacity=".45" stroke-width=".6"/></pattern>
+ </defs>
+ <rect width="360" height="156" fill="url(#r1-court)"/><path d="M0 28L97 12 360 17V0H0Z" fill="#b19b76" opacity=".36"/><rect width="360" height="156" fill="url(#r1-grain)"/>
+ <path d="M0 31L100 14 360 18M0 35L100 18 360 22" stroke="#c7b087" fill="none" stroke-width="2"/><path d="M16 40v-23m33 18V11m35 17V7m29 17V5m107 20V9m33 20V12m35 20V14m33 20V16m33 20V19" stroke="#b09873" stroke-width="3" opacity=".6"/>
+ <ellipse cx="236" cy="131" rx="81" ry="12" fill="#65513a" opacity=".24"/>
+ <ellipse cx="229" cy="79" rx="68" ry="39" fill="url(#r1-glow)"/>
+ <g transform="translate(-3 5)">${nearAltar}${nearLogs}</g>
+ <g id="r1-flames" transform="translate(237 80)">
+  <path d="M-23 4q-14-18 0-27-3 10 4 10 1-23 14-34-3 20 5 26 4-19 10-23-1 18 10 26 13 11 6 23-24 12-49-1" fill="#b85b30" stroke="#8a4d34" stroke-width="1.1"/>
+  <path d="M-12 3q-7-9 1-18 0 6 5 8 1-14 7-22 0 12 8 18 10 10 2 15-15 7-23-1" fill="#f5c06a"/>
+  <path d="M-4 4q-4-9 4-19 1 5 5 9t-1 11" fill="#fff2b5"/>
+  <circle cx="-17" cy="-32" r="1.3" fill="#bf7342"/><circle cx="14" cy="-36" r="1.4" fill="#c37b4d"/>
+ </g>
+ <g id="r1-smoke" fill="none" stroke="#887d6b" stroke-width="1.9" opacity=".45" stroke-linecap="round"><path d="M238 34q-10-7-1-14t0-12M250 38q12-10 6-17t4-14"/></g>
+ <g id="r1-priest">
+  <ellipse cx="94" cy="137" rx="35" ry="8" fill="#68513b" opacity=".2"/>
+  <path d="M83 111v21m22-21 2 21" stroke="#805b3d" stroke-width="7" stroke-linecap="round"/><path d="M78 132h10m15 0h13" stroke="#57412f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M80 48q18-10 33 1l13 73q-23 13-55 0Z" fill="url(#r1-linen)" stroke="#70573d" stroke-width="1.6"/>
+  <path d="M83 76L76 119m18-41-2 47m12-46 7 42m4-41 9 38" stroke="#aa9674" stroke-width="1.3" opacity=".6" fill="none"/>
+  <path d="M78 70q20 8 40 0l1 7q-21 9-40 0Z" fill="#86735a" stroke="#6e5b43" stroke-width="1"/>
+  <path d="M79 71q19 7 37 1" stroke="#d9bb7d" stroke-width="1.5" fill="none" stroke-dasharray="3 2"/>
+  <path d="M92 42v10q7 6 13 0V40" fill="url(#r1-skin)" stroke="#76563d"/>
+  <path d="M79 29q-2-15 15-16 17 0 19 15l4 8-5 2-2 8q-11 7-21-1l-5-6Z" fill="url(#r1-skin)" stroke="#775942" stroke-width="1.4"/>
+  <path d="M78 27q-2-15 18-17 17 0 19 14l-8 2-8-7-18 9Z" fill="url(#r1-linen)" stroke="#947b57" stroke-width="1.4"/>
+  <path d="M80 22q18-10 31-1M83 17q13-7 23-2" stroke="#b69b6e" stroke-width="1" fill="none"/><path d="M104 31h4m-7 11 8-2" stroke="#61442d" stroke-width="1.3" stroke-linecap="round"/>
+  <g id="r1-reach" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M82 54Q86 78 126 86M112 55Q123 73 144 77" fill="none" stroke="#6d553c" stroke-width="13"/>
+   <path d="M82 54Q86 78 126 86M112 55Q123 73 144 77" fill="none" stroke="url(#r1-linen)" stroke-width="10"/>
+   <g id="r1-wood-held" transform="rotate(-15 138 80)"><rect x="123" y="75" width="29" height="9" rx="4" fill="#8d6040" stroke="#65462e"/><ellipse cx="151" cy="79.5" rx="3" ry="4" fill="#d4ab78"/><path d="M127 78h18" stroke="#b2895c" stroke-width="1"/></g>
+   <ellipse cx="126" cy="85" rx="5" ry="4" fill="url(#r1-skin)" stroke="#76563d"/><ellipse cx="144" cy="76" rx="5" ry="4" fill="url(#r1-skin)" stroke="#76563d"/>
+  </g>
+ </g>
+ <g aria-label="朝向祭壇的示意箭頭，非經文指定方位"><path d="M135 121L163 113m-10-4 10 4-7 8" fill="none" stroke="#476644" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <path d="M174 136h128" stroke="#a28a67" stroke-width="1"/>
+ `;
 const nearSmoke='<g id="near-smoke" fill="none" stroke="#8b8276" stroke-width="1.7" stroke-linecap="round" opacity=".55"><path d="M298 70q-4-8 1-14t1-12"/><path d="M312 72q-3-7 2-13t0-12"/><path d="M325 74q-3-6 1-10t1-10"/></g>';
 function installNearArt(art){
  const geo=q('#sac-near-geometry');geo.innerHTML=art;
@@ -206,6 +248,12 @@ function renderNear(){
  const box=q('#sac-action-near'),pair=q('#sac-visual-pair'),d=steps[i]?.known?detailFor()[i]:null;
  box.hidden=!d;pair.classList.toggle('has-near',!!d);if(!d)return;
  q('#sac-near-title').textContent=d[0];q('#sac-near-caption').textContent=d[1];q('#sac-near-svg-title').textContent='動作特寫：'+d[0];
+ if(active==='cow'&&i===4){
+  q('#sac-near-title').textContent='祭司安排柴與供物';
+  q('#sac-near-caption').textContent='利1:7–8｜祭司在壇緣外，手持柴作安排示意；箭頭指向壇，不代表經文指定方位。保留壇上火光，不描繪牲體、血或確切持物姿勢。';
+  q('#sac-near-svg-title').textContent='祭司在壇緣外手持柴，指向燔祭壇，示意';
+  installNearArt(nearBase+nearCowR1);return;
+ }
  if(materialNearFacts[active]){
   const x=132,y=12,whole=active==='priestgrain',art=nearBase+nearMaterialLegend(active)+nearAltar+nearMaterialToken(active)+nearHuman(x,y,true)+nearArms(x,y,true)+nearFire+nearMaterialPortion(whole);
   installNearArt(art);return;
@@ -255,6 +303,12 @@ function renderNear(){
 function nearMotion(u){
  if(!detailFor()[i]||q('#sac-action-near').hidden||q('#sac-action-near').dataset.nearPhase!=='ready')return;
  const k=Math.min(1,Math.max(0,u)),h=Math.min(1,k*2.6),s=Math.sin(Math.PI*.72*k),x=materialNearFacts[active]?132:sinPrimaryDetail[active]?(i<=1?115:132):active==='bird'?(i===1?42:132):active==='sheep'&&i===1?49:i===1?115:i===0?102:132,y=12;
+ if(active==='cow'&&i===4&&q('#r1-priest')){
+  const reach=q('#r1-reach');reach.setAttribute('transform','translate('+String(2*h)+' '+String(-2*h)+')');
+  q('#r1-flames').setAttribute('opacity',String(.88+.12*h));
+  q('#r1-smoke').setAttribute('opacity',String(.3+.18*h));
+  return;
+ }
  const fire=q('.near-fire'),smoke=q('#near-smoke');if(smoke)smoke.setAttribute('opacity',String(.33+.25*h));
  const sides=q('#near-four-sides');if(sides){const paths=[...sides.querySelectorAll('path')],focus=Math.min(3,Math.floor(k*4));paths.forEach((path,j)=>path.setAttribute('opacity',String(k>=.98?1:j===focus?1:.35)));}
  function arm(side,end,elbow){
@@ -467,7 +521,7 @@ if(!path||dist(source,end)<.05){put(end);drawCamera(end,!animate||reduced);finis
 put(source);const length=path.slice(1).reduce((v,p,j)=>v+dist(path[j],p),0);flight={path,length,duration:Math.max(650,Math.min(2600,length*55)),elapsed:0,last:null};
 track.setAttribute('points',path.map(p=>project(p).map(x=>x.toFixed(2)).join(',')).join(' '));scene.dataset.routeVertices=JSON.stringify(path);state('行走中｜'+s.role+'前往'+s.zone+'（教學示意動線）');kick()}
 function manual(n){playing=false;paused=false;go(Math.max(0,Math.min(steps.length-1,n)),true)}
-function selectBranch(name){if(!Object.hasOwn(branches,name))return;playing=false;paused=false;clearTimer();cancelFlight();rolePositions={};visual=null;role=null;labelOffset=labelOffsets[0];active=name;q('#sac-branch-select').value=name;eyePrev=null;eyeYaw=null;steps=branches[name].steps;i=0;try{const v=Number(sessionStorage.getItem(key()));if(Number.isInteger(v)&&v>=0&&v<steps.length)i=v;sessionStorage.setItem('sac-burnt-branch-v1',name)}catch(e){}const branch=branches[name];q('#sac-branch-title').textContent=({burnt:'燔祭',grain:'素祭',peace:'平安祭',sin:'贖罪祭',trespass:'贖愆祭'}[branch.kind])+'｜'+branch.title+'（利 '+branch.chapter+':'+branch.span+'）';kindButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sacKind===branch.kind)));kindGroups.forEach(g=>g.hidden=g.dataset.sacKindGroup!==branch.kind);q('#sac-grain-note').hidden=branch.kind!=='grain';q('#sac-peace-note').hidden=branch.kind!=='peace';q('#sac-sin-note').hidden=branch.kind!=='sin';q('#sac-trespass-note').hidden=branch.kind!=='trespass';branchButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sacBranch===name)));stepList.replaceChildren();buttons=steps.map((s,k)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.sacStep=String(k);b.textContent=(k+1)+' '+s.title;b.addEventListener('click',()=>manual(k));li.append(b);stepList.append(li);return b});go(i,false);if(i===0&&steps[0].known&&!reduced){put(gate);if(hasGesture()){resetPose();faceTarget(gate)}rolePositions[steps[0].role]=gate.slice();drawCamera(gate,true);state('準備起行｜院門內起點為教學示意，按開始前往經文記載位置。')}}
+function selectBranch(name){if(!Object.hasOwn(branches,name))return;playing=false;paused=false;clearTimer();cancelFlight();rolePositions={};visual=null;role=null;labelOffset=labelOffsets[0];active=name;q('#sac-branch-select').value=name;eyePrev=null;eyeYaw=null;steps=branches[name].steps;i=0;try{const v=Number(sessionStorage.getItem(key()));if(Number.isInteger(v)&&v>=0&&v<steps.length)i=v;sessionStorage.setItem('sac-burnt-branch-v1',name)}catch(e){}const branch=branches[name];q('#sac-branch-title').textContent=({burnt:'燔祭',grain:'素祭',peace:'平安祭',sin:'贖罪祭',trespass:'贖愆祭'}[branch.kind])+'｜'+branch.title+'（利 '+branch.chapter+':'+branch.span+'）';kindButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sacKind===branch.kind)));kindGroups.forEach(g=>g.hidden=g.dataset.sacKindGroup!==branch.kind);q('#sac-grain-note').hidden=branch.kind!=='grain';q('#sac-peace-note').hidden=branch.kind!=='peace';q('#sac-sin-note').hidden=branch.kind!=='sin';q('#sac-trespass-note').hidden=branch.kind!=='trespass';branchButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sacBranch===name)));stepList.replaceChildren();buttons=steps.map((s,k)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.sacStep=String(k);b.textContent=(k+1)+' '+s.title;b.addEventListener('click',()=>manual(k));li.append(b);stepList.append(li);return b});go(i,false);if(i===0&&steps[0].known&&!reduced){if(active==='cow'){cancelFlight();prepareNear();q('#sac-near-title').textContent='準備起行';q('#sac-near-caption').textContent='按開始，待全景人物到會幕門口，再顯示近看。';q('#sac-near-svg-title').textContent='準備起行，尚未抵達，不畫近景';}put(gate);if(hasGesture()){resetPose();faceTarget(gate)}rolePositions[steps[0].role]=gate.slice();drawCamera(gate,true);state('準備起行｜院門內起點為教學示意，按開始前往經文記載位置。')}}
 q('#sac-speed').addEventListener('change',e=>{dwellScale=Number(e.target.value)||1});q('#sac-next-kind-btn').addEventListener('click',e=>{const name=e.currentTarget.dataset.branch;if(!name||!Object.hasOwn(branches,name))return;selectBranch(name);const picker=q('#sac-branch-select'),activeButton=branchButtons.find(b=>b.dataset.sacBranch===name&&b.getClientRects().length);(picker.getClientRects().length?picker:activeButton||play).focus()});
 play.addEventListener('click',()=>{if(playing){playing=false;paused=true;clearTimer();if(raf)cancelAnimationFrame(raf);raf=0;if(flight)flight.last=null;if(action)action.last=null;lastEye=0;updateEye(visual,false);state('已暫停｜保留目前行走或停留位置。');nearWaitingText(true);updateButtons();return}playing=true;if(paused){paused=false;if(flight){state('繼續行走｜教學示意動線');nearWaitingText(false);kick()}else if(action){gestureState(action.model);kick()}else{kick();schedule(dwellLeft,true)}updateButtons();return}if(flight||action){kick();updateButtons();return}if(i===steps.length-1){if(!reduced)ghost();rolePositions={};visual=null;role=null;go(0,true,true)}else if(i===0&&steps[0].known&&visual&&dist(visual,gate)<.1){go(0,true,true)}else schedule();updateButtons()});
 prev.addEventListener('click',e=>{const transfer=e.detail===0&&document.activeElement===prev;manual(i-1);if(transfer&&prev.disabled)(next.disabled?play:next).focus({preventScroll:true})});next.addEventListener('click',e=>{const transfer=e.detail===0&&document.activeElement===next;manual(i+1);if(transfer&&next.disabled)(prev.disabled?play:prev).focus({preventScroll:true})});q('#sac-reset').addEventListener('click',()=>{rolePositions={};manual(0)});followButton.addEventListener('click',()=>{follow=!follow;followButton.setAttribute('aria-pressed',String(follow));followButton.textContent='鏡頭跟隨：'+(follow?'開':'關（看全院）');if(reduced||paused)drawCamera(steps[i]?.known?visual:null,true);else kick()});viewBtn.addEventListener('click',()=>selectView(viewMode==='first'?'third':'first'));eyeMap.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();manual(i+(e.key==='ArrowRight'?1:-1))}});q('#sac-branch-select').addEventListener('change',e=>selectBranch(e.target.value));branchButtons.forEach(b=>b.addEventListener('click',()=>selectBranch(b.dataset.sacBranch)));kindButtons.forEach(b=>b.addEventListener('click',()=>selectBranch(({burnt:'cow',grain:'flour',peace:'peacecow',sin:'sinhighPriest',trespass:'trespassHoly'}[b.dataset.sacKind]))));document.querySelectorAll('[data-sac-jump]').forEach(a=>a.addEventListener('click',()=>selectBranch(a.dataset.sacJump)));scene.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();manual(i+(e.key==='ArrowRight'?1:-1))}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)play.click()});let saved='cow';try{const v=sessionStorage.getItem('sac-burnt-branch-v1');if(v&&Object.hasOwn(branches,v))saved=v}catch(e){}selectBranch(saved);
