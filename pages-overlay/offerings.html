@@ -317,6 +317,62 @@ const nearSheepR2=`<defs>
    <text x="290.5" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#365c3c">壇北 · 利1:11</text>
   </g>
  </g>`;
+// Existing located bird step 3 only: east-side relative direction; no handling.
+const nearBirdEastR1=`<defs>
+ <linearGradient id="b3-ground" x2="0" y2="1"><stop stop-color="#f3e7cb"/><stop offset="1" stop-color="#bfa47a"/></linearGradient>
+ <linearGradient id="b3-front" x2=".25" y2="1"><stop stop-color="#ddad70"/><stop offset=".4" stop-color="#bc8452"/><stop offset="1" stop-color="#855638"/></linearGradient>
+ <linearGradient id="b3-side" x2=".6" y2="1"><stop stop-color="#a36d47"/><stop offset="1" stop-color="#69442e"/></linearGradient>
+ <linearGradient id="b3-top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6aa71"/><stop offset="1" stop-color="#9c6943"/></linearGradient>
+ <linearGradient id="b3-garment" x2=".35" y2="1"><stop stop-color="#fff9eb"/><stop offset=".45" stop-color="#e5d7b8"/><stop offset="1" stop-color="#af9873"/></linearGradient>
+ <linearGradient id="b3-skin" x2=".6" y2="1"><stop stop-color="#d8b38a"/><stop offset="1" stop-color="#9b6d4c"/></linearGradient>
+ <pattern id="b3-dirt" width="26" height="19" patternUnits="userSpaceOnUse"><path d="M3 8l6-1m8 5l4-1m-14 5l3-.6" stroke="#ae956c" stroke-width=".65" opacity=".4"/></pattern>
+ <pattern id="b3-bronzegrain" width="8" height="7" patternUnits="userSpaceOnUse"><path d="M1 1l5 1m-3 4l3-.4" stroke="#e2b780" stroke-width=".45" opacity=".35"/></pattern>
+</defs>
+<rect width="360" height="156" rx="4" fill="url(#b3-ground)"/>
+<rect width="360" height="156" fill="url(#b3-dirt)"/>
+<path d="M0 32Q172 14 360 33V0H0Z" fill="#f4ead6" opacity=".45"/>
+<path d="M18 121H342m-320 16H340" stroke="#b8a07a" opacity=".35" stroke-width="1"/>
+<g id="b3-altar" stroke-linejoin="round">
+ <ellipse cx="120" cy="126" rx="94" ry="14" fill="#5c432e" opacity=".19"/>
+ <path d="M33 47L116 8 210 39 128 80Z" fill="url(#b3-top)" stroke="#765135" stroke-width="2"/>
+ <path d="M47 48L116 16 196 41 128 71Z" fill="#936139" stroke="#68462d" stroke-width="1.7"/>
+ <path d="M47 48L128 71M66 40L147 63M85 31L166 55M104 23L185 46" stroke="#bc925f" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M33 47l95 33v39l-95-31Z" fill="url(#b3-front)" stroke="#765135" stroke-width="2"/>
+ <path d="M128 80l82-41v39l-82 41Z" fill="url(#b3-side)" stroke="#704b31" stroke-width="2"/>
+ <path d="M33 47l95 33v39l-95-31Z" fill="url(#b3-bronzegrain)" opacity=".7"/>
+ <path d="M128 80l82-41v39l-82 41Z" fill="url(#b3-bronzegrain)" opacity=".5"/>
+ <path d="M40 60l81 28m-81-21 81 28m-79-20 79 28" stroke="#d5a66d" opacity=".52" fill="none" stroke-width="1"/>
+ <path d="M136 91l65-32m-65 39 65-32m-65 39 65-32" stroke="#c58f5d" opacity=".55" fill="none" stroke-width="1"/>
+ <g id="b3-four-horns" fill="#d9ad75" stroke="#765135" stroke-width="1.8">
+  <path d="M31 50V33l9-5 3 18Z"/>
+  <path d="M112 11V2l9 0 1 12Z"/>
+  <path d="M206 41V27l8-5 2 16-5 5Z"/>
+  <path d="M124 81V63l11-5 1 19-8 5Z"/>
+ </g>
+ <text x="118" y="147" font-size="14" font-weight="700" text-anchor="middle" fill="#6c4c31">燔祭壇</text>
+</g>
+<g id="b3-direction" aria-label="東面相對方向，不是降灰地點的確切距離">
+ <path d="M205 62H264" stroke="#f8f1dd" stroke-width="11" stroke-linecap="round" fill="none"/>
+ <path d="M205 62H264m-12-9 12 9-12 9" stroke="#426e4b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <rect x="217" y="13" width="62" height="30" rx="7" fill="#e4efdc" stroke="#487653" stroke-width="1.6"/>
+ <text x="248" y="33" text-anchor="middle" font-size="16" font-weight="700" fill="#365c3c">東 E</text>
+</g>
+<g id="b3-person" aria-label="祭司方位示意，無處理動作">
+ <ellipse cx="298" cy="120" rx="29" ry="11" fill="#c3d4a7" stroke="#477959" stroke-width="1.8" stroke-dasharray="4 3"/>
+ <ellipse cx="297" cy="119" rx="18" ry="4" fill="#64573b" opacity=".23"/>
+ <path d="M289 97l-2 20m18-20 4 20" stroke="#745739" stroke-width="5" stroke-linecap="round"/>
+ <path d="M280 119h11m12 0h12" stroke="#5d462d" stroke-width="4" stroke-linecap="round"/>
+ <path d="M286 51q10-6 22 0l12 51q-22 10-44 1Z" fill="url(#b3-garment)" stroke="#847051" stroke-width="1.8" stroke-linejoin="round"/>
+ <path d="M280 68q20 6 35 0" stroke="#9f7f55" stroke-width="5" fill="none"/>
+ <path d="M285 76l-4 23m15-22v25m12-25 5 23" fill="none" stroke="#b8a07c" stroke-width="1.3"/>
+ <path d="M286 54l-10 25m30-25 11 25" stroke="#c7b493" stroke-width="7" stroke-linecap="round" fill="none"/>
+ <circle cx="275" cy="79" r="4" fill="url(#b3-skin)"/><circle cx="318" cy="79" r="4" fill="url(#b3-skin)"/>
+ <path d="M292 43v8q5 4 10 0v-8" fill="url(#b3-skin)" stroke="#987354" stroke-width="1.1"/>
+ <ellipse cx="297" cy="39" rx="12" ry="14" fill="url(#b3-skin)" stroke="#8f6a4c" stroke-width="1.5"/>
+ <path d="M285 34q-2-11 6-13 7-3 15 1 5 3 3 12-6-5-12-4-5 1-12 4Z" fill="url(#b3-garment)" stroke="#998563" stroke-width="1.2"/>
+ <path d="M289 28q7-5 15-1" stroke="#c7b18b" stroke-width="1.2" fill="none"/>
+ <text x="298" y="147" font-size="14" font-weight="700" text-anchor="middle" fill="#4e5d3e">祭司（示意）</text>
+</g>`;
 function renderNear(){
  const box=q('#sac-action-near'),pair=q('#sac-visual-pair'),d=steps[i]?.known?detailFor()[i]:null;
  box.hidden=!d;pair.classList.toggle('has-near',!!d);if(!d)return;
@@ -362,6 +418,7 @@ function renderNear(){
   installNearArt(art);return;
  }
  if(active==='bird'){
+  if(i===2){installNearArt(nearBase+nearBirdEastR1);return;}
   const x=i===1?42:132,y=12;
   const birdArt=nearBase+nearAltar+(i===1?nearBirdChoice:'')+nearHuman(x,y,true)+nearArms(x,y,true)+(i===2?nearEast:'')+(i===3?nearFire:'');
   installNearArt(birdArt);return;
@@ -418,7 +475,7 @@ function nearMotion(u){
  }
  if(active==='bird'){
   if(i===1){arm('right',[x+20+11*s,y+72-11*s],[x+30,64]);q('#near-bird-material').setAttribute('opacity',String(.75+.25*h));}
-  if(i===2){q('#near-bird-east').setAttribute('opacity',String(.65+.35*h));}
+  if(i===2){q('#b3-direction').setAttribute('opacity',String(.82+.18*h));}
   if(i===3){arm('right',[x+20+28*(1-k),y+72-13*(1-k)],[x+35,66]);arm('left',[x-18+39*(1-k),y+72-9*(1-k)],[x+10,69]);q('.near-fire').setAttribute('transform','translate(240 75) scale('+(1.15+.45*h)+')');}
   return;
  }
