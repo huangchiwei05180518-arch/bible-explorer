@@ -1,0 +1,28 @@
+name: Measure public reader at 390px
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/measure-reader-390-performance.py'
+      - '.github/workflows/measure-reader-performance.yml'
+permissions:
+  contents: read
+jobs:
+  reader-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Measure cold and warm public reader without modifying content
+        run: |
+          set -o pipefail
+          python3 scripts/measure-reader-390-performance.py | tee reader-performance-result.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reader-390-performance
+          path: reader-performance-result.jsonl
+          if-no-files-found: warn
