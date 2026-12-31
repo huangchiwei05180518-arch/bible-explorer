@@ -12,6 +12,8 @@ on:
       - scripts/apply-pages-overlay.py
       - scripts/verify-ot-index-browser.py
       - 'pages-overlay/**'
+      - 'reader-release/**'
+      - scripts/publish-reader.py
 permissions:
   contents: read
   pages: write
@@ -58,6 +60,8 @@ jobs:
           test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
           test ! -e _site/scripture-login-test.html
           install -m 0644 scripture-login-test.html _site/scripture-login-test.html
+      - name: Add the isolated four-language reader release
+        run: python3 scripts/publish-reader.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

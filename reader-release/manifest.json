@@ -1,0 +1,130 @@
+{
+  "scope": "four-language-reading-search-only",
+  "sourceCandidateSHA256": "2021483824afa9804d5853b6296bfe3b8ba0e6be1a988f25a3697269db9ab029",
+  "archiveBytes": 5368318,
+  "archiveSHA256": "457d2dc08c9891945254b146366f937651ca2bd81e533992533317fe4a8decfd",
+  "parts": [
+    {
+      "path": "part-0001.bin",
+      "bytes": 400000,
+      "sha256": "23f7a3a5417c4c2d1e67199ef3f4fd987f3849637eeca92aab73902e89f165f0"
+    },
+    {
+      "path": "part-0002.bin",
+      "bytes": 400000,
+      "sha256": "73090a30210f2059fb9d969f9285f1e491be41f40abf5e90c89fdec73e2260c7"
+    },
+    {
+      "path": "part-0003.bin",
+      "bytes": 400000,
+      "sha256": "49228922a7c0f1989f099c25943d0e532483c3435825e083b0cd73aa4a1b192a"
+    },
+    {
+      "path": "part-0004.bin",
+      "bytes": 400000,
+      "sha256": "a0889a30e2ae7fff05382a3e293d2b876c83f0ffd38270f7fa9f6ad9b1ebdeed"
+    },
+    {
+      "path": "part-0005.bin",
+      "bytes": 400000,
+      "sha256": "cbfad80853d71a34bc8c50f718c80c8ba9fff0c4e9bf9138191473c80c434bfd"
+    },
+    {
+      "path": "part-0006.bin",
+      "bytes": 400000,
+      "sha256": "f676e2418b28f247098e20f2ff14728cfe0b55051dbaffe6a33e58a500eb00b8"
+    },
+    {
+      "path": "part-0007.bin",
+      "bytes": 400000,
+      "sha256": "0be6c2714c4a0e7990201e81b151d2a88c0409f6e49a29d39d619b97e4d7a795"
+    },
+    {
+      "path": "part-0008.bin",
+      "bytes": 400000,
+      "sha256": "3aafcff6b4ae9242e0f0dc8d5e5c994f5c29fbecdccc3d9def90fd8cbb9780dd"
+    },
+    {
+      "path": "part-0009.bin",
+      "bytes": 400000,
+      "sha256": "93e55fce606a458b2213dd28b2338778a6567cd43cb679866db2babf4d47c464"
+    },
+    {
+      "path": "part-0010.bin",
+      "bytes": 400000,
+      "sha256": "301c3042667e9777f09a77590c3a5481e4605682e519a5be8e52f8017e421918"
+    },
+    {
+      "path": "part-0011.bin",
+      "bytes": 400000,
+      "sha256": "e48cbaeef226602f7e7c2692810ea4e1211ac7349a9f87158df758d8252c2006"
+    },
+    {
+      "path": "part-0012.bin",
+      "bytes": 400000,
+      "sha256": "48a7949679540e1d321387a23d09b8f2c622516fd7b61317439904a902742bc2"
+    },
+    {
+      "path": "part-0013.bin",
+      "bytes": 400000,
+      "sha256": "3212e9cb9bdfd85fc5655b1bb8e37cd30a3241c2b3c390104b8eba4af117803c"
+    },
+    {
+      "path": "part-0014.bin",
+      "bytes": 168318,
+      "sha256": "4cf31227b51bac33cd873f8d5be6baacd7101eef240457029b4a6b2ab8408a74"
+    }
+  ],
+  "files": [
+    {
+      "path": "books.js",
+      "bytes": 8541,
+      "sha256": "8513083b729a6beacf31adcc9c21e609ddd53b5b0be7a8639857cbdfddc27db6"
+    },
+    {
+      "path": "data/open-editions/search/elb1905.json.gz",
+      "bytes": 1398124,
+      "sha256": "15d4679cc953ed3088d6b85ad51b73f91b611d8d5111ce53609f20047ce36852"
+    },
+    {
+      "path": "data/recovery/search/recovery-en.json.gz",
+      "bytes": 1277538,
+      "sha256": "f2ccf115f9be1f9ec2488099f47fe91ec05412b4243be30c332e0ee2eb072e9d"
+    },
+    {
+      "path": "data/recovery/search/recovery-ko.json.gz",
+      "bytes": 1454499,
+      "sha256": "8cf7ae779385dea4327adf79f5abea51aef855ddc695bc14412c7cd44f491be8"
+    },
+    {
+      "path": "data/recovery/search/recovery-zh.json.gz",
+      "bytes": 1226867,
+      "sha256": "7efad3afdff91c001244fb4727a8b633b8b649d4589d9b950afab9b2520ce615"
+    },
+    {
+      "path": "index.html",
+      "bytes": 3231,
+      "sha256": "c07e6e970131eb9e54d33730293a9574beb372f6f688d58ad847a1fb5a7aaae7"
+    },
+    {
+      "path": "reading-core.js",
+      "bytes": 2557,
+      "sha256": "0d2acbed7a81f3bdefd550260addad9cabc95160f6fa3616dd63e9fefe652d97"
+    },
+    {
+      "path": "reading.css",
+      "bytes": 3031,
+      "sha256": "5013f5228fe2837d9248bd5f3b3cd42bce1e193c3479b1a3a9bba22685434b8c"
+    },
+    {
+      "path": "reading.js",
+      "bytes": 6211,
+      "sha256": "8bb23936cc5fd3c7f1ed73c67e42d01749747027569b4f9f80e3a88a59389932"
+    },
+    {
+      "path": "search-worker.js",
+      "bytes": 1629,
+      "sha256": "35baa1f51d66f9c323230b31ba4e2d9ad550b52f612e5be870ef16d45ee6a916"
+    }
+  ]
+}
