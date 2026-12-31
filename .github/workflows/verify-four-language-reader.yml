@@ -1,0 +1,28 @@
+name: Verify published four-language reader
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify-four-language-reader-public.py'
+      - '.github/workflows/verify-four-language-reader.yml'
+permissions:
+  contents: read
+jobs:
+  reader-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Test live reader on three widths with JavaScript on and off
+        run: |
+          set -o pipefail
+          python3 scripts/verify-four-language-reader-public.py | tee reader-browser-result.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-reader-browser-qa
+          path: reader-browser-result.jsonl
+          if-no-files-found: warn
