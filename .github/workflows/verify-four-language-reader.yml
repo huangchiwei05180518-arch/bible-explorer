@@ -1,6 +1,10 @@
 name: Verify published four-language reader
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Publish Bible Explorer']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -10,14 +14,25 @@ permissions:
   contents: read
 jobs:
   reader-browser:
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')) ||
+      (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
       - name: Test live reader on three widths with JavaScript on and off
+        env:
+          QA_EXPECTED_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         run: |
+          test "$(git rev-parse HEAD)" = "$QA_EXPECTED_SHA"
           set -o pipefail
           python3 scripts/verify-four-language-reader-public.py | tee reader-browser-result.jsonl
       - uses: actions/upload-artifact@v4
