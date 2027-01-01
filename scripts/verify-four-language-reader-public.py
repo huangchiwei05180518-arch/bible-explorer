@@ -85,6 +85,46 @@ def goto():
     cmd("POST", "/url", {"url": URL})
     require(cmd("GET", "/url") == URL, "Unexpected navigation target")
 
+QA_GEOMETRY = []
+QA_GEOMETRY_FAILURES = []
+CORE_CONTROLS = ("#book","#chapter","#prev","#next","#studio-display-toggle","button.reader-search")
+DISPLAY_CONTROLS = ("#editions label","#studio-display-done")
+SEARCH_CONTROLS = ("#query",'#search button[type="submit"]')
+
+def rect_ok(item, client):
+    return (item["w"]>0 and item["h"]>=44 and item["left"]>=-1
+            and item["right"]<=client+1 and item["visible"])
+
+def control_report(stage, selectors, minimum_counts):
+    data=js("""const selectors=arguments[0],client=document.documentElement.clientWidth;
+        return {client,groups:selectors.map(selector=>({selector,items:[...document.querySelectorAll(selector)].map(e=>{
+          const r=e.getBoundingClientRect(),style=getComputedStyle(e);
+          return {w:r.width,h:r.height,left:r.left,right:r.right,
+             visible:e.getClientRects().length>0&&style.visibility==='visible'&&!e.closest('[hidden]')};
+        })}))};""",list(selectors))
+    bad=[]
+    for group,expected in zip(data["groups"],minimum_counts):
+        items=group["items"]
+        if len(items)!=expected or not all(rect_ok(item,data["client"]) for item in items):
+            bad.append(group["selector"])
+    QA_GEOMETRY.append({"stage":stage,"client":data["client"],"groups":data["groups"],"failedSelectors":bad})
+    if bad:QA_GEOMETRY_FAILURES.extend(stage+":"+selector for selector in bad)
+
+def open_display(stage):
+    if not js("return document.querySelector('#studio-display-menu').open"):
+        click("#studio-display-toggle")
+    wait(lambda:js("return document.querySelector('#studio-display-menu').open"),"open language display")
+    control_report(stage,DISPLAY_CONTROLS,(4,1))
+
+def close_display():
+    click("#studio-display-done")
+    wait(lambda:js("return !document.querySelector('#studio-display-menu').open && document.activeElement.id==='studio-display-toggle'"),"close language display and return focus")
+
+def open_search():
+    click("button.reader-search")
+    wait(lambda:js("return !document.querySelector('#studio-search').hidden && document.activeElement.id==='query'"),"open search and focus")
+    control_report("search-open",SEARCH_CONTROLS,(1,1))
+
 def read_state():
     return js("""return {width:innerWidth,client:document.documentElement.clientWidth,
       scroll:document.documentElement.scrollWidth,book:document.querySelector('#book').value,
@@ -99,8 +139,8 @@ def read_state():
       bounds:[...document.querySelectorAll('#v-1 .translation')].every(e=>{
          const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&
          r.right<=document.documentElement.clientWidth+1}),
-      controls:[...document.querySelectorAll('#editions label,.nav button,.nav select,.search-row input,.search-row button:not([hidden])')].every(e=>{
-         const r=e.getBoundingClientRect();return r.width>0&&r.height>=44&&r.left>=-1&&r.right<=document.documentElement.clientWidth+1})
+      displayOpen:document.querySelector('#studio-display-menu').open,
+      searchHidden:document.querySelector('#studio-search').hidden
     }""")
 
 def expect_read(width, book, chapter, rows, editions):
@@ -111,7 +151,13 @@ def expect_read(width, book, chapter, rows, editions):
         document.querySelectorAll('#v-1 .translation').length===arguments[3]""",
         book, str(chapter), rows, len(want)), "reading " + book + "." + str(chapter))
     s = read_state()
-    require(s["width"] == width and s["scroll"] <= s["client"]+1 and s["bounds"] and s["controls"], "viewport, clipped controls/cards, or horizontal overflow")
+    geom_ok=s["width"] == width and s["scroll"] <= s["client"]+1 and s["bounds"]
+    stage="reading:"+book+"."+str(chapter)+":"+str(len(want))
+    QA_GEOMETRY.append({"stage":stage,"requested":width,"innerWidth":s["width"],
+                        "clientWidth":s["client"],"scrollWidth":s["scroll"],"translationBounds":s["bounds"],
+                        "displayOpen":s["displayOpen"],"searchHidden":s["searchHidden"]})
+    if not geom_ok:QA_GEOMETRY_FAILURES.append(stage+":viewport-or-translation-bounds")
+    control_report(stage+":core",CORE_CONTROLS,(1,1,1,1,1,1))
     require(s["bookCount"]==66 and s["langs"]==want and s["first"]==len(want) and not s["failed"], "language/state count or failed read")
     return s
 
@@ -126,6 +172,7 @@ def online_width(width):
     set_width(width)
     goto()
     initial = expect_read(width, "Matt", 1, 25, IDS)
+    require(not initial["displayOpen"] and initial["searchHidden"],"Initial folded controls unexpectedly open")
     click('#book option[value="3John"]')
     expect_read(width, "3John", 1, 15, IDS)
     check_empty("#v-15", ["absent","absent","empty","absent"])
@@ -134,27 +181,37 @@ def online_width(width):
     click('#chapter option[value="12"]')
     expect_read(width, "Rev", 12, 18, IDS)
     check_empty("#v-18", ["text","text","empty","text"])
+    open_display("display-open-four")
     for i in IDS[1:]:
         click('#editions input[value="'+i+'"]')
     expect_read(width, "Rev", 12, 18, [IDS[0]])
+    require(js("return document.querySelector('#studio-display-menu').open"),"Display closed unexpectedly during language changes")
+    control_report("display-open-one",DISPLAY_CONTROLS,(4,1))
+    close_display()
+    open_search()
     keys("#query", "愛")
     click('#search button[type="submit"]')
     wait(lambda: js("return document.querySelectorAll('#hits li').length===80"), "Chinese search 80 rows")
+    control_report("search-results",(*SEARCH_CONTROLS,"#clear-search"),(1,1,1))
     search_count = js("return document.querySelector('#search-status').textContent==='共 799 筆，顯示前 80 筆'")
     require(search_count, "search total")
     click("#hits button")
     jumped = expect_read(width, "Gen", 3, 24, [IDS[0]])
     require(jumped["hash"]=="#Gen.3.6" and jumped["highlight"]=="v-6", "search hit navigation/highlight")
+    open_display("display-reopen-one")
     for i in IDS[1:]:
         click('#editions input[value="'+i+'"]')
     restored=expect_read(width, "Gen",3,24,IDS)
+    control_report("display-restored-four",DISPLAY_CONTROLS,(4,1))
+    close_display()
     require(restored["highlight"]=="v-6" and js("return document.querySelectorAll('#hits li').length") == 0,
             "restored four languages and search cleared")
     return {"width":width,"client":initial["client"],"scroll":initial["scroll"],
             "afterClient":restored["client"],"afterScroll":restored["scroll"],
             "bookCount":66,"initialRows":25,"3JohnRows":15,"RevRows":18,
             "DEempty":2,"searchTotal":799,"searchShown":80,"targetHash":"#Gen.3.6",
-            "restored4":True,"JS":"on","status":"PASS"}
+            "restored4":True,"JS":"on","status":"FAIL" if QA_GEOMETRY_FAILURES else "PASS",
+            "reason":"visible geometry below required 44px or outside viewport" if QA_GEOMETRY_FAILURES else None}
 
 def offline_width(width):
     set_width(width)
@@ -167,7 +224,21 @@ def offline_width(width):
     require(cmd("GET", anchor+"/attribute/href")==BACKUP, "JS-off fallback href")
     metrics=cdp("Page.getLayoutMetrics")
     actual=metrics.get("cssLayoutViewport",{}).get("clientWidth")
-    require(actual == width, "JS-off effective viewport not matched")
+    # Record compositor pixels irrespective of CSS scrollbar allocation, without
+    # re-enabling page JavaScript or saving a screenshot to the artifact.
+    from base64 import b64decode
+    from struct import unpack
+    shot=b64decode(cdp("Page.captureScreenshot",format="png",fromSurface=True,captureBeyondViewport=False)["data"])
+    require(shot[:8]==b"\x89PNG\r\n\x1a\n","JS-off viewport diagnostic was not PNG")
+    surface=unpack(">II",shot[16:24])
+    QA_GEOMETRY.append({"stage":"JS-off-viewport","requestedCSS":width,
+        "requestedHeight":900,"requestedDeviceScaleFactor":1,"requestedMobile":width<600,
+        "cssLayoutViewport":metrics.get("cssLayoutViewport"),
+        "cssVisualViewport":metrics.get("cssVisualViewport"),
+        "cssContentSize":metrics.get("cssContentSize"),
+        "compositorSurfacePixels":list(surface)})
+    # No inferred scrollbar tolerance or substituted evidence: old exact gate retained.
+    require(actual == width and surface[0] == width, "JS-off effective viewport not matched (see diagnostics)")
     # A blocked script leaves zero book options; verify using native WebDriver element list.
     options=cmd("POST","/elements",{"using":"css selector","value":"#book option"})
     require(len(options)==0, "JS-off script appears executed")
@@ -376,7 +447,22 @@ def run_self_test():
     home=('<li id="scripture-studio"><a class="catalog-card" href="'+BACKUP+'">Old</a></li>').encode()
     report=check_reports(home,b'<a href="../">Return</a>',a,{})
     assert report["status"]=="HOLD" and "HOME_LEGACY_PRIMARY_HOLD" in report["holds"] and "TRANSLATION_SCOPE_UNREVIEWED_HOLD" in report["holds"]
-    print(json.dumps({"selfTest":"PASS","actualBrowser":False,"network":False,"cases":8}))
+    # Stage-aware geometry oracle: expected state has nonzero visible controls; never lower 44.
+    good={"w":100,"h":44,"left":0,"right":100,"visible":True}
+    assert rect_ok(good,320)
+    for patch in ({"h":43.999},{"w":0},{"visible":False},{"right":322},{"left":-3}):
+        assert not rect_ok({**good,**patch},320)
+    # A stage with missing controls fails count (not vacuous every()).
+    by=globals()["js"]
+    try:
+        globals()["js"]=lambda *args:{"client":320,"groups":[{"selector":"#required","items":[]}]}
+        QA_GEOMETRY.clear();QA_GEOMETRY_FAILURES.clear()
+        control_report("synthetic",("#required",),(1,))
+        assert QA_GEOMETRY_FAILURES==["synthetic:#required"]
+    finally:
+        globals()["js"]=by
+        QA_GEOMETRY.clear();QA_GEOMETRY_FAILURES.clear()
+    print(json.dumps({"selfTest":"PASS","actualBrowser":False,"network":False,"cases":15,"oldCases":8,"newGeometryCases":7}))
 
 if "--self-test" in sys.argv:
     # The author fixture below is isolated, uses no HTTP or browser.
@@ -405,6 +491,8 @@ try:
     wait(ready,"ChromeDriver ready",15)
     for on in (True,False):
         for width in WIDTHS:
+            QA_GEOMETRY.clear()
+            QA_GEOMETRY_FAILURES.clear()
             try:
                 SESSION=new_session(on)
                 row=online_width(width) if on else offline_width(width)
@@ -416,6 +504,8 @@ try:
                     try:cmd("DELETE","")
                     except Exception:pass
                     SESSION=None
+            row["geometry"]=list(QA_GEOMETRY)
+            row["geometryFailures"]=list(QA_GEOMETRY_FAILURES)
             results.append(row)
             print(json.dumps(row,ensure_ascii=False),flush=True)
 finally:
