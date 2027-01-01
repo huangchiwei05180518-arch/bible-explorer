@@ -1,7 +1,7 @@
 {
   "scope": "four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout",
-  "archiveBytes": 5480437,
-  "archiveSHA256": "81ef1407f034af868d4b49c435f3c6b228b5065a393ed94d868f330b3c2e49f5",
+  "archiveBytes": 5484554,
+  "archiveSHA256": "2d9ab13fa0174ff732fe2db36a7ce32720477ab80af65c2646305f2c70d2a253",
   "parts": [
     {
       "path": "part-0001.bin",
@@ -70,8 +70,8 @@
     },
     {
       "path": "part-0014.bin",
-      "bytes": 280437,
-      "sha256": "5652a6e66923a66861b95bcf96644e935b3097a4f0345f26b03a8de7b1bb0d5a"
+      "bytes": 284554,
+      "sha256": "fd0598a422c20a71f431297dbb1024701061ef51b16eefd3391a813943a58cbc"
     }
   ],
   "files": [
@@ -112,8 +112,8 @@
     },
     {
       "path": "inline-translation-gen1.js",
-      "bytes": 212677,
-      "sha256": "9085131e1c3b6970be3d0551ffc3f34ef8f74c9544db3e0d8e5f554e9e1665a0"
+      "bytes": 243964,
+      "sha256": "026f7097d3b508bcca99f78732a43810061d149467ebee2e0cce13d85cbd4843"
     },
     {
       "path": "local-coordinate.js",
