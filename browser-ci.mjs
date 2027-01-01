@@ -22,7 +22,7 @@ child.on('exit',()=>{closed=true;for(const x of pending.values()){clearTimeout(x
 child.on('error',()=>{closed=true;});
 function event(m){const s=m.sessionId,p=m.params||{};
  if(m.method==='Fetch.requestPaused'){
-  let u;try{u=new URL(p.request.url)}catch{}
+  let u;try{u=new globalThis.URL(p.request.url)}catch{}
   const rel=u?.origin===ORIGIN&&u.pathname.startsWith(PREFIX)?u.pathname.slice(PREFIX.length):null;
   if(p.request.method==='GET'&&u?.origin===ORIGIN&&u.pathname==='/favicon.ico'){void send('Fetch.fulfillRequest',{requestId:p.requestId,responseCode:204},s).catch(e=>faults.push(e.message));return;}
   if(p.request.method!=='GET'||!allowed.has(rel)){unexpected.push({method:p.request.method,origin:u?.origin||'invalid',path:u?.pathname||'invalid'});void send('Fetch.failRequest',{requestId:p.requestId,errorReason:'BlockedByClient'},s).catch(e=>faults.push(e.message));return;}
