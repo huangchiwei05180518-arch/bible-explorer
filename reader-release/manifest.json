@@ -1,8 +1,7 @@
 {
-  "scope": "four-language-reading-search-only",
-  "sourceCandidateSHA256": "2021483824afa9804d5853b6296bfe3b8ba0e6be1a988f25a3697269db9ab029",
-  "archiveBytes": 5368318,
-  "archiveSHA256": "457d2dc08c9891945254b146366f937651ca2bd81e533992533317fe4a8decfd",
+  "scope": "four-language-reading-search-anonymous-local-genesis-two-word-trial",
+  "archiveBytes": 5379929,
+  "archiveSHA256": "92890f0ab6a022855818f242cf655abbb2901d55c03ec93edc9f05b0af9f3356",
   "parts": [
     {
       "path": "part-0001.bin",
@@ -71,8 +70,8 @@
     },
     {
       "path": "part-0014.bin",
-      "bytes": 168318,
-      "sha256": "4cf31227b51bac33cd873f8d5be6baacd7101eef240457029b4a6b2ab8408a74"
+      "bytes": 179929,
+      "sha256": "b0efe940ab9aeb827b002a753955b0553d80b85b492da33dfa6ef5bfc47895e4"
     }
   ],
   "files": [
@@ -103,8 +102,18 @@
     },
     {
       "path": "index.html",
-      "bytes": 3231,
-      "sha256": "c07e6e970131eb9e54d33730293a9574beb372f6f688d58ad847a1fb5a7aaae7"
+      "bytes": 4708,
+      "sha256": "0c9c8c03ed63013081726c096a3409729ca1ef832200ecebd1994c8a417bee0a"
+    },
+    {
+      "path": "local-coordinate.js",
+      "bytes": 12720,
+      "sha256": "ef0c29200d5abfb802658b65c7cdaae5d2b42d33d9ba85a2a9fac6e20c3eb18d"
+    },
+    {
+      "path": "local-state.js",
+      "bytes": 4195,
+      "sha256": "de196b457bfed00df350be4aadb4bc94ad89df338ab6959bbe95a5ada6d69d31"
     },
     {
       "path": "reading-core.js",
@@ -113,18 +122,23 @@
     },
     {
       "path": "reading.css",
-      "bytes": 3031,
-      "sha256": "5013f5228fe2837d9248bd5f3b3cd42bce1e193c3479b1a3a9bba22685434b8c"
+      "bytes": 4427,
+      "sha256": "ca4d260fbfbeb3e7cd6f22866107e315c3e73069ee7c1e6b4d863181bacbff69"
     },
     {
       "path": "reading.js",
-      "bytes": 6211,
-      "sha256": "8bb23936cc5fd3c7f1ed73c67e42d01749747027569b4f9f80e3a88a59389932"
+      "bytes": 16803,
+      "sha256": "0e7dd901e1137a4ba666b7919c87a71f94d6d6e321d448ebf5f39685f9655f60"
     },
     {
       "path": "search-worker.js",
       "bytes": 1629,
       "sha256": "35baa1f51d66f9c323230b31ba4e2d9ad550b52f612e5be870ef16d45ee6a916"
+    },
+    {
+      "path": "source-word-trial-gen1.html",
+      "bytes": 5118,
+      "sha256": "8e7a5aa5218e088ba623a11bf94ac2bfa76fa0572c2b6eb388d5c43662183485"
     }
   ]
 }
