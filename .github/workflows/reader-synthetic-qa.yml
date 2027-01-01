@@ -1,0 +1,46 @@
+name: M1.3 synthetic browser QA (no deploy)
+on:
+  push:
+    branches: ["qa/m13-synthetic-browser"]
+permissions:
+  contents: read
+concurrency:
+  group: m13-synthetic-browser-qa
+  cancel-in-progress: false
+jobs:
+  browser:
+    if: github.repository == 'huangchiwei05180518-arch/bible-explorer' && github.ref == 'refs/heads/qa/m13-synthetic-browser'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch only approved delta with exact main parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'huangchiwei05180518-arch/bible-explorer'
+          test "$GITHUB_REF" = 'refs/heads/qa/m13-synthetic-browser'
+          test "$GITHUB_EVENT_NAME" = push
+          git init -q
+          git config remote.origin.url https://github.com/huangchiwei05180518-arch/bible-explorer.git
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter blob:none
+          git -c credential.helper= fetch --no-tags --filter=blob:none --depth=2 https://github.com/huangchiwei05180518-arch/bible-explorer.git "$GITHUB_SHA"
+          git sparse-checkout init --no-cone
+          git sparse-checkout set --no-cone "/qa-reader-m13/" "/qa-manifest.json" "/browser-ci.mjs" "/verify-allowlist.py" "/.github/workflows/reader-synthetic-qa.yml"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Verify exact synthetic-only path and byte allowlist
+        run: python3 verify-allowlist.py
+      - name: Run six synthetic HTTPS browser cells on installed Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          if [ -z "$CHROME_BIN" ] || [ ! -x "$CHROME_BIN" ]; then
+            printf 'HOLD: no installed Chrome; no download attempted\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          export CHROME_BIN
+          "$CHROME_BIN" --version
+          node --version
+          node browser-ci.mjs .

@@ -1,0 +1,96 @@
+{
+  "scope": "QA synthetic only, not formal candidate",
+  "sourceManifestSHA": "70a196a33e4163036b4ffe6b44f2e8f4d8295a50ebd364a392e58102961fe671",
+  "qaPath": "qa-reader-m13/",
+  "oldSiteWrites": 0,
+  "published": false,
+  "actualBrowser": 0,
+  "actualCI": 0,
+  "publicAuthorization": "separate user approval required",
+  "files": [
+    {
+      "path": "books.js",
+      "bytes": 8541,
+      "sha256": "8513083b729a6beacf31adcc9c21e609ddd53b5b0be7a8639857cbdfddc27db6",
+      "sourceSHA": "8513083b729a6beacf31adcc9c21e609ddd53b5b0be7a8639857cbdfddc27db6",
+      "exactSource": true
+    },
+    {
+      "path": "data/open-editions/search/elb1905.json.gz",
+      "bytes": 101720,
+      "sha256": "3ba2925c93643fbfe7cb798da8c8b6f2e6aa1d933f64d5b7dd1a51267b75be41",
+      "sourceSHA": "15d4679cc953ed3088d6b85ad51b73f91b611d8d5111ce53609f20047ce36852",
+      "exactSource": false
+    },
+    {
+      "path": "data/recovery/search/recovery-en.json.gz",
+      "bytes": 100087,
+      "sha256": "c0ed2cec28a8d5c8d0c1f849ba9f929046e31bdb0ce7896514f5f96763324829",
+      "sourceSHA": "f2ccf115f9be1f9ec2488099f47fe91ec05412b4243be30c332e0ee2eb072e9d",
+      "exactSource": false
+    },
+    {
+      "path": "data/recovery/search/recovery-ko.json.gz",
+      "bytes": 100086,
+      "sha256": "f6aee1bb42578888f8719c3525ed790c6cbece727e0cc8404861d2d00e4a254e",
+      "sourceSHA": "8cf7ae779385dea4327adf79f5abea51aef855ddc695bc14412c7cd44f491be8",
+      "exactSource": false
+    },
+    {
+      "path": "data/recovery/search/recovery-zh.json.gz",
+      "bytes": 100086,
+      "sha256": "1b625dcd93d04343a77e01a07cc35d5c3e2a61b0b03deec829553ffc1ae0206c",
+      "sourceSHA": "7efad3afdff91c001244fb4727a8b633b8b649d4589d9b950afab9b2520ce615",
+      "exactSource": false
+    },
+    {
+      "path": "index.html",
+      "bytes": 3217,
+      "sha256": "54d55cae213b466cb6e0a8407a74cf6df988a99ff09c86002c4e510f889e00cb",
+      "sourceSHA": "519387ca64c13a72b225c66e3781c3bc60881f0f8547115b1d8055431eab9097",
+      "exactSource": false
+    },
+    {
+      "path": "local-coordinate.js",
+      "bytes": 12720,
+      "sha256": "ef0c29200d5abfb802658b65c7cdaae5d2b42d33d9ba85a2a9fac6e20c3eb18d",
+      "sourceSHA": "ef0c29200d5abfb802658b65c7cdaae5d2b42d33d9ba85a2a9fac6e20c3eb18d",
+      "exactSource": true
+    },
+    {
+      "path": "local-state.js",
+      "bytes": 4206,
+      "sha256": "377675c29beebf3814f8e3d3e3195254acc936e8afed68dfe3319fa1bdd9004a",
+      "sourceSHA": "de196b457bfed00df350be4aadb4bc94ad89df338ab6959bbe95a5ada6d69d31",
+      "exactSource": false
+    },
+    {
+      "path": "reading-core.js",
+      "bytes": 2458,
+      "sha256": "84cd168176e02e0b505ebf997f9524209b9139c62bd484660c78162add80fbfa",
+      "sourceSHA": "0d2acbed7a81f3bdefd550260addad9cabc95160f6fa3616dd63e9fefe652d97",
+      "exactSource": false
+    },
+    {
+      "path": "reading.css",
+      "bytes": 4427,
+      "sha256": "ca4d260fbfbeb3e7cd6f22866107e315c3e73069ee7c1e6b4d863181bacbff69",
+      "sourceSHA": "ca4d260fbfbeb3e7cd6f22866107e315c3e73069ee7c1e6b4d863181bacbff69",
+      "exactSource": true
+    },
+    {
+      "path": "reading.js",
+      "bytes": 16577,
+      "sha256": "a7964f73666c4d63ea7535dbc590c8bf0eaae218eb3acb74a9a04e33b11368c8",
+      "sourceSHA": "a7964f73666c4d63ea7535dbc590c8bf0eaae218eb3acb74a9a04e33b11368c8",
+      "exactSource": true
+    },
+    {
+      "path": "search-worker.js",
+      "bytes": 1629,
+      "sha256": "35baa1f51d66f9c323230b31ba4e2d9ad550b52f612e5be870ef16d45ee6a916",
+      "sourceSHA": "35baa1f51d66f9c323230b31ba4e2d9ad550b52f612e5be870ef16d45ee6a916",
+      "exactSource": true
+    }
+  ]
+}
