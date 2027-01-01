@@ -11,7 +11,7 @@ jobs:
   browser:
     if: github.repository == 'huangchiwei05180518-arch/bible-explorer' && github.ref == 'refs/heads/qa/m13-synthetic-browser'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - name: Fetch only approved delta with exact main parent
         shell: bash
@@ -24,14 +24,14 @@ jobs:
           git config remote.origin.url https://github.com/huangchiwei05180518-arch/bible-explorer.git
           git config remote.origin.promisor true
           git config remote.origin.partialclonefilter blob:none
-          git -c credential.helper= fetch --no-tags --filter=blob:none --depth=3 https://github.com/huangchiwei05180518-arch/bible-explorer.git "$GITHUB_SHA"
+          git -c credential.helper= fetch --no-tags --filter=blob:none --depth=4 https://github.com/huangchiwei05180518-arch/bible-explorer.git "$GITHUB_SHA"
           git sparse-checkout init --no-cone
           git sparse-checkout set --no-cone "/qa-reader-m13/" "/qa-manifest.json" "/browser-ci.mjs" "/verify-allowlist.py" "/.github/workflows/reader-synthetic-qa.yml"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Verify exact synthetic-only path and byte allowlist
         run: python3 verify-allowlist.py
-      - name: Run six synthetic HTTPS browser cells on installed Chrome
+      - name: Run one 1363px JS-on synthetic mark diagnostic on installed Chrome
         shell: bash
         run: |
           set -euo pipefail

@@ -38,7 +38,8 @@ async function wait(s,expr,label){for(let i=0;i<160;i++){if(await evalp(s,expr))
 const E=q=>'document.querySelector('+JSON.stringify(q)+')';
 async function focus(s,q){assert.equal(await evalp(s,E(q)+'.focus();document.activeElement==='+E(q)),true);}
 async function key(s,key,code,vk){await send('Input.dispatchKeyEvent',{type:'rawKeyDown',key,code,windowsVirtualKeyCode:vk},s);await send('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk},s);}
-const enter=s=>key(s,'Enter','Enter',13),tab=s=>key(s,'Tab','Tab',9);
+const enter=s=>key(s,'Enter','Enter',13);
+const tab=s=>key(s,'Tab','Tab',9);
 async function tabEnter(s,q){await focus(s,'#local-panel-summary');for(let i=0;i<60;i++){if(await evalp(s,'document.activeElement==='+E(q))){await enter(s);return;}await tab(s);}throw Error('Keyboard target unavailable');}
 async function click(s,q){assert.equal(await evalp(s,'(()=>{const e='+E(q)+';if(!e||e.disabled||e.hidden)return false;e.click();return true})()'),true);}
 async function value(s,q,v){await evalp(s,'(()=>{const e='+E(q)+';e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("change",{bubbles:true}))})()');}
@@ -49,46 +50,38 @@ async function panel(s){if(!await evalp(s,E('#local-panel')+'.open'))await click
 async function only(s,ids){await evalp(s,'(()=>{const keep='+JSON.stringify(ids)+';const all=[...document.querySelectorAll("#editions input")];for(const c of all.filter(x=>keep.includes(x.value)))if(!c.checked)c.click();for(const c of all.filter(x=>!keep.includes(x.value)))if(c.checked)c.click()})()');await ready(s);}
 const snapshot=s=>evalp(s,'JSON.parse(localStorage.getItem('+JSON.stringify(KEY)+'))');
 const allIDs=['recovery-zh','recovery-en','elb1905','recovery-ko'];
+
+const snapshots=[];let stage='start',outcome='FAIL',error=null,ctx=null,s=null;
+async function markSnapshot(label){
+ const x=await evalp(s,`(()=>{const m=document.querySelector('#mark-chapter'),raw=localStorage.getItem(${JSON.stringify(KEY)}),state=raw===null?null:JSON.parse(raw);return {active:document.activeElement?.id||document.activeElement?.tagName,disabled:m.disabled,count:document.querySelector('#progress-count').textContent,status:document.querySelector('#local-status').textContent,zhRead:state?.read?.['recovery-zh']?.length??0,hasSyntheticKey:raw!==null,trace:(window.__qaMarkTrace||[]).slice(-24)}})()`);
+ snapshots.push({label,...x});
+}
 try{
  await send('Browser.getVersion');
- for(const width of [1363,390,320])for(const js of [true,false]){
-  const {browserContextId:ctx}=await send('Target.createBrowserContext'); const s=await page(ctx,width,js);const cells=[];const faultStart=faults.length,errorStart=errors.length,unStart=unexpected.length;
-  try{
-   await go(s,'#Matt.1');await wait(s,'document.readyState==="complete"&&location.origin==='+JSON.stringify(ORIGIN)+'&&location.pathname==='+JSON.stringify(PREFIX+'index.html'),'document ready');
-   assert.equal(await evalp(s,'document.querySelectorAll("audio,video,iframe,#source-panel").length'),0);
-   if(!js){assert.equal(await evalp(s,'document.querySelector("#chapters article")===null&&document.querySelector("#mark-chapter").disabled&&document.querySelector("noscript .notice")?.getClientRects().length>0'),true);cells.push('JS-off fallback only');}
-   else{
-    await ready(s);assert.equal(await evalp(s,'document.querySelectorAll("#chapters article").length'),25);assert.equal(await evalp(s,'document.querySelectorAll("#book option").length'),66);
-    assert.equal(await evalp(s,'typeof navigator.locks?.request==="function"'),true);
-    assert.equal(await evalp(s,'localStorage.getItem('+JSON.stringify(KEY)+')'),null);
-    await evalp(s,'localStorage.setItem('+JSON.stringify(LEGACY)+',"SYNTHETIC_KEEP")');
-    await panel(s);await value(s,'#progress-edition','recovery-zh');await tabEnter(s,'#mark-chapter');
-    await wait(s,'document.activeElement?.id==="mark-chapter"&&!document.activeElement.disabled&&document.querySelector("#progress-count").textContent.includes("1／1189")','mark focus');
-    const a=await snapshot(s);assert.deepEqual(allIDs.map(x=>a.read[x].length),[1,0,0,0]);
-    await send('Page.reload',{},s);await ready(s);await panel(s);await value(s,'#progress-edition','recovery-zh');
-    assert.equal(await evalp(s,E('#progress-count')+'.textContent.includes("1／1189")'),true);
-    await tabEnter(s,'#mark-chapter');await wait(s,'document.activeElement?.id==="mark-chapter"&&!document.activeElement.disabled&&document.querySelector("#progress-count").textContent.includes("0／1189")','cancel focus');cells.push('manual mark/cancel, four-language separation, refresh, focus');
-    await go(s,'#Rev.12');await ready(s,'#Rev.12');await only(s,['recovery-en']);await panel(s);await focus(s,'[data-local-bookmark="Rev.12.18"]');await enter(s);
-    await wait(s,'document.activeElement?.dataset.localBookmark==="Rev.12.18"&&!document.activeElement.disabled','star focus');assert.deepEqual((await snapshot(s)).bookmarks,['Rev.12.18']);
-    await go(s,'#Gen.1');await ready(s,'#Gen.1');await only(s,['elb1905']);await panel(s);await tabEnter(s,'#local-bookmarks li button');
-    await wait(s,'document.querySelector("#local-status").textContent.includes("暫不開啟")','DE-only empty');assert.equal(await evalp(s,'document.activeElement==='+E('#local-bookmarks li button')),true);assert.equal(await evalp(s,'location.hash'),'#Gen.1');assert.deepEqual((await snapshot(s)).bookmarks,['Rev.12.18']);
-    await only(s,['recovery-en']);await tabEnter(s,'#local-bookmarks li button');await wait(s,'document.activeElement?.id==="v-18"','EN open named verse');assert.equal(await evalp(s,E('#v-18')+'.classList.contains("highlight")&&'+E('#v-18')+'.getAttribute("aria-label").includes("12:18")'),true);
-    cells.push('star keyboard focus, DE-only empty preserved, EN named highlighted verse');
-    const s2=await page(ctx,width,true);await go(s2,'#Matt.1');await ready(s2,'#Matt.1');await panel(s2);await focus(s,'#query');await value(s2,'#progress-edition','recovery-en');await click(s2,'#mark-chapter');
-    await wait(s,'document.querySelector("#local-status").textContent.includes("另一頁")','cross-page conflict');assert.equal(await evalp(s,'document.activeElement==='+E('#query')),true);assert.equal((await snapshot(s)).read['recovery-en'].length,1);
-    await click(s,'#reload-local');await wait(s,'document.querySelector("#reload-local").hidden','reload');
-    await tabEnter(s,'#local-bookmarks li button:last-child');await wait(s,'document.activeElement?.id==="local-panel-summary"','cancel fallback');assert.deepEqual((await snapshot(s)).bookmarks,[]);cells.push('second page conflict, external focus, reload/cancel fallback');
-    await only(s,['recovery-zh']);await value(s,'#query','QA_SYNTHETIC_TOKEN');await click(s,'#search button[type=submit]');await wait(s,'document.querySelector("#hits button")!==null','worker search');await click(s,'#hits button');await wait(s,'document.querySelector(".verse.highlight")!==null','search jump');await click(s,'#clear-search');await only(s,allIDs);
-    assert.equal(await evalp(s,'localStorage.getItem('+JSON.stringify(LEGACY)+')'),'SYNTHETIC_KEEP');cells.push('search and sentinel unchanged');
-   }
-   const layout=await evalp(s,'({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})');assert.equal(layout.client,width);assert.ok(layout.scroll<=layout.client+1);
-   assert.deepEqual(faults.slice(faultStart),[]);assert.deepEqual(unexpected.slice(unStart),[]);assert.deepEqual(errors.slice(errorStart),[]);
-   results.push({width,js,result:'PASS',cells,layout});
-  }catch(e){results.push({width,js,result:'FAIL',cells,error:String(e),unexpected:unexpected.slice(unStart),faults:faults.slice(faultStart),errors:errors.slice(errorStart)});}
-  finally{await send('Target.disposeBrowserContext',{browserContextId:ctx});}
- }
-}finally{try{await send('Browser.close')}catch{};child.kill();fs.rmSync(profile,{recursive:true,force:true});}
-const report={scope:'real browser, synthetic fixture, not formal origin or corpus',total:6,passed:results.filter(x=>x.result==='PASS').length,results};
-console.log(JSON.stringify(report,null,2));
-if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'# Anonymous reader synthetic QA\n\n'+results.map(x=>'- '+x.width+'px JS '+(x.js?'on':'off')+': '+x.result).join('\n')+'\n\nNot formal reader, no deploy.\n');
-if(results.length!==6||report.passed!==6)process.exitCode=1;
+ ({browserContextId:ctx}=await send('Target.createBrowserContext'));
+ s=await page(ctx,1363,true);
+ await go(s,'#Matt.1');await wait(s,'document.readyState==="complete"&&location.origin==='+JSON.stringify(ORIGIN)+'&&location.pathname==='+JSON.stringify(PREFIX+'index.html'),'document ready');await ready(s,'#Matt.1');
+ assert.equal(await evalp(s,'document.querySelectorAll("#chapters article").length'),25);
+ assert.equal(await evalp(s,'document.querySelectorAll("#book option").length'),66);
+ assert.equal(await evalp(s,'typeof navigator.locks?.request==="function"'),true);
+ assert.equal(await evalp(s,'localStorage.getItem('+JSON.stringify(KEY)+')'),null);
+ await panel(s);await value(s,'#progress-edition','recovery-zh');
+ // Passive instrumentation, bounded trace; no extra write to storage and no button activation except tested native key.
+ await evalp(s,`(()=>{window.__qaMarkTrace=[];for(const type of ['keydown','keypress','keyup','click','focusin','focusout'])document.addEventListener(type,e=>{if(e.target?.id==='mark-chapter'||e.target?.id==='local-panel-summary'){const trace=window.__qaMarkTrace;if(trace.length>=24)trace.shift();trace.push({type,id:e.target.id,key:['Enter','Tab'].includes(e.key)?e.key:null,trusted:e.isTrusted,disabled:!!e.target.disabled});}},true);})()`);
+ await markSnapshot('before keyboard');stage='trusted native activation';
+ await tabEnter(s,'#mark-chapter');await markSnapshot('after native dispatch');
+ await wait(s,'window.__qaMarkTrace.some(e=>e.type==="click"&&e.id==="mark-chapter"&&e.trusted)','trusted mark activation');await markSnapshot('trusted click observed');
+ stage='persistent synthetic storage and display';
+ await wait(s,`(()=>{const state=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||'null');return state?.read?.['recovery-zh']?.length===1&&state.read['recovery-zh'][0]==='Matt.1'&&document.querySelector('#progress-count').textContent.includes('1／1189')})()`,'mark persistent key and count');await markSnapshot('persistent state and count');
+ stage='focus restored';
+ await wait(s,'document.activeElement?.id==="mark-chapter"&&!document.activeElement.disabled','mark focus restored');await markSnapshot('focus restored');
+ stage='combined original gate';
+ await wait(s,'document.activeElement?.id==="mark-chapter"&&!document.activeElement.disabled&&document.querySelector("#progress-count").textContent.includes("1／1189")','mark focus');
+ await markSnapshot('combined gate');
+ assert.deepEqual(unexpected,[]);assert.deepEqual(faults,[]);assert.deepEqual(errors,[]);
+ outcome='PASS_SINGLE_DIAGNOSTIC_NOT_RELEASE';
+}catch(e){error=String(e);if(s)try{await markSnapshot('failure at '+stage)}catch{}}
+finally{if(ctx)try{await send('Target.disposeBrowserContext',{browserContextId:ctx})}catch{};try{await send('Browser.close')}catch{};child.kill();fs.rmSync(profile,{recursive:true,force:true});}
+console.log(JSON.stringify({scope:'one 1363px JS-on synthetic context, mark only, not 6-grid acceptance',mode:'original rawKeyDown',outcome,stage,error,snapshots,unexpected,faults,errors,formalBrowser:0},null,2));
+if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'# M1.3 single synthetic mark diagnostic\n\n1363px JS-on / original rawKeyDown / '+outcome+'\nStop stage: '+stage+'\n\nNot six-grid acceptance or release.\n');
+if(outcome==='FAIL')process.exitCode=1;
