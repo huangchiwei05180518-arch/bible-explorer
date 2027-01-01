@@ -14,7 +14,7 @@
 </div>
 <div class="hymn-media-player" id="sunoAudioBox" hidden><audio id="sunoPlayer" controls preload="none" aria-label="Suno 配樂"></audio><p id="sunoCaption" aria-live="polite"></p><p class="suno-score-status" id="sunoScoreStatus" hidden></p></div>
 </section>
-<div class="score-actions hymn-template-tools hymn-template-extras no-print ab-chord-controls" role="group" aria-label="此曲專用工具"><button type="button" id="toggleChords" aria-pressed="true">試配和弦：顯示中</button><button type="button" id="chordVersionA" aria-pressed="true">A 原譜試配</button><button type="button" id="chordVersionB" aria-pressed="false">B Suno錄音參考</button><a class="hymn-media-btn" href="chord-comparison-ab.pdf" target="_blank" rel="noopener">開啟 A/B 試彈對照 PDF</a><p class="ab-chord-note" id="abChordNote" aria-live="polite">A 原譜試配（A 大調）。B 為簡化參考，並非確定轉寫；* 表示另一種可能或待耳驗，詳 PDF（含末小節延續）。</p></div><div id="a4-score" class="a4-fit" role="region" aria-label="詩歌簡譜，放大時可左右滑動"><article class="a4-paper" aria-label="A4 詩歌譜">
+<div class="score-actions hymn-template-tools hymn-template-extras no-print ab-chord-controls" role="group" aria-label="此曲專用工具"><button type="button" id="toggleChords" aria-pressed="true">試配和弦：顯示中</button><button type="button" id="chordVersionA" aria-pressed="true">A 原譜試配</button><button type="button" id="chordVersionB" aria-pressed="false">B Suno錄音參考</button></div><div id="a4-score" class="a4-fit" role="region" aria-label="詩歌簡譜，放大時可左右滑動"><article class="a4-paper" aria-label="A4 詩歌譜">
 <h1 class="sr-label">天來異象，此生認定不違</h1>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1527.43" aria-labelledby="scoreSVGTitle scoreSVGDesc" xml:lang="zh-Hant">
 <title id="scoreSVGTitle">天來異象，此生認定不違</title><desc id="scoreSVGDesc">全時間訓練二〇二六年冬季畢業詩歌。第一節與副歌為簡譜；第二至第四節依紙本排列。</desc>
@@ -38,12 +38,10 @@ chordButton.addEventListener('click', () => {
 });
 const chordVersionA=document.getElementById('chordVersionA');
 const chordVersionB=document.getElementById('chordVersionB');
-const chordVersionNote=document.getElementById('abChordNote');
 function showChordVersion(useB){
  frame.classList.toggle('chords-b',useB);
  chordVersionA.setAttribute('aria-pressed',String(!useB));
  chordVersionB.setAttribute('aria-pressed',String(useB));
- chordVersionNote.textContent=(useB?'B Suno錄音參考・試彈待耳驗（A 大調）。':'A 原譜試配（A 大調）。')+' B 為簡化參考，並非確定轉寫；* 表示另一種可能或待耳驗，詳 PDF（含末小節延續）。';
 }
 chordVersionA.addEventListener('click',()=>showChordVersion(false));
 chordVersionB.addEventListener('click',()=>showChordVersion(true));
