@@ -508,6 +508,15 @@ def postdeploy_preflight():
     files={r["path"]:r for r in manifest["files"]}
     require(len(files)==len(manifest["files"]),"Duplicate Reader manifest paths")
     require(all(files.get(k,{}).get("sha256")==v for k,v in CORPUS_PINS.items()),"Corpus manifest scope differs")
+    # Layout CSS is the deployed geometry contract tested by all six cells.
+    # The earlier push QA could read new HTML with old CSS. Require the
+    # exact event checkout's stylesheet before starting browser QA.
+    css=files.get("studio-layout.css",{})
+    require(type(css.get("bytes")) is int and 0<css["bytes"]<=900_000
+            and isinstance(css.get("sha256"),str)
+            and re.fullmatch(r"[0-9a-f]{64}",css["sha256"]) is not None,
+            "Reader geometry CSS manifest pin missing or invalid")
+    pinned_bytes("reader/studio-layout.css",css["bytes"],css["sha256"])
     home=(ROOT/"pages-overlay/index.html").read_bytes()
     live=pinned_bytes("index.html",len(home),digest(home))
     paths=["index.html","inline-translation-gen1.js",*EXPECTED_ORIGINAL]
@@ -517,7 +526,8 @@ def postdeploy_preflight():
     result=check_reports(live,values.pop("index.html"),values.pop("inline-translation-gen1.js"),values)
     result.update({"expectedGitSHA":os.environ.get("QA_EXPECTED_SHA","unspecified"),
                    "sourceManifestSHA256":digest((ROOT/"reader-release/manifest.json").read_bytes()),
-                   "liveFilePinsVerified":6,"corpusManifestPinsVerified":4,
+                   "liveFilePinsVerified":7,"corpusManifestPinsVerified":4,
+                   "geometryCSSPin":{"path":"reader/studio-layout.css","bytes":css["bytes"],"sha256":css["sha256"],"verified":True},
                    "scope":"public Pages selected exact files only; not a full deployed-body inventory"})
     return result
 
@@ -620,7 +630,56 @@ def run_self_test():
     bad(short,{**n,"rootClientHeight":899}) # no horizontal gutter evidence
     no_gutter,nn=geometry_fixture(390,390,900)
     assert viewport_evidence(390,900,(390,900),no_gutter,nn)["pass"]
-    print(json.dumps({"selfTest":"PASS","actualBrowser":False,"network":False,"cases":51,"R11Cases":15,"newIdentityViewportCases":15,"R121BoundaryCases":21}))
+    # Real preflight call graph using only in-memory fixtures. Old and new CSS
+    # differ at the same geometry controls implicated in the recorded race.
+    # No browser, HTTP or filesystem publication.
+    from unittest.mock import patch as fixture_patch
+    stale_css=b"#book{min-height:36px}"
+    ready_css=b"#book{min-height:44px}"
+    def pin(name,b):return {"path":name,"bytes":len(b),"sha256":digest(b)}
+    live_files={"index.html":home,"reader/index.html":b"<p>Reader</p>",
+                "reader/inline-translation-gen1.js":a,
+                **{"reader/"+k:b"<p>Original</p>" for k in EXPECTED_ORIGINAL}}
+    manifest_rows=[pin(k.removeprefix("reader/"),b) for k,b in live_files.items() if k.startswith("reader/")]
+    manifest_rows += [{"path":k,"sha256":v} for k,v in CORPUS_PINS.items()]
+    css_pin=pin("studio-layout.css",ready_css)
+    def preflight_case(rows,css_replies):
+        calls=[]
+        data={"files":rows}
+        def local_read(path):
+            if path.name=="manifest.json":return json.dumps(data).encode()
+            if path.name=="index.html":return home
+            raise AssertionError("Unexpected local fixture read")
+        replies=iter(css_replies)
+        def fetch(path,limit):
+            calls.append(path)
+            if path=="reader/studio-layout.css":
+                value=next(replies)
+                if isinstance(value,Exception):raise value
+                return value
+            return live_files[path]
+        original_pinned=pinned_bytes
+        with fixture_patch.object(Path,"read_bytes",local_read), fixture_patch("time.sleep",lambda _:None), \
+             fixture_patch.dict(globals(),{"pinned_bytes":lambda p,n,h:original_pinned(p,n,h,fetch)}):
+            try:return postdeploy_preflight(),calls,None
+            except (RuntimeError,HTTPError) as e:return None,calls,e
+    rows=manifest_rows+[css_pin]
+    result,calls,error=preflight_case(rows,[stale_css]*3)
+    assert result is None and isinstance(error,RuntimeError) and str(error)=="STALE_DEPLOYMENT: reader/studio-layout.css"
+    assert calls==["reader/studio-layout.css"]*3 # no browser or other live reads after stale CSS
+    result,calls,error=preflight_case(rows,[stale_css,ready_css])
+    assert error is None and result["geometryCSSPin"]=={"path":"reader/studio-layout.css","bytes":len(ready_css),"sha256":digest(ready_css),"verified":True} and result["liveFilePinsVerified"]==7 and calls.count("reader/studio-layout.css")==2
+    result,calls,error=preflight_case(rows,[ready_css])
+    assert error is None and result["liveFilePinsVerified"]==7 and len(calls)==7
+    result,calls,error=preflight_case(manifest_rows,[])
+    assert result is None and "manifest pin missing" in str(error) and calls==[]
+    result,calls,error=preflight_case(manifest_rows+[{**css_pin,"bytes":True}],[])
+    assert result is None and "manifest pin missing" in str(error) and calls==[]
+    result,calls,error=preflight_case(manifest_rows+[{**css_pin,"sha256":"x"*64}],[])
+    assert result is None and "manifest pin missing" in str(error) and calls==[]
+    result,calls,error=preflight_case(rows,[HTTPError(SITE+"reader/studio-layout.css",403,"denied",{},None)])
+    assert result is None and isinstance(error,HTTPError) and error.code==403 and calls==["reader/studio-layout.css"]
+    print(json.dumps({"selfTest":"PASS","actualBrowser":False,"network":False,"cases":59,"R11Cases":15,"newIdentityViewportCases":15,"R121BoundaryCases":21,"R13CSSRaceCases":8}))
 
 if "--self-test" in sys.argv:
     # The author fixture below is isolated, uses no HTTP or browser.
