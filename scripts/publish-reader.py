@@ -24,7 +24,7 @@ def snapshot(root):
 
 require(ROOT.is_dir() and not TARGET.exists(), 'Reader path already exists or baseline is missing')
 manifest_bytes = (RELEASE/'manifest.json').read_bytes()
-require(sha(manifest_bytes) == '5d72bf9d3cc3f076cba742c138fa49a5e5f7e12cbcc92f3afa1129a7f8a9a439', 'Fixed release manifest SHA mismatch')
+require(sha(manifest_bytes) == '25e74da09c46d053fc8ff94b9e45590c2898edca1785c015a1309992d87bcd9e', 'Fixed release manifest SHA mismatch')
 manifest = json.loads(manifest_bytes)
 require(manifest['scope'] == 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout', 'Unexpected release scope')
 require(len(manifest['parts']) == len({p['path'] for p in manifest['parts']}), 'Duplicate part path')

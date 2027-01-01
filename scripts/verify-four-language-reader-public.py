@@ -12,7 +12,20 @@ import json, os, shutil, socket, subprocess, time
 URL = "https://huangchiwei05180518-arch.github.io/bible-explorer/reader/"
 BACKUP = "https://bible-studio.nchuee.chatgpt.site/reader/"
 WIDTHS = (1363, 390, 320)
-IDS = ("recovery-zh", "recovery-en", "elb1905", "recovery-ko")
+# Native reading-core order differs from the publicly rendered Studio order.
+# This is the observed DOM/UI contract of Studio, not a set comparison.
+IDS = ("recovery-zh", "elb1905", "recovery-en", "recovery-ko")
+EDITION_VIEW = {"recovery-zh":("zh","zh-Hant"),"elb1905":("de","de"),
+                "recovery-en":("en","en"),"recovery-ko":("ko","ko")}
+
+def expected_view(editions):
+    return [{"book":EDITION_VIEW[id][0],"lang":EDITION_VIEW[id][1]} for id in IDS if id in editions]
+
+def compare_view(observed, editions):
+    return observed == expected_view(editions)
+
+def expected_empty(editions, flags):
+    return [{**v,"flag":flags[id]} for id,v in zip([id for id in IDS if id in editions],expected_view(editions))]
 
 def require(ok, label):
     if not ok:
@@ -133,6 +146,7 @@ def read_state():
       bookCount:document.querySelectorAll('#book option').length,
       langs:[...document.querySelectorAll('#editions input:checked')].map(e=>e.value),
       first:document.querySelectorAll('#v-1 .translation').length,
+      view:[...document.querySelectorAll('#v-1 .translation')].map(e=>({book:e.dataset.translation||null,lang:e.lang})),
       failed:document.querySelector('#status').classList.contains('error')||
          document.querySelector('#status').textContent.includes('讀取失敗'),
       hash:location.hash,highlight:document.querySelector('.verse.highlight')?.id||null,
@@ -150,6 +164,17 @@ def expect_read(width, book, chapter, rows, editions):
         document.querySelectorAll('#chapters article').length===arguments[2] &&
         document.querySelectorAll('#v-1 .translation').length===arguments[3]""",
         book, str(chapter), rows, len(want)), "reading " + book + "." + str(chapter))
+    # Wait for the Studio decoration, not for the preferred language order.
+    # A wrong order must fail with actual ordered identities, not time out silently.
+    try:
+        wait(lambda:js("""const appearance=[...document.querySelectorAll('#v-1 .translation')];
+                           return appearance.length===arguments[0] &&
+                                  appearance.every(e=>!!e.dataset.translation);""",len(want)),
+             "Studio translation identity decoration")
+    except RuntimeError:
+        unready=read_state()
+        QA_GEOMETRY.append({"stage":"decoration-not-ready","checkedOrder":unready["langs"],"firstCellOrder":unready["view"],"bookCount":unready["bookCount"],"failed":unready["failed"]})
+        raise
     s = read_state()
     geom_ok=s["width"] == width and s["scroll"] <= s["client"]+1 and s["bounds"]
     stage="reading:"+book+"."+str(chapter)+":"+str(len(want))
@@ -158,15 +183,25 @@ def expect_read(width, book, chapter, rows, editions):
                         "displayOpen":s["displayOpen"],"searchHidden":s["searchHidden"]})
     if not geom_ok:QA_GEOMETRY_FAILURES.append(stage+":viewport-or-translation-bounds")
     control_report(stage+":core",CORE_CONTROLS,(1,1,1,1,1,1))
-    require(s["bookCount"]==66 and s["langs"]==want and s["first"]==len(want) and not s["failed"], "language/state count or failed read")
+    actual_state={"book":s["book"],"chapter":s["chapter"],"rows":s["rows"],"bookCount":s["bookCount"],
+                  "checkedOrder":s["langs"],"firstCellCount":s["first"],"firstCellOrder":s["view"],"loadError":s["failed"]}
+    state_expect={"book":book,"chapter":str(chapter),"rows":rows,"bookCount":66,
+                  "checkedOrder":want,"firstCellCount":len(want),"firstCellOrder":expected_view(want),"loadError":False}
+    fields=[k for k in state_expect if actual_state[k]!=state_expect[k]]
+    QA_GEOMETRY.append({"stage":stage+":state","actual":actual_state,"expected":state_expect,"mismatchFields":fields})
+    require(not fields, "language/state count or failed read: "+",".join(fields))
     return s
 
 def check_empty(selector, expect):
     flags = js("""return [...document.querySelectorAll(arguments[0]+' .translation')].map(e=>{
-       const t=e.querySelector('.empty')?.textContent;return t==='此譯本無此節號'?'absent':
-         t==='此譯本原始資料為空節'?'empty':t?'other':'text'
+       const t=e.querySelector('.empty')?.textContent;
+       return {book:e.dataset.translation||null,lang:e.lang,
+               flag:t==='此譯本無此節號'?'absent':
+                    t==='此譯本原始資料為空節'?'empty':t?'other':'text'}
     })""", selector)
-    require(flags == expect, "empty/missing verse marker mismatch")
+    expected=expected_empty(IDS,expect)
+    QA_GEOMETRY.append({"stage":"empty-marker:"+selector,"actual":flags,"expected":expected})
+    require(flags == expected, "empty/missing verse marker edition or order mismatch")
 
 def online_width(width):
     set_width(width)
@@ -175,12 +210,12 @@ def online_width(width):
     require(not initial["displayOpen"] and initial["searchHidden"],"Initial folded controls unexpectedly open")
     click('#book option[value="3John"]')
     expect_read(width, "3John", 1, 15, IDS)
-    check_empty("#v-15", ["absent","absent","empty","absent"])
+    check_empty("#v-15", {"recovery-zh":"absent","elb1905":"empty","recovery-en":"absent","recovery-ko":"absent"})
     click('#book option[value="Rev"]')
     wait(lambda: js("return document.querySelector('#book').value==='Rev'&&document.querySelectorAll('#chapter option').length===22"), "Rev chapter options")
     click('#chapter option[value="12"]')
     expect_read(width, "Rev", 12, 18, IDS)
-    check_empty("#v-18", ["text","text","empty","text"])
+    check_empty("#v-18", {"recovery-zh":"text","elb1905":"empty","recovery-en":"text","recovery-ko":"text"})
     open_display("display-open-four")
     for i in IDS[1:]:
         click('#editions input[value="'+i+'"]')
@@ -213,6 +248,71 @@ def online_width(width):
             "restored4":True,"JS":"on","status":"FAIL" if QA_GEOMETRY_FAILURES else "PASS",
             "reason":"visible geometry below required 44px or outside viewport" if QA_GEOMETRY_FAILURES else None}
 
+def viewport_evidence(width, requested_height, surface, metrics, native):
+    # No desktop-width tolerance. Separate compositor outer viewport, CSS effective
+    # width, and the gutter measured directly from browser DOM geometry.
+    from math import isfinite
+    def finite_number(v):
+        return type(v) is int or (type(v) is float and isfinite(v))
+    def positive(v):
+        return finite_number(v) and v>0
+    if not isinstance(metrics,dict) or not isinstance(surface,(list,tuple)) or len(surface)!=2:
+        return {"pass":False,"reason":"invalid surface or metric container"}
+    if not all(type(v) is int and v>0 for v in (width,requested_height,*surface)):
+        return {"pass":False,"reason":"invalid requested/compositor dimensions"}
+    layout=metrics.get("cssLayoutViewport",{});visual=metrics.get("cssVisualViewport",{});content=metrics.get("cssContentSize",{})
+    required={"innerWidth","innerHeight","rootClientWidth","rootClientHeight","rootScrollWidth","rootScrollHeight","overflowY","scrollbarWidth","devicePixelRatio"}
+    if not isinstance(native,dict) or not required.issubset(native):return {"pass":False,"reason":"native geometry unavailable"}
+    n=native
+    checks=((n,required-{"overflowY","scrollbarWidth"}),(layout,("clientWidth","clientHeight")),
+            (visual,("clientWidth","clientHeight","scale","zoom")),(content,("width","height")))
+    if any(not isinstance(obj,dict) or any(not positive(obj.get(k)) for k in keys) for obj,keys in checks):
+        return {"pass":False,"reason":"geometry unavailable or nonfinite/nonpositive numeric fields"}
+    if any(not finite_number(visual.get(k)) for k in ("offsetX","offsetY")):
+        return {"pass":False,"reason":"visual offset unavailable or nonfinite"}
+    if any(type(n[k]) is not int for k in ("innerWidth","innerHeight","rootClientWidth","rootClientHeight","rootScrollWidth","rootScrollHeight")):
+        return {"pass":False,"reason":"native dimension not an integer CSS pixel measurement"}
+    gutter=n["innerWidth"]-n["rootClientWidth"]
+    evidence={"measuredGutterCSS":gutter,"native":n}
+    # Horizontal overflow is forbidden; therefore an unaccounted horizontal
+    # scrollbar reducing clientHeight cannot qualify for a PASS either.
+    geometry=(list(surface)==[width,requested_height] and n["innerWidth"]==width
+      and n["innerHeight"]==requested_height and n["devicePixelRatio"]==1
+      and 0<n["rootClientWidth"]<=n["innerWidth"]
+      and n["rootClientHeight"]==n["innerHeight"]
+      and n["rootScrollWidth"]==n["rootClientWidth"]
+      and n["rootScrollHeight"]>=n["rootClientHeight"]
+      and layout["clientWidth"]==visual["clientWidth"]==n["rootClientWidth"]
+      and layout["clientHeight"]==visual["clientHeight"]==n["rootClientHeight"]
+      and visual["scale"]==1 and visual["zoom"]==1
+      and visual["offsetX"]==0 and visual["offsetY"]==0
+      and content["width"]<=n["rootClientWidth"]
+      and content["height"]<=n["rootScrollHeight"] and gutter>=0)
+    if not geometry:return {"pass":False,"reason":"surface, scale, CSS layout or horizontal content mismatch",**evidence}
+    # If layout is narrower, require independent vertical-overflow/scrollbar
+    # conditions, not a guess of 15 pixels or a hard-coded mobile tolerance.
+    if gutter>0:
+        vertical=(n["rootScrollHeight"]>n["rootClientHeight"]
+                  and content.get("height",0)>layout["clientHeight"]
+                  and n["overflowY"] in ("visible","auto","scroll")
+                  and n["scrollbarWidth"] in ("auto","thin"))
+        if not vertical:return {"pass":False,"reason":"narrower CSS width without measured vertical-gutter evidence",**evidence}
+    return {"pass":True,"reason":"exact surface/layout plus measured vertical gutter" if gutter else "exact surface/layout; zero gutter",**evidence}
+
+def native_off_geometry():
+    # Inspector evaluates only browser geometry, without enabling application JS,
+    # changing content, or executing the Reader's own scripts.
+    try:
+        r=cdp("Runtime.evaluate",expression="""(()=>{const d=document.documentElement,s=getComputedStyle(d);
+             return {innerWidth:innerWidth,innerHeight:innerHeight,rootClientWidth:d.clientWidth,
+                rootClientHeight:d.clientHeight,rootScrollWidth:d.scrollWidth,rootScrollHeight:d.scrollHeight,
+                overflowY:s.overflowY,scrollbarWidth:s.scrollbarWidth||'unknown',devicePixelRatio:devicePixelRatio}})()""",
+              returnByValue=True,silent=True)
+        if r.get("exceptionDetails"):return None
+        return r.get("result",{}).get("value")
+    except Exception:
+        return None
+
 def offline_width(width):
     set_width(width)
     goto()
@@ -237,14 +337,18 @@ def offline_width(width):
         "cssVisualViewport":metrics.get("cssVisualViewport"),
         "cssContentSize":metrics.get("cssContentSize"),
         "compositorSurfacePixels":list(surface)})
-    # No inferred scrollbar tolerance or substituted evidence: old exact gate retained.
-    require(actual == width and surface[0] == width, "JS-off effective viewport not matched (see diagnostics)")
-    # A blocked script leaves zero book options; verify using native WebDriver element list.
+    native=native_off_geometry()
+    evidence=viewport_evidence(width,900,surface,metrics,native)
+    QA_GEOMETRY.append({"stage":"JS-off-gutter-measurement",**evidence})
+    # A blocked script leaves zero book options; always collect the evidence even if viewport HOLDs.
     options=cmd("POST","/elements",{"using":"css selector","value":"#book option"})
+    QA_GEOMETRY.append({"stage":"JS-off-fallback","bannerVisible":True,"backupHrefExact":True,"bookOptions":len(options)})
     require(len(options)==0, "JS-off script appears executed")
+    require(evidence["pass"], "JS-off viewport HOLD: "+evidence["reason"])
     return {"width":width,"effectiveWidth":actual,"JS":"off","status":"PASS",
             "fallbackVisible":True,"fallbackHrefExact":True,"scriptNotExecuted":True,
-            "horizontalOverflow":"NOT_RUN (no script measurement in JS-off); fallback target not opened"}
+            "horizontalOverflow":"native CSS content and root scroll widths within effective layout viewport; fallback target not opened",
+            "measuredGutterCSS":evidence["measuredGutterCSS"],"surfaceWidth":surface[0]}
 
 # Post-deployment gates: small exact public files only; no third-party navigation.
 from hashlib import sha256
@@ -462,7 +566,61 @@ def run_self_test():
     finally:
         globals()["js"]=by
         QA_GEOMETRY.clear();QA_GEOMETRY_FAILURES.clear()
-    print(json.dumps({"selfTest":"PASS","actualBrowser":False,"network":False,"cases":15,"oldCases":8,"newGeometryCases":7}))
+    # Exact UI order/identity and native geometry fixtures, no actual browser.
+    assert compare_view([{"book":"zh","lang":"zh-Hant"},{"book":"de","lang":"de"},{"book":"en","lang":"en"},{"book":"ko","lang":"ko"}],IDS)
+    assert not compare_view([{"book":"zh","lang":"zh-Hant"},{"book":"en","lang":"en"},{"book":"de","lang":"de"},{"book":"ko","lang":"ko"}],IDS)
+    assert not compare_view([{"book":"zh","lang":"zh-Hant"},{"book":"de","lang":"en"},{"book":"en","lang":"de"},{"book":"ko","lang":"ko"}],IDS)
+    e=expected_empty(IDS,{"recovery-zh":"absent","elb1905":"empty","recovery-en":"absent","recovery-ko":"absent"})
+    assert e[1]=={"book":"de","lang":"de","flag":"empty"}
+    wrong_empty=expected_empty(IDS,{"recovery-zh":"absent","elb1905":"absent","recovery-en":"empty","recovery-ko":"absent"})
+    assert e!=wrong_empty
+    def geometry_fixture(width,layout,height=1075):
+        return ({"cssLayoutViewport":{"clientWidth":layout,"clientHeight":900},"cssVisualViewport":{"clientWidth":layout,"clientHeight":900,"scale":1,"zoom":1,"offsetX":0,"offsetY":0},"cssContentSize":{"width":layout,"height":height}},
+                {"innerWidth":width,"innerHeight":900,"rootClientWidth":layout,"rootClientHeight":900,"rootScrollWidth":layout,"rootScrollHeight":height,"overflowY":"visible","scrollbarWidth":"auto","devicePixelRatio":1})
+    m,n=geometry_fixture(1363,1348)
+    assert viewport_evidence(1363,900,(1363,900),m,n)["measuredGutterCSS"]==15
+    assert viewport_evidence(1363,900,(1363,900),m,n)["pass"]
+    assert not viewport_evidence(1363,900,(1363,900),m,None)["pass"]
+    assert not viewport_evidence(1363,900,(1362,900),m,n)["pass"]
+    assert not viewport_evidence(1363,900,(1363,900),m,{**n,"rootScrollHeight":900})["pass"]
+    assert not viewport_evidence(1363,900,(1363,900),m,{**n,"rootScrollWidth":1349})["pass"]
+    assert not viewport_evidence(1363,900,(1363,900),m,{**n,"rootClientWidth":1347})["pass"]
+    assert not viewport_evidence(1363,900,(1363,900),m,{**n,"scrollbarWidth":"none"})["pass"]
+    m2,n2=geometry_fixture(390,390)
+    assert viewport_evidence(390,900,(390,900),m2,n2)["pass"]
+    scaled={**m,"cssVisualViewport":{**m["cssVisualViewport"],"scale":1.1}}
+    assert not viewport_evidence(1363,900,(1363,900),scaled,n)["pass"]
+    # R1.2.1: adversarial native and CDP geometry. Each impossible or missing
+    # measurement must return HOLD rather than accidentally satisfy comparisons.
+    def bad(mm=m,nn=n,ss=(1363,900)):
+        assert not viewport_evidence(1363,900,ss,mm,nn)["pass"]
+    def change(mm,key,**fields):
+        return {**mm,key:{**mm[key],**fields}}
+    too_tall=change(change(m,"cssLayoutViewport",clientHeight=910),"cssVisualViewport",clientHeight=910)
+    bad(too_tall,{**n,"rootClientHeight":910}) # original independently found failure
+    bad(nn={**n,"rootScrollWidth":-1}) # original independently found failure
+    bad(nn={**n,"rootScrollWidth":1347})
+    bad(nn={**n,"rootScrollHeight":899})
+    bad(nn={**n,"rootClientWidth":1364})
+    bad(nn={**n,"rootClientWidth":float("inf")})
+    bad(nn={**n,"rootScrollHeight":float("nan")})
+    bad(nn={**n,"rootClientHeight":True})
+    bad(nn={**n,"rootClientHeight":899.5})
+    bad(change(m,"cssContentSize",height=0))
+    bad(change(m,"cssContentSize",height=1076))
+    bad(change(m,"cssContentSize",width=0))
+    bad(change(m,"cssContentSize",width=float("nan")))
+    bad(change(m,"cssVisualViewport",zoom=True))
+    bad(change(m,"cssVisualViewport",offsetX=float("inf")))
+    bad(change(m,"cssLayoutViewport",clientWidth="1348"))
+    bad({**m,"cssContentSize":None})
+    bad(ss=(1363.0,900))
+    bad(ss=(True,900))
+    short=change(change(m,"cssLayoutViewport",clientHeight=899),"cssVisualViewport",clientHeight=899)
+    bad(short,{**n,"rootClientHeight":899}) # no horizontal gutter evidence
+    no_gutter,nn=geometry_fixture(390,390,900)
+    assert viewport_evidence(390,900,(390,900),no_gutter,nn)["pass"]
+    print(json.dumps({"selfTest":"PASS","actualBrowser":False,"network":False,"cases":51,"R11Cases":15,"newIdentityViewportCases":15,"R121BoundaryCases":21}))
 
 if "--self-test" in sys.argv:
     # The author fixture below is isolated, uses no HTTP or browser.

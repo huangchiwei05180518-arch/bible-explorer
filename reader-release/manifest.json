@@ -1,7 +1,7 @@
 {
   "scope": "four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout",
-  "archiveBytes": 5539140,
-  "archiveSHA256": "1642e95aa8d583414a4439ade8da48878bd517dd42bafbe99509bb9a3962988b",
+  "archiveBytes": 5539321,
+  "archiveSHA256": "8855f458642ee837c1da743c5d90482ec1cc47a6713b4f67d4b8a79e7d69f733",
   "parts": [
     {
       "path": "part-0001.bin",
@@ -70,8 +70,8 @@
     },
     {
       "path": "part-0014.bin",
-      "bytes": 339140,
-      "sha256": "b8bf41e98973135f8f043a208197f874bfc0b3ab3798c88d82ab8f270c838606"
+      "bytes": 339321,
+      "sha256": "3d3b790ad0cb97e9a7bee25f21cadef370784fb3c8a1f2ea1cce04151e116661"
     }
   ],
   "files": [
@@ -162,8 +162,8 @@
     },
     {
       "path": "studio-layout.css",
-      "bytes": 55303,
-      "sha256": "b570f690978abe32db81165df9fe5d70677fa09e2c03e274dfc811785a39ada9"
+      "bytes": 56108,
+      "sha256": "65c7d6701f1b282e24bfc2e6e1fc9350a48e1921c14655c0e3c9c4159a3f5e3d"
     },
     {
       "path": "studio-layout.js",
