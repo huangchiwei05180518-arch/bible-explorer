@@ -14,7 +14,7 @@ on:
       - 'reader-release/**'
       - scripts/publish-reader.py
       - scripts/check-site.py
-      - scripts/remove-dead-score-script.py
+      - scripts/patch-archive-pages.py
 permissions:
   contents: read
   pages: write
@@ -54,8 +54,8 @@ jobs:
           done
       - name: Apply verified Pages overlay and new genealogy page
         run: python3 scripts/apply-pages-overlay.py
-      - name: Remove the script tag for a file that never existed from six hymn pages
-        run: python3 scripts/remove-dead-score-script.py
+      - name: Correct a dead script tag and an old-site link in archive-only pages
+        run: python3 scripts/patch-archive-pages.py
       - name: Verify Old and New Testament directories at desktop and 390px
         run: python3 scripts/verify-ot-index-browser.py
       - name: Add the isolated four-language reader release

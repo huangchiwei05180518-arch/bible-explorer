@@ -52,6 +52,13 @@ class CheckSite(unittest.TestCase):
         self.assertFails("entry home->reader")
         self.assertFails("old external studio")
 
+    def test_old_external_studio_link_on_any_page_but_the_reader(self):
+        link = '<title>頁</title><a href="https://bible-studio.nchuee.chatgpt.site/reader/#Song.2.1">聖經探索館</a>'
+        self.write("reader/source.html", link)
+        self.assertEqual(self.local(), [])
+        self.write("dialogue.html", link)
+        self.assertFails("dialogue.html links to the old external studio")
+
     def test_old_names(self):
         self.write("index.html", HOME.replace("聖經研讀室（四語閱讀）", "聖經研讀室").replace("研讀工具", "按主題讀經"))
         self.assertFails("home card is not called")

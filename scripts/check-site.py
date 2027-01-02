@@ -200,8 +200,6 @@ def check_pages(site):
             fails.append(f"entry home->reader: card links to {[a['attrs']['href'] for a in cards]}")
         elif READER_NAME not in cards[0]["text"]:
             fails.append(f"name: home card is not called {READER_NAME}")
-        if any(OLD_STUDIO in a["attrs"]["href"] for a in pages[""].anchors):
-            fails.append("entry home: still links to the old external studio")
         if not any(h["text"].startswith(TOOLS_NAME) for h in pages[""].headings):
             fails.append(f"name: home has no {TOOLS_NAME} section")
         if not visible_links("", "", "study.html"):
@@ -254,6 +252,9 @@ def check_links(site, workers):
                     kind, value = hit
                     if kind == "external":
                         external.add(value)
+                        # The Reader cites the old studio as its text source, labelled as external.
+                        if OLD_STUDIO in value and not path.startswith("reader/"):
+                            fails.append(f"{path or 'index'} links to the old external studio: {value}")
                         continue
                     referrers.setdefault(value, set()).add(path or "index")
                     if kind == "outside":
@@ -300,7 +301,7 @@ def build(into):
     subprocess.run(["sha256sum", "--check", "--strict", "--quiet", "bible-site.sha256"], cwd=into, check=True)
     with zipfile.ZipFile(Path(into) / "bible-site.zip") as z:
         z.extractall(Path(into) / "_site")
-    for script in ("apply-pages-overlay.py", "remove-dead-score-script.py", "publish-reader.py"):
+    for script in ("apply-pages-overlay.py", "patch-archive-pages.py", "publish-reader.py"):
         subprocess.run([sys.executable, str(repo / "scripts" / script)], cwd=into, check=True)
     return Path(into) / "_site"
 
