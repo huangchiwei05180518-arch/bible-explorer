@@ -506,6 +506,11 @@ def check_reports(home,reader,study,orig):
 OWNER_SCOPE_BOOKS={'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout': (), 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144': ('Mark',), 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980': ('Mark', 'Luke'), 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684': ('Mark', 'Luke', 'John'), 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827': ('Mark', 'Luke', 'John', 'Phlm', '2John', '3John'), 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561': ('Mark', 'Luke', 'John', 'Phlm', '2John', '3John', 'Acts')}
 OWNER_SCOPE_BOOKS['four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561-acts-6-7-9-14-owner-authored-legacy-draft-24375']=OWNER_SCOPE_BOOKS['four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561']
 ACTS_EXTENDED_SCOPE='four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561-acts-6-7-9-14-owner-authored-legacy-draft-24375'
+ACTS_NEXT_SCOPE='four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561-acts-6-7-9-14-owner-authored-legacy-draft-24375-acts-16-18-owner-authored-legacy-draft-8603'
+OWNER_SCOPE_BOOKS[ACTS_NEXT_SCOPE]=OWNER_SCOPE_BOOKS[ACTS_EXTENDED_SCOPE]
+ACTS_NEXT_COUNTS={16: 3305, 17: 3020, 18: 2278}
+ACTS_NEXT_REFS={16: 40, 17: 34, 18: 28}
+ACTS_NEXT_GAPS=[('Acts.17.26', 'zh', 2, 4, 2)]
 ACTS_EXTENDED_COUNTS={6: 1203, 7: 4904, 9: 3544, 10: 3757, 11: 2334, 12: 2227, 13: 4266, 14: 2140}
 ACTS_EXTENDED_REFS={6: 15, 7: 60, 9: 43, 10: 48, 11: 30, 12: 25, 13: 52, 14: 28}
 ACTS_EXTENDED_GAPS=[('Acts.13.20', 'zh', 24, 28, 4), ('Acts.13.33', 'zh', 45, 46, 1), ('Acts.13.34', 'zh', 31, 34, 2), ('Acts.13.39', 'zh', 13, 15, 2), ('Acts.13.39', 'zh', 29, 31, 2), ('Acts.13.48', 'zh', 20, 22, 2), ('Acts.14.22', 'zh', 5, 7, 1)]
@@ -518,10 +523,12 @@ def owner_scope_books(scope):
 
 def owner_scope_check(scope,files,pin):
     books=owner_scope_books(scope)
-    extended=scope==ACTS_EXTENDED_SCOPE
+    next_phase=scope==ACTS_NEXT_SCOPE
+    extended=scope in (ACTS_EXTENDED_SCOPE,ACTS_NEXT_SCOPE)
     counts={bk:dict(enumerate(OWNER_CHAPTER_COUNTS[bk],1)) for bk in books}
     chapter_refs={bk:dict(enumerate(OWNER_CHAPTER_REFS[bk],1)) for bk in books}
     if extended:counts["Acts"].update(ACTS_EXTENDED_COUNTS);chapter_refs["Acts"].update(ACTS_EXTENDED_REFS)
+    if next_phase:counts["Acts"].update(ACTS_NEXT_COUNTS);chapter_refs["Acts"].update(ACTS_NEXT_REFS)
     want={f"{bk}.{ch}" for bk in books for ch in counts[bk]}
     expected_paths={f"public-study-data/{r.replace('.','-')}.json" for r in want}
     require({k for k in files if k.startswith("public-study-data/")}==expected_paths,"Owner chapter asset inventory mismatch")
@@ -541,12 +548,12 @@ def owner_scope_check(scope,files,pin):
     m=json.loads(pm.strip()[len(pref):-2])
     require(set(m["chapters"])==want and m["originalPublishedContextualRows"]==1396 and m["originalOSHBComponents"]==1020,"Owner manifest scope mismatch")
     require(m["count"]==sum(sum(counts[bk].values()) for bk in books),"Owner manifest total mismatch")
-    require(m["positionHOLD"]==821 and m["uncoveredRanges"]==(3102 if extended else 3095 if "Acts" in books else 3091 if "3John" in books else 3090 if "Luke" in books else 3089) and m["uncoveredCodepoints"]==(14140 if extended else 14126 if "Acts" in books else 14108 if "3John" in books else 14104 if "Luke" in books else 14099),"Owner manifest HOLD mismatch")
+    require(m["positionHOLD"]==821 and m["uncoveredRanges"]==(3103 if next_phase else 3102 if extended else 3095 if "Acts" in books else 3091 if "3John" in books else 3090 if "Luke" in books else 3089) and m["uncoveredCodepoints"]==(14142 if next_phase else 14140 if extended else 14126 if "Acts" in books else 14108 if "3John" in books else 14104 if "Luke" in books else 14099),"Owner manifest HOLD mismatch")
     if "Luke" in books:
         expected_books={"Mark":{"count":46144,"chapters":16,"positionHOLD":821,"uncoveredRanges":3089,"uncoveredCodepoints":14099},"Luke":{"count":87980,"chapters":24,"positionHOLD":0,"uncoveredRanges":1,"uncoveredCodepoints":5}}
         if "John" in books:expected_books["John"]={"count":68684,"chapters":21,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0}
         if "Phlm" in books:expected_books.update({"Phlm":{"count":1629,"chapters":1,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0},"2John":{"count":1103,"chapters":1,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0},"3John":{"count":1095,"chapters":1,"positionHOLD":0,"uncoveredRanges":1,"uncoveredCodepoints":4}})
-        if "Acts" in books:expected_books["Acts"]={"count":38936,"chapters":13,"positionHOLD":0,"uncoveredRanges":11,"uncoveredCodepoints":32} if extended else {"count":14561,"chapters":5,"positionHOLD":0,"uncoveredRanges":4,"uncoveredCodepoints":18}
+        if "Acts" in books:expected_books["Acts"]={"count":47539,"chapters":16,"positionHOLD":0,"uncoveredRanges":12,"uncoveredCodepoints":34} if next_phase else {"count":38936,"chapters":13,"positionHOLD":0,"uncoveredRanges":11,"uncoveredCodepoints":32} if extended else {"count":14561,"chapters":5,"positionHOLD":0,"uncoveredRanges":4,"uncoveredCodepoints":18}
         require(m.get("books")==expected_books,"Owner book manifest mismatch")
     for name in ("public-study-loader.js","reading.js"):get(name)
     results={};ed={"zh":"recovery-zh","en":"recovery-en","de":"elb1905","ko":"recovery-ko"}
@@ -556,7 +563,7 @@ def owner_scope_check(scope,files,pin):
             ref0=f"{bk}.{ch}";name=f"public-study-data/{bk}-{ch}.json";f=files[name];entry=m["chapters"][ref0]
             kind="conditional-unique-derived-offset" if bk=="Mark" and ch<=12 else "stored-original-offset"
             require(set(entry)=={"path","bytes","sha256","count","sourceKind","positionHOLD","uncoveredRanges","uncoveredCodepoints","refs"} and entry["path"]==name and entry["bytes"]==f["bytes"] and entry["sha256"]==f["sha256"] and entry["count"]==expected_count and entry["sourceKind"]==kind and entry["refs"]==chapter_refs[bk][ch],"Owner manifest asset pin or count mismatch")
-            if bk!="Mark":require(entry["positionHOLD"]==0 and entry["uncoveredRanges"]==(6 if extended and bk=="Acts" and ch==13 else 1 if extended and bk=="Acts" and ch==14 else 4 if bk=="Acts" and ch==3 else 1 if (bk=="Luke" and ch==17) or bk=="3John" else 0) and entry["uncoveredCodepoints"]==(13 if extended and bk=="Acts" and ch==13 else 1 if extended and bk=="Acts" and ch==14 else 18 if bk=="Acts" and ch==3 else 5 if bk=="Luke" and ch==17 else 4 if bk=="3John" else 0),"Owner chapter HOLD mismatch")
+            if bk!="Mark":require(entry["positionHOLD"]==0 and entry["uncoveredRanges"]==(1 if next_phase and bk=="Acts" and ch==17 else 6 if extended and bk=="Acts" and ch==13 else 1 if extended and bk=="Acts" and ch==14 else 4 if bk=="Acts" and ch==3 else 1 if (bk=="Luke" and ch==17) or bk=="3John" else 0) and entry["uncoveredCodepoints"]==(2 if next_phase and bk=="Acts" and ch==17 else 13 if extended and bk=="Acts" and ch==13 else 1 if extended and bk=="Acts" and ch==14 else 18 if bk=="Acts" and ch==3 else 5 if bk=="Luke" and ch==17 else 4 if bk=="3John" else 0),"Owner chapter HOLD mismatch")
             x=json.loads(get(name));require(set(x)=={"schema","chapter","sourceKind","verses"} and x["schema"]=="owner-authored-public-chapter-v1" and x["chapter"]==ref0 and x["sourceKind"]==kind and len(x["verses"])==entry["refs"],"Owner chapter schema mismatch")
             n=0
             for ref,groups in x["verses"].items():
@@ -573,7 +580,7 @@ def owner_scope_check(scope,files,pin):
                                 acts_holds_seen.add((vr,ll,st,en))
 
                     if extended and bk=="Acts":
-                        for vr,ll,st,en,_ln in ACTS_EXTENDED_GAPS:
+                        for vr,ll,st,en,_ln in ACTS_EXTENDED_GAPS+(ACTS_NEXT_GAPS if next_phase else []):
                             if ref==vr and lang==ll:
                                 require(any(a==st and b==en for a,b in zip([0]+[s[1] for s in g["spans"]],[s[0] for s in g["spans"]]+[g["lengthUTF16"]])),"Acts extended marker HOLD changed")
                                 acts_holds_seen.add((vr,ll,st,en))
@@ -585,7 +592,7 @@ def owner_scope_check(scope,files,pin):
             observed+=n;refs+=len(x["verses"])
         require(observed==sum(counts[bk].values()) and refs==sum(chapter_refs[bk].values()),"Owner book totals mismatch")
         if bk in ("Luke","3John"):require(gap_seen,"Known German HOLD missing")
-        if bk=="Acts":require(len(acts_holds_seen)==(11 if extended else 4),"Acts marker HOLD missing")
+        if bk=="Acts":require(len(acts_holds_seen)==(12 if next_phase else 11 if extended else 4),"Acts marker HOLD missing")
         results["ownerAuthored"+bk+"Scope"]={"chapters":len(counts[bk]),"rows":observed,"refs":refs,"humanSemanticReview":"pending"}
     return results
 
