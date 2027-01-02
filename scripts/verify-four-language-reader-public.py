@@ -524,6 +524,26 @@ def postdeploy_preflight():
     for name in paths:
         r=files[name];values[name]=pinned_bytes("reader/"+name,r["bytes"],r["sha256"])
     result=check_reports(live,values.pop("index.html"),values.pop("inline-translation-gen1.js"),values)
+    if manifest.get("scope", "").endswith("-mark-owner-authored-legacy-draft-46144"):
+        observed=0
+        for ch in range(1,17):
+            name=f"public-study-data/Mark-{ch}.json";r=files[name]
+            x=json.loads(pinned_bytes("reader/"+name,r["bytes"],r["sha256"]))
+            require(set(x)=={"schema","chapter","sourceKind","verses"} and x["schema"]=="owner-authored-public-chapter-v1" and x["chapter"]==f"Mark.{ch}","Owner chapter schema mismatch")
+            require(x["sourceKind"]==("conditional-unique-derived-offset" if ch<=12 else "stored-original-offset"),"Owner source-kind mismatch")
+            for ref,groups in x["verses"].items():
+                require(ref.startswith(f"Mark.{ch}.") and ref.split(".")[-1].isdigit(),"Owner ref mismatch")
+                for lang,g in groups.items():
+                    require(lang in ("zh","en","de","ko") and set(g)=={"edition","textSHA256","lengthUTF16","spans"} and re.fullmatch(r"[0-9a-f]{64}",g["textSHA256"]) and type(g["lengthUTF16"]) is int,"Owner group mismatch")
+                    last=0
+                    for row in g["spans"]:
+                        require(type(row) is list and len(row)==3 and type(row[0]) is int and type(row[1]) is int and last<=row[0]<row[1]<=g["lengthUTF16"] and isinstance(row[2],str) and row[2].strip(),"Owner public span invalid")
+                        observed+=1;last=row[1]
+        for name in ("public-study-manifest.js","public-study-loader.js","reading.js"):
+            r=files[name];pinned_bytes("reader/"+name,r["bytes"],r["sha256"])
+        require(observed==46144,"Owner published scope mismatch")
+        result["ownerAuthoredMarkScope"]={"chapters":16,"rows":observed,"humanSemanticReview":"pending","publicSharedReaderPinsVerified":19}
+
     result.update({"expectedGitSHA":os.environ.get("QA_EXPECTED_SHA","unspecified"),
                    "sourceManifestSHA256":digest((ROOT/"reader-release/manifest.json").read_bytes()),
                    "liveFilePinsVerified":7,"corpusManifestPinsVerified":4,
