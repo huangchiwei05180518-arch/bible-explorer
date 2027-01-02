@@ -24,9 +24,9 @@ def snapshot(root):
 
 require(ROOT.is_dir() and not TARGET.exists(), 'Reader path already exists or baseline is missing')
 manifest_bytes = (RELEASE/'manifest.json').read_bytes()
-require(sha(manifest_bytes) == 'e7a20a0cf261201f7bd05dca18cf306416d1b71ae09e46ab5ac4c39ab92e1171', 'Fixed release manifest SHA mismatch')
+require(sha(manifest_bytes) == '76cdd93b6e8361b8f692a79b56498dcc75ee1d23111a2d250782f78b859b60c6', 'Fixed release manifest SHA mismatch')
 manifest = json.loads(manifest_bytes)
-require(manifest['scope'] == 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827', 'Unexpected release scope')
+require(manifest['scope'] == 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561', 'Unexpected release scope')
 require(len(manifest['parts']) == len({p['path'] for p in manifest['parts']}), 'Duplicate part path')
 expected_parts = {'manifest.json'} | {p['path'] for p in manifest['parts']}
 require(set(snapshot(RELEASE)) == expected_parts, 'Unlisted or missing release source file')
