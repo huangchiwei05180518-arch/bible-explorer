@@ -561,6 +561,11 @@ COR_FIRST_SCOPE='four-language-reading-search-anonymous-local-genesis-1-2-1020-s
 OWNER_SCOPE_BOOKS[COR_FIRST_SCOPE]=OWNER_SCOPE_BOOKS[ROM_FIFTH_SCOPE]+("1Cor",)
 OWNER_CHAPTER_COUNTS["1Cor"]=[2228, 1348, 1707]
 OWNER_CHAPTER_REFS["1Cor"]=[31, 16, 23]
+COR_SECOND_SCOPE=COR_FIRST_SCOPE+"-1cor-4-6-owner-authored-legacy-draft-4528"
+OWNER_SCOPE_BOOKS[COR_SECOND_SCOPE]=OWNER_SCOPE_BOOKS[COR_FIRST_SCOPE]
+COR_SECOND_COUNTS={4:1761,5:1128,6:1639}
+COR_SECOND_REFS={4:21,5:13,6:20}
+COR_SECOND_GAPS=[("1Cor.6.9","de",148,161,10),("1Cor.6.9","de",165,182,14)]
 
 def owner_scope_books(scope):
     require(scope in OWNER_SCOPE_BOOKS,"Unknown Reader scope")
@@ -568,18 +573,19 @@ def owner_scope_books(scope):
 
 def owner_scope_check(scope,files,pin):
     books=owner_scope_books(scope)
-    cor_phase=scope==COR_FIRST_SCOPE
-    rom_fifth=scope in (ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    rom_fourth=scope in (ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    rom_third=scope in (ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    rom_second=scope in (ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    rom_phase=scope in (ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    sixth_phase=scope in (ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    fifth_phase=scope in (ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    fourth_phase=scope in (ACTS_FOURTH_SCOPE,ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    third_phase=scope in (ACTS_THIRD_SCOPE,ACTS_FOURTH_SCOPE,ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    next_phase=scope in (ACTS_NEXT_SCOPE,ACTS_THIRD_SCOPE,ACTS_FOURTH_SCOPE,ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
-    extended=scope in (ACTS_EXTENDED_SCOPE,ACTS_NEXT_SCOPE,ACTS_THIRD_SCOPE,ACTS_FOURTH_SCOPE,ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE)
+    cor_second=scope==COR_SECOND_SCOPE
+    cor_phase=scope in (COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    rom_fifth=scope in (ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    rom_fourth=scope in (ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    rom_third=scope in (ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    rom_second=scope in (ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    rom_phase=scope in (ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    sixth_phase=scope in (ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    fifth_phase=scope in (ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    fourth_phase=scope in (ACTS_FOURTH_SCOPE,ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    third_phase=scope in (ACTS_THIRD_SCOPE,ACTS_FOURTH_SCOPE,ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    next_phase=scope in (ACTS_NEXT_SCOPE,ACTS_THIRD_SCOPE,ACTS_FOURTH_SCOPE,ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
+    extended=scope in (ACTS_EXTENDED_SCOPE,ACTS_NEXT_SCOPE,ACTS_THIRD_SCOPE,ACTS_FOURTH_SCOPE,ACTS_FIFTH_SCOPE,ACTS_SIXTH_SCOPE,ROM_FIRST_SCOPE,ROM_SECOND_SCOPE,ROM_THIRD_SCOPE,ROM_FOURTH_SCOPE,ROM_FIFTH_SCOPE,COR_FIRST_SCOPE,COR_SECOND_SCOPE)
     counts={bk:dict(enumerate(OWNER_CHAPTER_COUNTS[bk],1)) for bk in books}
     chapter_refs={bk:dict(enumerate(OWNER_CHAPTER_REFS[bk],1)) for bk in books}
     if extended:counts["Acts"].update(ACTS_EXTENDED_COUNTS);chapter_refs["Acts"].update(ACTS_EXTENDED_REFS)
@@ -592,6 +598,7 @@ def owner_scope_check(scope,files,pin):
     if rom_third:counts["Rom"].update(ROM_THIRD_COUNTS);chapter_refs["Rom"].update(ROM_THIRD_REFS)
     if rom_fourth:counts["Rom"].update(ROM_FOURTH_COUNTS);chapter_refs["Rom"].update(ROM_FOURTH_REFS)
     if rom_fifth:counts["Rom"].update(ROM_FIFTH_COUNTS);chapter_refs["Rom"].update(ROM_FIFTH_REFS)
+    if cor_second:counts["1Cor"].update(COR_SECOND_COUNTS);chapter_refs["1Cor"].update(COR_SECOND_REFS)
     want={f"{bk}.{ch}" for bk in books for ch in counts[bk]}
     expected_paths={f"public-study-data/{r.replace('.','-')}.json" for r in want}
     require({k for k in files if k.startswith("public-study-data/")}==expected_paths,"Owner chapter asset inventory mismatch")
@@ -611,24 +618,25 @@ def owner_scope_check(scope,files,pin):
     m=json.loads(pm.strip()[len(pref):-2])
     require(set(m["chapters"])==want and m["originalPublishedContextualRows"]==1396 and m["originalOSHBComponents"]==1020,"Owner manifest scope mismatch")
     require(m["count"]==sum(sum(counts[bk].values()) for bk in books),"Owner manifest total mismatch")
-    require(m["positionHOLD"]==821 and m["uncoveredRanges"]==(3106 if rom_phase else 3105 if fifth_phase else 3103 if next_phase else 3102 if extended else 3095 if "Acts" in books else 3091 if "3John" in books else 3090 if "Luke" in books else 3089) and m["uncoveredCodepoints"]==(14155 if rom_phase else 14145 if fifth_phase else 14142 if next_phase else 14140 if extended else 14126 if "Acts" in books else 14108 if "3John" in books else 14104 if "Luke" in books else 14099),"Owner manifest HOLD mismatch")
+    require(m["positionHOLD"]==821 and m["uncoveredRanges"]==(3108 if cor_second else 3106 if rom_phase else 3105 if fifth_phase else 3103 if next_phase else 3102 if extended else 3095 if "Acts" in books else 3091 if "3John" in books else 3090 if "Luke" in books else 3089) and m["uncoveredCodepoints"]==(14179 if cor_second else 14155 if rom_phase else 14145 if fifth_phase else 14142 if next_phase else 14140 if extended else 14126 if "Acts" in books else 14108 if "3John" in books else 14104 if "Luke" in books else 14099),"Owner manifest HOLD mismatch")
     if "Luke" in books:
         expected_books={"Mark":{"count":46144,"chapters":16,"positionHOLD":821,"uncoveredRanges":3089,"uncoveredCodepoints":14099},"Luke":{"count":87980,"chapters":24,"positionHOLD":0,"uncoveredRanges":1,"uncoveredCodepoints":5}}
         if "John" in books:expected_books["John"]={"count":68684,"chapters":21,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0}
         if "Phlm" in books:expected_books.update({"Phlm":{"count":1629,"chapters":1,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0},"2John":{"count":1103,"chapters":1,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0},"3John":{"count":1095,"chapters":1,"positionHOLD":0,"uncoveredRanges":1,"uncoveredCodepoints":4}})
         if "Acts" in books:expected_books["Acts"]={"count":77435,"chapters":26,"positionHOLD":0,"uncoveredRanges":14,"uncoveredCodepoints":37} if sixth_phase else {"count":74642,"chapters":25,"positionHOLD":0,"uncoveredRanges":14,"uncoveredCodepoints":37} if fifth_phase else {"count":65742,"chapters":22,"positionHOLD":0,"uncoveredRanges":12,"uncoveredCodepoints":34} if fourth_phase else {"count":57696,"chapters":19,"positionHOLD":0,"uncoveredRanges":12,"uncoveredCodepoints":34} if third_phase else {"count":47539,"chapters":16,"positionHOLD":0,"uncoveredRanges":12,"uncoveredCodepoints":34} if next_phase else {"count":38936,"chapters":13,"positionHOLD":0,"uncoveredRanges":11,"uncoveredCodepoints":32} if extended else {"count":14561,"chapters":5,"positionHOLD":0,"uncoveredRanges":4,"uncoveredCodepoints":18}
         if rom_phase:expected_books["Rom"]={"count":31942 if rom_fifth else 26291 if rom_fourth else 20366 if rom_third else 12413 if rom_second else 6733,"chapters":15 if rom_fifth else 12 if rom_fourth else 9 if rom_third else 6 if rom_second else 3,"positionHOLD":0,"uncoveredRanges":1,"uncoveredCodepoints":10}
-        if cor_phase:expected_books["1Cor"]={"count":5283,"chapters":3,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0}
+        if cor_second:expected_books["1Cor"]={"count":9811,"chapters":6,"positionHOLD":0,"uncoveredRanges":2,"uncoveredCodepoints":24}
+        elif cor_phase:expected_books["1Cor"]={"count":5283,"chapters":3,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0}
         require(m.get("books")==expected_books,"Owner book manifest mismatch")
     for name in ("public-study-loader.js","reading.js"):get(name)
     results={};ed={"zh":"recovery-zh","en":"recovery-en","de":"elb1905","ko":"recovery-ko"}
     for bk in books:
-        observed=refs=0;gap_seen=False;acts_holds_seen=set()
+        observed=refs=0;gap_seen=False;acts_holds_seen=set();cor_holds_seen=set()
         for ch,expected_count in counts[bk].items():
             ref0=f"{bk}.{ch}";name=f"public-study-data/{bk}-{ch}.json";f=files[name];entry=m["chapters"][ref0]
             kind="conditional-unique-derived-offset" if bk=="Mark" and ch<=12 else "stored-original-offset"
             require(set(entry)=={"path","bytes","sha256","count","sourceKind","positionHOLD","uncoveredRanges","uncoveredCodepoints","refs"} and entry["path"]==name and entry["bytes"]==f["bytes"] and entry["sha256"]==f["sha256"] and entry["count"]==expected_count and entry["sourceKind"]==kind and entry["refs"]==chapter_refs[bk][ch],"Owner manifest asset pin or count mismatch")
-            if bk!="Mark":require(entry["positionHOLD"]==0 and entry["uncoveredRanges"]==(1 if rom_phase and bk=="Rom" and ch==1 else 2 if fifth_phase and bk=="Acts" and ch==26 else 1 if next_phase and bk=="Acts" and ch==17 else 6 if extended and bk=="Acts" and ch==13 else 1 if extended and bk=="Acts" and ch==14 else 4 if bk=="Acts" and ch==3 else 1 if (bk=="Luke" and ch==17) or bk=="3John" else 0) and entry["uncoveredCodepoints"]==(10 if rom_phase and bk=="Rom" and ch==1 else 3 if fifth_phase and bk=="Acts" and ch==26 else 2 if next_phase and bk=="Acts" and ch==17 else 13 if extended and bk=="Acts" and ch==13 else 1 if extended and bk=="Acts" and ch==14 else 18 if bk=="Acts" and ch==3 else 5 if bk=="Luke" and ch==17 else 4 if bk=="3John" else 0),"Owner chapter HOLD mismatch")
+            if bk!="Mark":require(entry["positionHOLD"]==0 and entry["uncoveredRanges"]==(2 if cor_second and bk=="1Cor" and ch==6 else 1 if rom_phase and bk=="Rom" and ch==1 else 2 if fifth_phase and bk=="Acts" and ch==26 else 1 if next_phase and bk=="Acts" and ch==17 else 6 if extended and bk=="Acts" and ch==13 else 1 if extended and bk=="Acts" and ch==14 else 4 if bk=="Acts" and ch==3 else 1 if (bk=="Luke" and ch==17) or bk=="3John" else 0) and entry["uncoveredCodepoints"]==(24 if cor_second and bk=="1Cor" and ch==6 else 10 if rom_phase and bk=="Rom" and ch==1 else 3 if fifth_phase and bk=="Acts" and ch==26 else 2 if next_phase and bk=="Acts" and ch==17 else 13 if extended and bk=="Acts" and ch==13 else 1 if extended and bk=="Acts" and ch==14 else 18 if bk=="Acts" and ch==3 else 5 if bk=="Luke" and ch==17 else 4 if bk=="3John" else 0),"Owner chapter HOLD mismatch")
             x=json.loads(get(name));require(set(x)=={"schema","chapter","sourceKind","verses"} and x["schema"]=="owner-authored-public-chapter-v1" and x["chapter"]==ref0 and x["sourceKind"]==kind and len(x["verses"])==entry["refs"],"Owner chapter schema mismatch")
             n=0
             for ref,groups in x["verses"].items():
@@ -650,6 +658,11 @@ def owner_scope_check(scope,files,pin):
                             if ref==vr and lang==ll:
                                 require(any(a==st and b==en for a,b in zip([0]+[s[1] for s in g["spans"]],[s[0] for s in g["spans"]]+[g["lengthUTF16"]])),"Acts extended marker HOLD changed")
                                 acts_holds_seen.add((vr,ll,st,en))
+                    if cor_second and bk=="1Cor":
+                        for vr,ll,st,en,_ln in COR_SECOND_GAPS:
+                            if ref==vr and lang==ll:
+                                require(any(a==st and b==en for a,b in zip([0]+[s[1] for s in g["spans"]],[s[0] for s in g["spans"]]+[g["lengthUTF16"]])),"1Cor marker HOLD changed")
+                                cor_holds_seen.add((vr,ll,st,en))
                     last=0
                     for row in g["spans"]:
                         require(type(row) is list and len(row)==3 and type(row[0]) is int and type(row[1]) is int and last<=row[0]<row[1]<=g["lengthUTF16"] and isinstance(row[2],str) and row[2].strip() and len(row[2])<=2000,"Owner public span invalid")
@@ -659,6 +672,7 @@ def owner_scope_check(scope,files,pin):
         require(observed==sum(counts[bk].values()) and refs==sum(chapter_refs[bk].values()),"Owner book totals mismatch")
         if bk in ("Luke","3John","Rom"):require(gap_seen,"Known German HOLD missing")
         if bk=="Acts":require(len(acts_holds_seen)==(14 if fifth_phase else 12 if next_phase else 11 if extended else 4),"Acts marker HOLD missing")
+        if bk=="1Cor" and cor_second:require(len(cor_holds_seen)==2,"1Cor marker HOLD missing")
         results["ownerAuthored"+bk+"Scope"]={"chapters":len(counts[bk]),"rows":observed,"refs":refs,"humanSemanticReview":"pending"}
     return results
 
