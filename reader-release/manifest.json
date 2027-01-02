@@ -1,7 +1,7 @@
 {
-  "scope": "four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144",
-  "archiveBytes": 6294208,
-  "archiveSHA256": "794950230157776b29fc14d782523e021677104e0736aee07fb08da18987873e",
+  "scope": "four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980",
+  "archiveBytes": 7431257,
+  "archiveSHA256": "51f18158f34b7938ede2fd7a64ec472a02723346bf9ebf589a0c5ad823e6f57a",
   "parts": [
     {
       "path": "part-0001.bin",
@@ -71,17 +71,32 @@
     {
       "path": "part-0014.bin",
       "bytes": 400000,
-      "sha256": "2d6829796995ff0406016467434e6d0cf024437d619772799c7b4ecb48bc01a6"
+      "sha256": "0ba665c695949cc4a43a08e1a53d762b6705e9a0e592b6ec3d4a99cff1c30a02"
     },
     {
       "path": "part-0015.bin",
       "bytes": 400000,
-      "sha256": "a118e1a116d7834cedc212465376b310794695ce8df21fd77c0a46a0f2f4c6c9"
+      "sha256": "1444778447b3243d77971dd1e633011bcb54108651a9c73f1f6d12df4694987a"
     },
     {
       "path": "part-0016.bin",
-      "bytes": 294208,
-      "sha256": "5785c602191acf29b2dc0ccd4f1dd744750b3643821c8a1551457eeb64c3aa2d"
+      "bytes": 400000,
+      "sha256": "f4029d74e8ea605c5ed3e72d3b74735a30f4bc15b7a9ac05eb58344eeab3ec71"
+    },
+    {
+      "path": "part-0017.bin",
+      "bytes": 400000,
+      "sha256": "2f7edd9847da103ee8154899c569cd25790de313a6e351423cd9ce6c404b1095"
+    },
+    {
+      "path": "part-0018.bin",
+      "bytes": 400000,
+      "sha256": "cf5f097a277bfd52d60e158fbeb992fc733f38dddf15306d45389420fd956bd8"
+    },
+    {
+      "path": "part-0019.bin",
+      "bytes": 231257,
+      "sha256": "0fbd37fea8c2869111b3b872b3d9754e5d0cf7c021abc7b133451a37367af782"
     }
   ],
   "files": [
@@ -112,8 +127,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 14654,
-      "sha256": "c9b6b6955704511b9ea3d37d4171b7370ddb2129bcefce97d43027e495572ad9"
+      "bytes": 15044,
+      "sha256": "b52793357124cf354a4d0967d0a89851b78045aa245346ba7840ce121c70e7bb"
     },
     {
       "path": "inline-original-gen1.js",
@@ -147,8 +162,8 @@
     },
     {
       "path": "reading.js",
-      "bytes": 18665,
-      "sha256": "99021adc4531bd23f8ceff27046a16c73dee10663e931abec94b8b1a98a1040b"
+      "bytes": 18823,
+      "sha256": "3eea4ee2fe537a8dedcd74213a1941e86e728a3d9eb6d9ec9bde8570b6670ccf"
     },
     {
       "path": "search-worker.js",
@@ -184,6 +199,41 @@
       "path": "public-study-data/Mark-1.json",
       "bytes": 157781,
       "sha256": "839ed8c423b56e7570e436d9d523e12ace2ef2965377e8543362fd870e0989b3"
+    },
+    {
+      "path": "public-study-data/Mark-10.json",
+      "bytes": 173562,
+      "sha256": "90e904e82351b6bd87f1084c3e137589449f1bf809820b37c92ee6ecea0220a6"
+    },
+    {
+      "path": "public-study-data/Mark-11.json",
+      "bytes": 113471,
+      "sha256": "9e6218f62f72629cbafa094e6c00f6dd7f6ba0c603fd79367baf35dbbb821653"
+    },
+    {
+      "path": "public-study-data/Mark-12.json",
+      "bytes": 147312,
+      "sha256": "261e3475f3ef9542c89fe9706e7da47ec96ed43e8890df38d1b2c19964312eff"
+    },
+    {
+      "path": "public-study-data/Mark-13.json",
+      "bytes": 87324,
+      "sha256": "36c2de5af82fdc38fba8ee84e2f5983285bb3ede6986d48dc50861e030513102"
+    },
+    {
+      "path": "public-study-data/Mark-14.json",
+      "bytes": 172229,
+      "sha256": "8b75e0559b82443d8ab52f51014a19677aa183bc0705677dff629e324863cc59"
+    },
+    {
+      "path": "public-study-data/Mark-15.json",
+      "bytes": 102772,
+      "sha256": "beaf0cdfda343c37238281292e5fb517b9ecb8a1ce8f1acdc09039239c856184"
+    },
+    {
+      "path": "public-study-data/Mark-16.json",
+      "bytes": 52058,
+      "sha256": "b94aeddb9adc7b75a6fbd5b9f67ec786205f872493ae9bfcee088eb7bfd618f8"
     },
     {
       "path": "public-study-data/Mark-2.json",
@@ -226,49 +276,134 @@
       "sha256": "a11a8e73e15141a264a184a31860e8654d12719a60d2be4631bcdb8219faa4fd"
     },
     {
-      "path": "public-study-data/Mark-10.json",
-      "bytes": 173562,
-      "sha256": "90e904e82351b6bd87f1084c3e137589449f1bf809820b37c92ee6ecea0220a6"
-    },
-    {
-      "path": "public-study-data/Mark-11.json",
-      "bytes": 113471,
-      "sha256": "9e6218f62f72629cbafa094e6c00f6dd7f6ba0c603fd79367baf35dbbb821653"
-    },
-    {
-      "path": "public-study-data/Mark-12.json",
-      "bytes": 147312,
-      "sha256": "261e3475f3ef9542c89fe9706e7da47ec96ed43e8890df38d1b2c19964312eff"
-    },
-    {
-      "path": "public-study-data/Mark-13.json",
-      "bytes": 87324,
-      "sha256": "36c2de5af82fdc38fba8ee84e2f5983285bb3ede6986d48dc50861e030513102"
-    },
-    {
-      "path": "public-study-data/Mark-14.json",
-      "bytes": 172229,
-      "sha256": "8b75e0559b82443d8ab52f51014a19677aa183bc0705677dff629e324863cc59"
-    },
-    {
-      "path": "public-study-data/Mark-15.json",
-      "bytes": 102772,
-      "sha256": "beaf0cdfda343c37238281292e5fb517b9ecb8a1ce8f1acdc09039239c856184"
-    },
-    {
-      "path": "public-study-data/Mark-16.json",
-      "bytes": 52058,
-      "sha256": "b94aeddb9adc7b75a6fbd5b9f67ec786205f872493ae9bfcee088eb7bfd618f8"
+      "path": "public-study-loader.js",
+      "bytes": 4908,
+      "sha256": "ec257d52ae11a46cd511a9801971bf2ff2976f1d0cf47e5bddecb2d0bd83e9cc"
     },
     {
       "path": "public-study-manifest.js",
-      "bytes": 4877,
-      "sha256": "8a73e13e0b18ec0f064759b7e72535108b2ccf52a63a9ba88aecd29c9b9d2722"
+      "bytes": 11434,
+      "sha256": "6655a1a3a0ea0b646345811cb509416c813f4f1d87c15592f4de9e8e57c3661c"
     },
     {
-      "path": "public-study-loader.js",
-      "bytes": 4719,
-      "sha256": "4a74d2ef22c41b4c7aed7a111e6b2b2a407701c46f4d441d464095248c873737"
+      "path": "public-study-data/Luke-1.json",
+      "bytes": 188103,
+      "sha256": "dc88666f7c382917e9a183463ebddb7cc128a7d55e679345c78de30bc6c3c2d1"
+    },
+    {
+      "path": "public-study-data/Luke-2.json",
+      "bytes": 131324,
+      "sha256": "dd834b843b6caf5b612d9f802d8529b451ce20000eee3ea8e0d0f0d0895ee549"
+    },
+    {
+      "path": "public-study-data/Luke-3.json",
+      "bytes": 116349,
+      "sha256": "c9cc5c550deaa40a0b8581daa3f09516e8f2c99479eb1b3ea01157e5bbc469df"
+    },
+    {
+      "path": "public-study-data/Luke-4.json",
+      "bytes": 151080,
+      "sha256": "4ce1a06a2786476fc2eeaf66ac6439750cbf7f7b99c3b8ecf8364b5394c5f702"
+    },
+    {
+      "path": "public-study-data/Luke-5.json",
+      "bytes": 136505,
+      "sha256": "3ffd2adbd6420f6e68fe61c43e1cb5eca8399d90f80043f95a1423462740d26d"
+    },
+    {
+      "path": "public-study-data/Luke-6.json",
+      "bytes": 160517,
+      "sha256": "a00946795abaacebae35d0f62bd5a6b517a861bf725afb6128a0f097356f328d"
+    },
+    {
+      "path": "public-study-data/Luke-7.json",
+      "bytes": 167459,
+      "sha256": "fa9b798d32b564de23c7ee1b82c946eb65d0ae189c2b1b377f29b474fb745330"
+    },
+    {
+      "path": "public-study-data/Luke-8.json",
+      "bytes": 194360,
+      "sha256": "545829ebd342333065ec0d02092765be16b42de1c46a81fd2fb95a55d74296e3"
+    },
+    {
+      "path": "public-study-data/Luke-9.json",
+      "bytes": 206168,
+      "sha256": "c54d3f625a03d14b2c6ce933839af10e1c800f54c598bb31e52230b674281a24"
+    },
+    {
+      "path": "public-study-data/Luke-10.json",
+      "bytes": 139295,
+      "sha256": "fd37ee709f608a8dd3cc6b945cc2bd7620d9a4fc2f6cf6aa57d12e9132785b85"
+    },
+    {
+      "path": "public-study-data/Luke-11.json",
+      "bytes": 178800,
+      "sha256": "1e2935b0867a5ea173941419a827bf26c98f7dafe77ab04510716a085b56bcf9"
+    },
+    {
+      "path": "public-study-data/Luke-12.json",
+      "bytes": 190347,
+      "sha256": "fed88173391e2fc5b72c768e2627251bb0d1df4e236b8fd01546a0529089a5bd"
+    },
+    {
+      "path": "public-study-data/Luke-13.json",
+      "bytes": 115659,
+      "sha256": "7015c749db449a1f0f421f5a94b945a335d49a3dbf0663ccc55645e85dce21a1"
+    },
+    {
+      "path": "public-study-data/Luke-14.json",
+      "bytes": 112548,
+      "sha256": "4c5df3dacc6a6e5a17da541174d949395d738435a1d7b3f01dacdcc4feb4ae60"
+    },
+    {
+      "path": "public-study-data/Luke-15.json",
+      "bytes": 98952,
+      "sha256": "713e7bee6b189069614b84b8ec2a2f4a6d3b6a7fb296f46d7e1dc888d6d346b7"
+    },
+    {
+      "path": "public-study-data/Luke-16.json",
+      "bytes": 104171,
+      "sha256": "a6304e732ca2a70a51911cb9e1aa4f437c892463565c3fbff29a78afddc3c4bc"
+    },
+    {
+      "path": "public-study-data/Luke-17.json",
+      "bytes": 109085,
+      "sha256": "edc19f2da6bfd374187ff68d965aa0254a5f7c2da96552550e837850c3660063"
+    },
+    {
+      "path": "public-study-data/Luke-18.json",
+      "bytes": 126192,
+      "sha256": "25e14038f1f7e873c3cc3f228536f4c9e5393e98e5cfc5e6e4bba384f55f636a"
+    },
+    {
+      "path": "public-study-data/Luke-19.json",
+      "bytes": 143275,
+      "sha256": "44ca7f75b25e20f5abd5ce5c4af0d3cb81bec34584e450e2dbbf75f6dbfcd79a"
+    },
+    {
+      "path": "public-study-data/Luke-20.json",
+      "bytes": 139573,
+      "sha256": "5b294db5778b539b4e2e7f0554641f3315d44aafb01c10006d727a0720959587"
+    },
+    {
+      "path": "public-study-data/Luke-21.json",
+      "bytes": 110703,
+      "sha256": "9c36fa50ccd7fe943f11806190623fcb634803d975d9339eb2d935ecdc681fd6"
+    },
+    {
+      "path": "public-study-data/Luke-22.json",
+      "bytes": 202775,
+      "sha256": "6837d9d4375b8c5c18708686faadc2d1d5c02b3a7496b5e82315bf366f42d691"
+    },
+    {
+      "path": "public-study-data/Luke-23.json",
+      "bytes": 159203,
+      "sha256": "b2ff118dc5cec5ce6ae135550320c9f8cfb9224a2d0471726b2f8ca74d0d37ef"
+    },
+    {
+      "path": "public-study-data/Luke-24.json",
+      "bytes": 149248,
+      "sha256": "9f8686572d66635181e7bafcd4689ebd2611b16ce3b7580cb75313f69ea994ee"
     }
   ]
 }

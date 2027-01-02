@@ -524,7 +524,7 @@ def postdeploy_preflight():
     for name in paths:
         r=files[name];values[name]=pinned_bytes("reader/"+name,r["bytes"],r["sha256"])
     result=check_reports(live,values.pop("index.html"),values.pop("inline-translation-gen1.js"),values)
-    if manifest.get("scope", "").endswith("-mark-owner-authored-legacy-draft-46144"):
+    if manifest.get("scope", "") in ('four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144','four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980'):
         observed=0
         for ch in range(1,17):
             name=f"public-study-data/Mark-{ch}.json";r=files[name]
@@ -543,6 +543,24 @@ def postdeploy_preflight():
             r=files[name];pinned_bytes("reader/"+name,r["bytes"],r["sha256"])
         require(observed==46144,"Owner published scope mismatch")
         result["ownerAuthoredMarkScope"]={"chapters":16,"rows":observed,"humanSemanticReview":"pending","publicSharedReaderPinsVerified":19}
+    if manifest.get("scope", "").endswith("-luke-owner-authored-legacy-draft-87980"):
+        observed=0
+        for ch in range(1,25):
+            name=f"public-study-data/Luke-{ch}.json";r=files[name]
+            x=json.loads(pinned_bytes("reader/"+name,r["bytes"],r["sha256"]))
+            require(set(x)=={"schema","chapter","sourceKind","verses"} and x["schema"]=="owner-authored-public-chapter-v1" and x["chapter"]==f"Luke.{ch}" and x["sourceKind"]=="stored-original-offset","Luke owner chapter schema mismatch")
+            for ref,groups in x["verses"].items():
+                require(ref.startswith(f"Luke.{ch}.") and ref.split(".")[-1].isdigit(),"Luke owner ref mismatch")
+                for lang,g in groups.items():
+                    require(lang in ("zh","en","de","ko") and set(g)=={"edition","textSHA256","lengthUTF16","spans"} and re.fullmatch(r"[0-9a-f]{64}",g["textSHA256"]) and type(g["lengthUTF16"]) is int,"Luke owner group mismatch")
+                    if ref=="Luke.17.37" and lang=="de":require(g["spans"][0][0]==9,"Luke17 German uncovered range changed")
+                    last=0
+                    for row in g["spans"]:
+                        require(type(row) is list and len(row)==3 and type(row[0]) is int and type(row[1]) is int and last<=row[0]<row[1]<=g["lengthUTF16"] and isinstance(row[2],str) and row[2].strip(),"Luke owner public span invalid")
+                        observed+=1;last=row[1]
+        require(observed==87980,"Luke owner scope mismatch")
+        result["ownerAuthoredLukeScope"]={"chapters":24,"rows":observed,"humanSemanticReview":"pending","uncoveredRanges":1,"uncoveredCodepoints":5,"publicSharedReaderPinsVerified":24}
+
 
     result.update({"expectedGitSHA":os.environ.get("QA_EXPECTED_SHA","unspecified"),
                    "sourceManifestSHA256":digest((ROOT/"reader-release/manifest.json").read_bytes()),
