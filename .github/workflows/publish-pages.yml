@@ -7,13 +7,13 @@ on:
       - bible-pages-v179.zip
       - bible-site.zip
       - bible-site.sha256
-      - scripture-login-test.html
       - .github/workflows/publish-pages.yml
       - scripts/apply-pages-overlay.py
       - scripts/verify-ot-index-browser.py
       - 'pages-overlay/**'
       - 'reader-release/**'
       - scripts/publish-reader.py
+      - scripts/check-site.py
 permissions:
   contents: read
   pages: write
@@ -55,13 +55,10 @@ jobs:
         run: python3 scripts/apply-pages-overlay.py
       - name: Verify Old and New Testament directories at desktop and 390px
         run: python3 scripts/verify-ot-index-browser.py
-      - name: Add the approved standalone login test
-        run: |
-          test "$(git hash-object scripture-login-test.html)" = '66e5452538d69667a04a7cc49f405df9cad652bf'
-          test ! -e _site/scripture-login-test.html
-          install -m 0644 scripture-login-test.html _site/scripture-login-test.html
       - name: Add the isolated four-language reader release
         run: python3 scripts/publish-reader.py
+      - name: Block broken links, lost entry links and public test pages before upload
+        run: python3 scripts/check-site.py --root _site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

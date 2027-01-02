@@ -1,0 +1,60 @@
+name: Check site links
+# Read-only. Pull requests check a local build and never deploy;
+# after a successful publication the same script checks the public site.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - bible-site.zip
+      - bible-site.sha256
+      - 'pages-overlay/**'
+      - 'reader-release/**'
+      - 'scripts/**'
+      - '.github/workflows/**'
+  workflow_run:
+    workflows: ['Publish Bible Explorer']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prove each check can fail
+        run: python3 scripts/test_check_site.py
+      - name: Assemble the site without deploying and check it
+        run: python3 scripts/check-site.py --build --json site-links-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-links-candidate
+          path: site-links-report.json
+          if-no-files-found: warn
+  live:
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      - name: Check key pages, entry links, test-page exposure and internal links on the public site
+        run: python3 scripts/check-site.py --live --json site-links-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-links-live
+          path: site-links-report.json
+          if-no-files-found: warn
