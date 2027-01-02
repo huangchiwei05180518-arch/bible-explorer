@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import patch
 import contextlib, importlib.util, io, tempfile, threading, unittest
 
 spec = importlib.util.spec_from_file_location("check_site", Path(__file__).with_name("check-site.py"))
@@ -80,11 +81,14 @@ class CheckSite(unittest.TestCase):
             self.assertFails(needle)
 
     def test_known_issue_is_only_excused_for_its_pages(self):
-        bad = '<title>詩</title><script src="/song-hymn/numbered-web.js?v=1"></script>'
+        bad = '<title>詩</title><script src="/song-hymn/gone.js"></script>'
         self.write("song-hymn/graduation/01/index.html", bad)
-        self.assertEqual(self.local(), [])
-        self.write("camp.html", bad)
-        self.assertFails("numbered-web.js")
+        self.assertFails("gone.js")
+        known = {"https://huangchiwei05180518-arch.github.io/song-hymn/gone.js": "song-hymn/graduation/"}
+        with patch.object(cs, "KNOWN_BROKEN", known):
+            self.assertEqual(self.local(), [])
+            self.write("camp.html", bad)
+            self.assertFails("gone.js")
 
     def test_live_mode_over_http(self):
         outer = tempfile.TemporaryDirectory()

@@ -46,9 +46,8 @@ FORBIDDEN_PATHS = ("scripture-login-test.html", "scripture-login-test")
 FORBIDDEN_NAME = re.compile(r"(^|[-_./])(login|signin|staging)([-_./]|$)", re.I)
 FORBIDDEN_TEXT = ("scripture-studio-login-staging", "accounts.google.com/gsi/", "Google 登入測試")
 
-# Broken before this check existed; printed as KNOWN on every run, and only excused for these referrers.
-# The script is missing from bible-site.zip itself. The scores are inline SVG, so the pages still render.
-KNOWN_BROKEN = {"https://huangchiwei05180518-arch.github.io/song-hymn/numbered-web.js?v=1": "song-hymn/graduation/"}
+# Accepted broken links: {target: path prefix of the pages it is excused for}. Printed as KNOWN on every run.
+KNOWN_BROKEN = {}
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 # A complete file path written as a string in a script. Bare names such as source('index.json') are
@@ -301,7 +300,7 @@ def build(into):
     subprocess.run(["sha256sum", "--check", "--strict", "--quiet", "bible-site.sha256"], cwd=into, check=True)
     with zipfile.ZipFile(Path(into) / "bible-site.zip") as z:
         z.extractall(Path(into) / "_site")
-    for script in ("apply-pages-overlay.py", "publish-reader.py"):
+    for script in ("apply-pages-overlay.py", "remove-dead-score-script.py", "publish-reader.py"):
         subprocess.run([sys.executable, str(repo / "scripts" / script)], cwd=into, check=True)
     return Path(into) / "_site"
 
