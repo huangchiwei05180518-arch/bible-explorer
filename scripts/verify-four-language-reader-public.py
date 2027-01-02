@@ -508,6 +508,10 @@ OWNER_SCOPE_BOOKS['four-language-reading-search-anonymous-local-genesis-1-2-1020
 ACTS_EXTENDED_SCOPE='four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561-acts-6-7-9-14-owner-authored-legacy-draft-24375'
 ACTS_NEXT_SCOPE='four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561-acts-6-7-9-14-owner-authored-legacy-draft-24375-acts-16-18-owner-authored-legacy-draft-8603'
 OWNER_SCOPE_BOOKS[ACTS_NEXT_SCOPE]=OWNER_SCOPE_BOOKS[ACTS_EXTENDED_SCOPE]
+ACTS_THIRD_SCOPE='four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561-acts-6-7-9-14-owner-authored-legacy-draft-24375-acts-16-18-owner-authored-legacy-draft-8603-acts-19-21-owner-authored-legacy-draft-10157'
+OWNER_SCOPE_BOOKS[ACTS_THIRD_SCOPE]=OWNER_SCOPE_BOOKS[ACTS_NEXT_SCOPE]
+ACTS_THIRD_COUNTS={19: 3394, 20: 3137, 21: 3626}
+ACTS_THIRD_REFS={19: 41, 20: 38, 21: 40}
 ACTS_NEXT_COUNTS={16: 3305, 17: 3020, 18: 2278}
 ACTS_NEXT_REFS={16: 40, 17: 34, 18: 28}
 ACTS_NEXT_GAPS=[('Acts.17.26', 'zh', 2, 4, 2)]
@@ -523,12 +527,14 @@ def owner_scope_books(scope):
 
 def owner_scope_check(scope,files,pin):
     books=owner_scope_books(scope)
-    next_phase=scope==ACTS_NEXT_SCOPE
-    extended=scope in (ACTS_EXTENDED_SCOPE,ACTS_NEXT_SCOPE)
+    third_phase=scope==ACTS_THIRD_SCOPE
+    next_phase=scope in (ACTS_NEXT_SCOPE,ACTS_THIRD_SCOPE)
+    extended=scope in (ACTS_EXTENDED_SCOPE,ACTS_NEXT_SCOPE,ACTS_THIRD_SCOPE)
     counts={bk:dict(enumerate(OWNER_CHAPTER_COUNTS[bk],1)) for bk in books}
     chapter_refs={bk:dict(enumerate(OWNER_CHAPTER_REFS[bk],1)) for bk in books}
     if extended:counts["Acts"].update(ACTS_EXTENDED_COUNTS);chapter_refs["Acts"].update(ACTS_EXTENDED_REFS)
     if next_phase:counts["Acts"].update(ACTS_NEXT_COUNTS);chapter_refs["Acts"].update(ACTS_NEXT_REFS)
+    if third_phase:counts["Acts"].update(ACTS_THIRD_COUNTS);chapter_refs["Acts"].update(ACTS_THIRD_REFS)
     want={f"{bk}.{ch}" for bk in books for ch in counts[bk]}
     expected_paths={f"public-study-data/{r.replace('.','-')}.json" for r in want}
     require({k for k in files if k.startswith("public-study-data/")}==expected_paths,"Owner chapter asset inventory mismatch")
@@ -553,7 +559,7 @@ def owner_scope_check(scope,files,pin):
         expected_books={"Mark":{"count":46144,"chapters":16,"positionHOLD":821,"uncoveredRanges":3089,"uncoveredCodepoints":14099},"Luke":{"count":87980,"chapters":24,"positionHOLD":0,"uncoveredRanges":1,"uncoveredCodepoints":5}}
         if "John" in books:expected_books["John"]={"count":68684,"chapters":21,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0}
         if "Phlm" in books:expected_books.update({"Phlm":{"count":1629,"chapters":1,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0},"2John":{"count":1103,"chapters":1,"positionHOLD":0,"uncoveredRanges":0,"uncoveredCodepoints":0},"3John":{"count":1095,"chapters":1,"positionHOLD":0,"uncoveredRanges":1,"uncoveredCodepoints":4}})
-        if "Acts" in books:expected_books["Acts"]={"count":47539,"chapters":16,"positionHOLD":0,"uncoveredRanges":12,"uncoveredCodepoints":34} if next_phase else {"count":38936,"chapters":13,"positionHOLD":0,"uncoveredRanges":11,"uncoveredCodepoints":32} if extended else {"count":14561,"chapters":5,"positionHOLD":0,"uncoveredRanges":4,"uncoveredCodepoints":18}
+        if "Acts" in books:expected_books["Acts"]={"count":57696,"chapters":19,"positionHOLD":0,"uncoveredRanges":12,"uncoveredCodepoints":34} if third_phase else {"count":47539,"chapters":16,"positionHOLD":0,"uncoveredRanges":12,"uncoveredCodepoints":34} if next_phase else {"count":38936,"chapters":13,"positionHOLD":0,"uncoveredRanges":11,"uncoveredCodepoints":32} if extended else {"count":14561,"chapters":5,"positionHOLD":0,"uncoveredRanges":4,"uncoveredCodepoints":18}
         require(m.get("books")==expected_books,"Owner book manifest mismatch")
     for name in ("public-study-loader.js","reading.js"):get(name)
     results={};ed={"zh":"recovery-zh","en":"recovery-en","de":"elb1905","ko":"recovery-ko"}

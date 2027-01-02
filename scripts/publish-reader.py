@@ -24,9 +24,9 @@ def snapshot(root):
 
 require(ROOT.is_dir() and not TARGET.exists(), 'Reader path already exists or baseline is missing')
 manifest_bytes = (RELEASE/'manifest.json').read_bytes()
-require(sha(manifest_bytes) == 'b790a202a4c2e9db1749c8cbe16e9b540dcf8371c030c4f5f7211f5954d891e6', 'Fixed release manifest SHA mismatch')
+require(sha(manifest_bytes) == 'c2924567abcb5853552f757d4fc7fb3803ad04e2f586745e207cad6e9a029781', 'Fixed release manifest SHA mismatch')
 manifest = json.loads(manifest_bytes)
-require(manifest['scope'] == 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561-acts-6-7-9-14-owner-authored-legacy-draft-24375-acts-16-18-owner-authored-legacy-draft-8603', 'Unexpected release scope')
+require(manifest['scope'] == 'four-language-reading-search-anonymous-local-genesis-1-2-1020-source-word-trial-studio-layout-mark-owner-authored-legacy-draft-46144-luke-owner-authored-legacy-draft-87980-john-owner-authored-legacy-draft-68684-phlm-2john-3john-owner-authored-legacy-draft-3827-acts-1-5-owner-authored-legacy-draft-14561-acts-6-7-9-14-owner-authored-legacy-draft-24375-acts-16-18-owner-authored-legacy-draft-8603-acts-19-21-owner-authored-legacy-draft-10157', 'Unexpected release scope')
 require(len(manifest['parts']) == len({p['path'] for p in manifest['parts']}), 'Duplicate part path')
 expected_parts = {'manifest.json'} | {p['path'] for p in manifest['parts']}
 require(set(snapshot(RELEASE)) == expected_parts, 'Unlisted or missing release source file')
